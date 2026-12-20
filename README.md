@@ -44,7 +44,7 @@ Screenshots, the video and the GIF are made by a GitHub Actions workflow (`.gith
 
 ## Articles
 
-Longer pieces in Greek live in [`articles/`](articles/) as Markdown files. The deploy turns them into static pages (`articles.html`, `articles/<slug>.html` and an RSS feed at `articles/feed.xml`) with `scripts/build-articles.mjs`, so they load fast, show in Google and have their own link previews. A broken article (no title, bad date, missing image) stops the build with the file name instead of publishing a blank page. How to add one: [articles/README.md](articles/README.md).
+Longer pieces in Greek live in [`articles/`](articles/) as Markdown files, each with an optional English version (`<name>.en.md`) that the EN switch shows. The deploy turns them into static pages (`articles.html`, `articles/<slug>.html` and an RSS feed at `articles/feed.xml`) with `scripts/build-articles.mjs`, so they load fast, show in Google and have their own link previews. A broken article (no title, bad date, missing image) stops the build with the file name instead of publishing a blank page. How to add one: [articles/README.md](articles/README.md).
 
 ## Architecture
 
