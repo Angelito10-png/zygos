@@ -12,6 +12,9 @@
  *   image: chart.png      (optional, a file in articles/img/ used for link previews)
  *   draft: true           (optional, skipped by the build)
  *   ---
+ * An English version sits next to it with ".en.md" instead of ".md" (2026-12-20-defi.md → 2026-12-20-defi.en.md).
+ * It needs only title (subtitle and description optional) and shares the Greek article's page, date and slug;
+ * the page shows the version that matches the language switch, Greek when there is no English one.
  * The body supports ## and ### headings, paragraphs, - and 1. lists, tables, --- rules,
  * images ![alt](file.png) from articles/img/, links [text](https://…), **bold** and *italic*.
  */
@@ -128,6 +131,39 @@ export function dateEl(iso) {
   return m ? `${Number(m[3])} ${MONTHS_EL[Number(m[2]) - 1]} ${m[1]}` : String(iso);
 }
 
+/** English date, e.g. 20 December 2026. */
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function dateEn(iso) {
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${Number(m[3])} ${MONTHS_EN[Number(m[2]) - 1]} ${m[1]}` : String(iso);
+}
+
+/** True for an English version file (name ends in .en.md). */
+export const isTranslation = (fileName) => /\.en\.md$/i.test(fileName);
+
+/** Read an English version. Throws with the file name when the title is missing. */
+export function loadTranslation(fileName, src) {
+  const { meta, body } = parseFrontMatter(src);
+  if (!meta.title) throw new Error(`${fileName}: missing "title" in the front matter`);
+  const description = meta.description || meta.subtitle || "";
+  return { file: fileName, title: meta.title, subtitle: meta.subtitle || "", description, body, minutes: readingMinutes(body) };
+}
+
+/**
+ * Give each article its English version (a.en), matched by file name. An English file without a Greek article
+ * is an error; one whose Greek article is a draft is skipped with it.
+ */
+export function attachTranslations(list, translations, allFiles = []) {
+  const byFile = new Map(list.map((a) => [a.file, a]));
+  for (const tr of translations) {
+    const original = tr.file.replace(/\.en\.md$/i, ".md");
+    const a = byFile.get(original);
+    if (a) a.en = tr;
+    else if (!allFiles.includes(original)) throw new Error(`${tr.file}: there is no Greek article ${original} for this English version`);
+  }
+  return list;
+}
+
 /**
  * Read one article file. Returns null for drafts; throws with the file name when a required field is missing,
  * so a broken article stops the build with a clear message instead of publishing a blank page.
@@ -169,7 +205,7 @@ const TOGGLES = `<div class="toggles">
       </div>`;
 
 /** The page shell shared with the rest of the site. root is "" for articles.html and "../" for articles/<slug>.html. */
-function shell({ root, path, title, description, image, ogType = "website", jsonLd, main }) {
+function shell({ root, path, title, description, image, ogType = "website", jsonLd, main, titles = null }) {
   const url = `__SITE__/${path}`;
   const img = image ? `__SITE__/articles/img/${encodeURI(image)}` : "__SITE__/icons/og.png";
   return `<!doctype html>
@@ -211,7 +247,7 @@ ${NAV.map(([p, k, label]) => `    <a data-nav="${root}${p}" href="${root}${p}"${
 ${main}
   <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
 </div>
-<script type="module" src="${root}src/articles-app.js?v=__V__"></script>
+${titles ? `<script type="application/json" id="art-titles">${JSON.stringify(titles).replace(/</g, "\\u003c")}</script>\n` : ""}<script type="module" src="${root}src/articles-app.js?v=__V__"></script>
 <script type="module" src="${root}src/account.js?v=__V__"></script>
 <script type="module" src="${root}src/helpbot.js?v=__V__"></script>
 </body>
@@ -226,7 +262,21 @@ function subscribeBox(substack) {
 
 /** One article's page (articles/<slug>.html). */
 export function renderArticle(a, { substack = "" } = {}) {
-  const { html } = mdToHtml(a.body, { imgSrc: (f) => "img/" + f });
+  const version = (v, lang) => {
+    const { html } = mdToHtml(v.body, { imgSrc: (f) => "img/" + f });
+    const date = lang === "en" ? dateEn(a.date) : dateEl(a.date);
+    const read = lang === "en" ? `${v.minutes} min read` : `${v.minutes}′ ανάγνωση`;
+    return `  <article class="art" lang="${lang}" data-art-lang="${lang}"${lang === "en" ? " hidden" : ""}>
+    <header class="art-head">
+      <h1>${inline(v.title)}</h1>
+      ${v.subtitle ? `<p class="art-sub-title">${inline(v.subtitle)}</p>` : ""}
+      <p class="art-meta muted"><time datetime="${esc(a.date)}">${esc(date)}</time> · ${read}</p>
+    </header>
+    <div class="art-body">
+${html}
+    </div>
+  </article>`;
+  };
   const main = `  <header class="top art-top" id="content" tabindex="-1">
     <div>
       <div class="eyebrow"><a href="../articles.html" data-nav="../articles.html" data-i18n="art_back">All articles</a></div>
@@ -235,37 +285,32 @@ export function renderArticle(a, { substack = "" } = {}) {
       ${TOGGLES}
     </div>
   </header>
-
-  <article class="art" lang="el">
-    <header class="art-head">
-      <h1>${inline(a.title)}</h1>
-      ${a.subtitle ? `<p class="art-sub-title">${inline(a.subtitle)}</p>` : ""}
-      <p class="art-meta muted"><time datetime="${esc(a.date)}">${esc(dateEl(a.date))}</time> · ${a.minutes}′ ανάγνωση</p>
-    </header>
-    <div class="art-body">
-${html}
-    </div>
-  </article>
+${a.en ? "" : `  <p class="muted art-lang art-only-el" data-i18n="art_greekOnly">This article is only in Greek for now.</p>\n`}
+${version(a, "el")}${a.en ? "\n" + version(a.en, "en") : ""}
   ${subscribeBox(substack)}`;
-  const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.description, datePublished: a.date, inLanguage: "el", author: { "@type": "Organization", name: "Zygos" }, mainEntityOfPage: `__SITE__/articles/${a.slug}.html` };
-  return shell({ root: "../", path: `articles/${a.slug}.html`, title: `${a.title} · Zygos`, description: a.description, image: a.image, ogType: "article", jsonLd, main });
+  const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.description, datePublished: a.date, inLanguage: a.en ? ["el", "en"] : "el", author: { "@type": "Organization", name: "Zygos" }, mainEntityOfPage: `__SITE__/articles/${a.slug}.html` };
+  return shell({ root: "../", path: `articles/${a.slug}.html`, title: `${a.title} · Zygos`, description: a.description, image: a.image, ogType: "article", jsonLd, main, titles: a.en ? { el: `${a.title} · Zygos`, en: `${a.en.title} · Zygos` } : null });
 }
 
 /** The list of articles (articles.html), newest first. */
 export function renderIndex(list, { substack = "" } = {}) {
   const items = list.length
-    ? list.map((a) => `    <a class="panel art-card" href="articles/${esc(a.slug)}.html" lang="el">
-      <span class="art-meta muted"><time datetime="${esc(a.date)}">${esc(dateEl(a.date))}</time> · ${a.minutes}′</span>
-      <h2>${inline(a.title)}</h2>
-      ${a.subtitle ? `<p class="muted">${inline(a.subtitle)}</p>` : ""}
-    </a>`).join("\n")
+    ? list.map((a) => {
+      const card = (v, lang) => `<span class="art-card-in" lang="${lang}" data-art-lang="${lang}"${lang === "en" ? " hidden" : ""}>
+        <span class="art-meta muted"><time datetime="${esc(a.date)}">${esc(lang === "en" ? dateEn(a.date) : dateEl(a.date))}</time> · ${v.minutes}′${lang === "el" && !a.en ? ' <span class="art-el-tag" data-i18n="art_inGreek"></span>' : ""}</span>
+        <h2>${inline(v.title)}</h2>
+        ${v.subtitle ? `<p class="muted">${inline(v.subtitle)}</p>` : ""}
+      </span>`;
+      return `    <a class="panel art-card" href="articles/${esc(a.slug)}.html">
+      ${card(a, "el")}${a.en ? "\n      " + card(a.en, "en") : ""}
+    </a>`;
+    }).join("\n")
     : `    <p class="panel muted" data-i18n="art_none">No articles yet.</p>`;
   const main = `  <header class="top" id="content" tabindex="-1">
     <div>
       <div class="eyebrow" data-i18n="art_eyebrow">Notes from Zygos</div>
       <h1 data-i18n="art_h1">Articles</h1>
       <p data-i18n="art_lede">Crypto and investing explained in plain words: what the numbers say, what changes for you, and the risks.</p>
-      <p class="muted art-lang" data-i18n="art_greekOnly">Articles are written in Greek.</p>
     </div>
     <div class="top-side">
       ${TOGGLES}
