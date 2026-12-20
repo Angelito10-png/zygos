@@ -221,7 +221,7 @@ ${main}
 
 function subscribeBox(substack) {
   const u = substack && /^https:\/\//.test(substack) ? substack : null;
-  return u ? `<aside class="panel art-sub"><p data-i18n="art_subTxt">Get every new article by email.</p><a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener" data-i18n="art_subBtn">Subscribe on Substack</a></aside>` : "";
+  return u ? `<aside class="panel art-sub"><p data-i18n="art_subTxt">Get every new article by email. It is free.</p><a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener" data-i18n="art_subBtn">Sign up free</a></aside>` : "";
 }
 
 /** One article's page (articles/<slug>.html). */

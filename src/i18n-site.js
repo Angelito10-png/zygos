@@ -25,7 +25,7 @@ const en = {
   art_eyebrow: "Notes from Zygos", art_h1: "Articles",
   art_lede: "Crypto and investing explained in plain words: what the numbers say, what changes for you, and the risks.",
   art_greekOnly: "Articles are written in Greek.", art_none: "No articles yet.", art_back: "All articles",
-  art_subTxt: "Get every new article by email.", art_subBtn: "Subscribe on Substack",
+  art_subTxt: "Get every new article by email. It is free.", art_subBtn: "Sign up free",
   art_foot: "Articles are for information only; they are not financial or tax advice.",
   h_c_articles: "Articles", h_c_articlesTxt: "Longer pieces on crypto and investing in plain words: Bitcoin and stocks, DeFi, crypto tax in Greece.",
 
@@ -184,7 +184,7 @@ const el = {
   art_eyebrow: "Σημειώσεις από το Zygos", art_h1: "Άρθρα",
   art_lede: "Crypto και επενδύσεις με απλά λόγια: τι λένε τα νούμερα, τι αλλάζει για σένα και ποιοι είναι οι κίνδυνοι.",
   art_greekOnly: "", art_none: "Δεν υπάρχουν ακόμη άρθρα.", art_back: "Όλα τα άρθρα",
-  art_subTxt: "Λάβε κάθε νέο άρθρο στο email σου.", art_subBtn: "Εγγραφή στο Substack",
+  art_subTxt: "Λάβε κάθε νέο άρθρο στο email σου. Είναι δωρεάν.", art_subBtn: "Δωρεάν εγγραφή",
   art_foot: "Τα άρθρα έχουν ενημερωτικό χαρακτήρα και δεν αποτελούν επενδυτική ή φορολογική συμβουλή.",
   h_c_articles: "Άρθρα", h_c_articlesTxt: "Μεγαλύτερα κείμενα για crypto και επενδύσεις με απλά λόγια: Bitcoin και μετοχές, DeFi, φορολογία crypto στην Ελλάδα.",
 
