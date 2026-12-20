@@ -1,7 +1,7 @@
 ---
 title: "Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας"
 subtitle: "Τι λένε οι δείκτες, πόσο πραγματικός είναι ο κίνδυνος του quantum και γιατί το AI μπορεί να είναι σύμμαχος του btc"
-date: 2026-12-19
+date: 2026-12-18
 slug: bitcoin-ai-quantum
 description: "Το btc στα 44k, κάτω από το realized price. Τι ισχύει για το quantum, τι έγινε με NSA, OpenAI και Anthropic, και γιατί τα AI agents χρειάζονται crypto."
 ---
