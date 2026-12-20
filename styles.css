@@ -732,3 +732,5 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .art-table th { font-family: var(--f-display); font-weight: 600; border-bottom: 2px solid var(--ink); }
 .art-sub { max-width: 68ch; width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .art-sub p { margin: 0; }
+.art-card-in { display: grid; gap: 8px; align-content: start; }
+[data-art-lang][hidden] { display: none !important; }
