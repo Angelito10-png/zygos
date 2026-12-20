@@ -30,8 +30,11 @@ jobs:
           mkdir _site && cp -r index.html crypto.html markets.html portfolio.html invest.html library.html styles.css manifest.webmanifest sw.js src fonts icons _site/
           # Cache-bust: stamp the commit into asset URLs so browsers never mix old and new files.
           sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html _site/src/*.js _site/sw.js
+          # Articles: articles/*.md → articles.html and articles/<slug>.html (fails on a broken article).
+          node scripts/build-articles.mjs _site
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/articles.html _site/articles/*.html
           # Link previews need absolute addresses.
-          sed -i "s|__SITE__|${SITE_URL}|g" _site/*.html
+          sed -i "s|__SITE__|${SITE_URL}|g" _site/*.html _site/articles/*.html
       - name: Switch on accounts (Supabase)
         # The URL and the anon/publishable key are public by design (row-level security protects the data),
         # so they live in repository variables, not secrets. Without them the site keeps data in the browser.

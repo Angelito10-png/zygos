@@ -42,6 +42,10 @@ Screenshots, the video and the GIF are made by a GitHub Actions workflow (`.gith
 - **Installable and shareable.** A web app manifest and a service worker make Zygos installable on phones and desktops and let visited pages open offline. Every score has a Share button that draws a 1200×630 image card in the browser for LinkedIn or X, and every page has a link preview image.
 - **Built to be shared.** Every view is a URL (`?coin=ethereum&profile=defensive&vs=solana`), works in English and Greek, and in light and dark themes.
 
+## Articles
+
+Longer pieces in Greek live in [`articles/`](articles/) as Markdown files. The deploy turns them into static pages (`articles.html`, `articles/<slug>.html` and an RSS feed at `articles/feed.xml`) with `scripts/build-articles.mjs`, so they load fast, show in Google and have their own link previews. A broken article (no title, bad date, missing image) stops the build with the file name instead of publishing a blank page. How to add one: [articles/README.md](articles/README.md).
+
 ## Architecture
 
 ```mermaid
