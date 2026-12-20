@@ -20,6 +20,15 @@ const en = {
   lib_foot: "Definitions are simplified to help you learn; they are not financial advice.",
   h_c_library: "Library", h_c_libraryTxt: "Investing words for stocks, funds and crypto, from P/E to staking, explained simply with examples.",
 
+  // ---- articles (pages built from articles/*.md) ----
+  nav_articles: "Articles", art_title: "Zygos · Articles",
+  art_eyebrow: "Notes from Zygos", art_h1: "Articles",
+  art_lede: "Crypto and investing explained in plain words: what the numbers say, what changes for you, and the risks.",
+  art_greekOnly: "Articles are written in Greek.", art_none: "No articles yet.", art_back: "All articles",
+  art_subTxt: "Get every new article by email.", art_subBtn: "Subscribe on Substack",
+  art_foot: "Articles are for information only; they are not financial or tax advice.",
+  h_c_articles: "Articles", h_c_articlesTxt: "Longer pieces on crypto and investing in plain words: Bitcoin and stocks, DeFi, crypto tax in Greece.",
+
   // ---- accounts ----
   ac_login: "Log in", ac_signup: "Sign up", ac_account: "Account", ac_logout: "Log out",
   ac_email: "Email", ac_password: "Password", ac_password2: "New password",
@@ -170,6 +179,14 @@ const el = {
   lib_copy: "Αντιγραφή συνδέσμου", lib_copied: "Ο σύνδεσμος αντιγράφηκε",
   lib_foot: "Οι ορισμοί είναι απλοποιημένοι για να μάθεις· δεν αποτελούν επενδυτική συμβουλή.",
   h_c_library: "Βιβλιοθήκη", h_c_libraryTxt: "Οι λέξεις των επενδύσεων σε μετοχές, ταμεία και κρύπτο, από το P/E ως το staking, απλά και με παραδείγματα.",
+
+  nav_articles: "Άρθρα", art_title: "Zygos · Άρθρα",
+  art_eyebrow: "Σημειώσεις από το Zygos", art_h1: "Άρθρα",
+  art_lede: "Crypto και επενδύσεις με απλά λόγια: τι λένε τα νούμερα, τι αλλάζει για σένα και ποιοι είναι οι κίνδυνοι.",
+  art_greekOnly: "", art_none: "Δεν υπάρχουν ακόμη άρθρα.", art_back: "Όλα τα άρθρα",
+  art_subTxt: "Λάβε κάθε νέο άρθρο στο email σου.", art_subBtn: "Εγγραφή στο Substack",
+  art_foot: "Τα άρθρα έχουν ενημερωτικό χαρακτήρα και δεν αποτελούν επενδυτική ή φορολογική συμβουλή.",
+  h_c_articles: "Άρθρα", h_c_articlesTxt: "Μεγαλύτερα κείμενα για crypto και επενδύσεις με απλά λόγια: Bitcoin και μετοχές, DeFi, φορολογία crypto στην Ελλάδα.",
 
   ac_login: "Σύνδεση", ac_signup: "Εγγραφή", ac_account: "Λογαριασμός", ac_logout: "Αποσύνδεση",
   ac_email: "Email", ac_password: "Κωδικός", ac_password2: "Νέος κωδικός",

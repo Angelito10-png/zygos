@@ -8,9 +8,10 @@ const ICONS = {
   markets: '<path d="M4 19V5m0 14h16"/><path d="M7 15l4-4 3 3 5-6"/>',
   portfolio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>',
   library: '<path d="M5 4.5h4v15H5zM10 4.5h4v15h-4z"/><path d="M15.2 5.6l3.8-1 3.9 14.6-3.9 1z"/>',
+  articles: '<path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6M9 18h4"/>',
   invest: '<path d="M4 19h16"/><rect x="5.5" y="13" width="3" height="6"/><rect x="10.5" y="9" width="3" height="10"/><rect x="15.5" y="5" width="3" height="14"/>',
 };
-const SECTIONS = [["crypto", "crypto.html"], ["markets", "markets.html"], ["portfolio", "portfolio.html"], ["invest", "invest.html"], ["library", "library.html"]];
+const SECTIONS = [["crypto", "crypto.html"], ["markets", "markets.html"], ["portfolio", "portfolio.html"], ["invest", "invest.html"], ["library", "library.html"], ["articles", "articles.html"]];
 const href = (p) => p + (getLang() !== "en" ? "?lang=" + getLang() : "");
 
 function icon(k) {
