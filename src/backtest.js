@@ -187,6 +187,29 @@ export function scoreBacktest(coins, bench, { horizon = 90, every = 30, warmup =
   };
 }
 
+/**
+ * Historical point-in-time scores for a single coin.
+ * Uses only price / market-cap / volume known on each past date (same rules as the backtest).
+ * rank is approximated (no full universe available for past dates).
+ * Returns [{ day, date, score, price }] sorted ascending.
+ */
+export function scoreHistory(m, profileKey, { every = 7, warmup = 60, rank = 50 } = {}) {
+  const days = [...m.keys()].sort((a, b) => a - b);
+  if (days.length < warmup + 2) return [];
+  const first = days[0], last = days[days.length - 1];
+  const out = [];
+  for (let d = first + warmup; d <= last; d += every) {
+    let day = d;
+    for (let k = 0; k <= 3 && !m.has(day); k++) day = d - k;
+    if (!m.has(day)) continue;
+    const inp = pointInTime(m, day, rank);
+    if (!inp) continue;
+    const sc = score(inp, profileKey).total;
+    out.push({ day, date: iso(day), score: r2(sc), price: inp.price });
+  }
+  return out;
+}
+
 /* ---------------------------------------------------------------- 2. portfolio history */
 
 const weekOf = (t) => Math.floor((Math.floor(t / DAY) + 3) / 7); // Monday-based week number, so Friday closes of stocks and crypto line up

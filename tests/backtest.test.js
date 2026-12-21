@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { perfStats, spearman, dailyMap, pointInTime, scoreBacktest, portfolioHistory, PROFILE_KEYS } from "../src/backtest.js?v=__V__";
+import { perfStats, spearman, dailyMap, pointInTime, scoreBacktest, portfolioHistory, scoreHistory, PROFILE_KEYS } from "../src/backtest.js?v=__V__";
 import { BACKTEST_KEYS } from "../src/i18n-backtest.js?v=__V__";
 import { takeaway } from "../src/score-backtest-app.js?v=__V__";
 import { setLang } from "../src/i18n.js?v=__V__";
@@ -111,6 +111,15 @@ test("portfolioHistory: buy-and-hold of today's mix versus SPY", () => {
   assert.equal(h2.bench, null);
   assert.ok(h2.times.length <= 53);
   assert.equal(portfolioHistory([{ symbol: "X", value: 1, bars: null }], spy), null);
+});
+
+test("scoreHistory: returns point-in-time scores over time", () => {
+  const m = dailyMap(chart(200, (i) => 100 * (1 + i * 0.01))); // rising price
+  const hist = scoreHistory(m, "aggressive", { every: 14, warmup: 30, rank: 20 });
+  assert.ok(hist.length >= 8);
+  assert.ok(hist.every((h) => h.score >= 1 && h.score <= 10));
+  assert.equal(hist[0].day < hist[hist.length - 1].day, true);
+  assert.ok(hist[hist.length - 1].price > hist[0].price);
 });
 
 test("build step: pegged assets (stablecoins, tokenised cash) are recognised from their prices", async () => {
