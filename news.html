@@ -40,6 +40,19 @@
       <h1 data-i18n="news_h1">News</h1>
       <p data-i18n="news_lede">Recent headlines on crypto, stocks and the economy, collected from free public sources.</p>
     </div>
+    <div class="top-side">
+      <div class="toggles">
+        <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+        </div>
+        <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+          <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+          <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
+        </div>
+      </div>
+    </div>
   </header>
   <main>
     <div class="cat-tabs" role="tablist" id="newsTabs" style="margin-bottom:16px">
@@ -50,7 +63,10 @@
     <div id="newsList" class="panel" style="padding:16px"></div>
     <p class="muted" style="font-size:.78rem;margin-top:12px" data-i18n="news_note">Updated every few hours. Not investment advice.</p>
   </main>
+  <p class="foot"><span data-i18n="h_foot">Zygos is a portfolio project and an analysis aid, not financial advice. Scores describe how well an asset fits a profile today; they do not predict prices.</span> <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
 </div>
 <script type="module" src="src/news-app.js?v=__V__"></script>
+<script type="module" src="src/account.js?v=__V__"></script>
+<script type="module" src="src/helpbot.js?v=__V__"></script>
 </body>
 </html>

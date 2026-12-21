@@ -188,7 +188,7 @@ export function sortArticles(list) {
 
 /* ---------------------------------------------------------------- page templates */
 
-const NAV = [["./", "nav_home", "Home"], ["crypto.html", "nav_crypto", "Crypto"], ["markets.html", "nav_markets", "Stocks &amp; ETFs"], ["portfolio.html", "nav_portfolio", "Portfolio"], ["invest.html", "nav_invest", "How to invest"], ["library.html", "nav_library", "Library"], ["articles.html", "nav_articles", "Articles"]];
+const NAV = [["./", "nav_home", "Home"], ["crypto.html", "nav_crypto", "Crypto"], ["markets.html", "nav_markets", "Stocks &amp; ETFs"], ["portfolio.html", "nav_portfolio", "Portfolio"], ["invest.html", "nav_invest", "How to invest"], ["library.html", "nav_library", "Library"], ["articles.html", "nav_articles", "Articles"], ["news.html", "nav_news", "News"]];
 
 const ICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%228%22 fill=%22%231a1814%22/%3E%3Cg fill=%22none%22 stroke=%22%23f2ede3%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M32 14v32M23 48h18M12 20h40%22/%3E%3Cpath d=%22M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13%22 stroke-width=%222.2%22/%3E%3C/g%3E%3Cpath fill=%22%232a3d9e%22 d=%22M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z%22/%3E%3Ccircle cx=%2232%22 cy=%2213%22 r=%223.4%22 fill=%22%232a3d9e%22/%3E%3C/svg%3E";
 
