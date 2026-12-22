@@ -89,3 +89,20 @@ test("every page has the six section links and the account script", () => {
   }
   assert.ok(readFileSync(new URL("../index.html", import.meta.url), "utf8").includes('location.replace("crypto.html"'), "old ?coin= links still open the crypto page");
 });
+
+test("every page's own script loads the text of every label on the page", () => {
+  const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  // files a script pulls in through static imports, itself included
+  const graph = (file, seen = new Set()) => {
+    if (seen.has(file)) return seen;
+    seen.add(file);
+    for (const [, dep] of read("src/" + file).matchAll(/^import\s(?:[^;]*?from\s)?"\.\/([\w-]+\.js)/gm)) graph(dep, seen);
+    return seen;
+  };
+  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "library", "news"]) {
+    const html = read(page + ".html");
+    const script = html.match(/<script type="module" src="src\/([\w-]+\.js)/)[1];
+    const texts = [...graph(script)].filter((f) => f.startsWith("i18n")).map((f) => read("src/" + f)).join("\n");
+    for (const [, key] of html.matchAll(/data-i18n(?:-\w+)?="(\w+)"/g)) assert.match(texts, new RegExp(`\\b${key}:`), `${page}.html: ${key}`);
+  }
+});

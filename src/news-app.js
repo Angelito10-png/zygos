@@ -3,7 +3,7 @@
  * Reads market-news.json (built by scripts/fetch-market-news.mjs).
  */
 import { t, getLang } from "./i18n.js?v=__V__";
-import "./i18n-site.js?v=__V__";
+import "./i18n-markets.js?v=__V__"; // the menu labels; brings i18n-site.js along
 import { initChrome, el, locale } from "./ui.js?v=__V__";
 
 let data = null;
