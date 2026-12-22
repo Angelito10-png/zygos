@@ -269,6 +269,10 @@ Other rules: a 3 to 15% gold position counts as a strength for defensive and lon
 
 Holdings stay in the browser (and in your account when you log in) and in the URL (`?h=s:AAPL:5000,e:VOO:10000,c:bitcoin:2000`), so a portfolio can be shared as a link.
 
+## Greek crypto tax calculator
+
+`tax.html` estimates the Greek tax on crypto gains for sales from 1 January 2027 (Law 5354/2026): 10% on the year's net gain, nothing when it is 500 € or less, and the whole gain taxed above that. There are two ways in: yearly totals, or a list of transactions from which it works out the average purchase price, swaps, losses carried for 5 years and rewards taxed at 15%. The rules are pure functions in `src/tax.js`, tested against a published worked example. The page lists its sources and the points the law leaves open. Transactions stay in the browser and are not synced to accounts. It is an estimate, not tax advice.
+
 ## Library
 
 A glossary of about 95 investing terms for stocks, funds and bonds, crypto, risk and trading, each in English and Greek with a plain definition, often an example, related terms and the page of Zygos where the term shows up. Search works in either language and ignores Greek accents; every term has its own link, such as `library.html#fdv`.
@@ -322,8 +326,9 @@ No framework, no chart library, no build step, and no server of its own (account
 
 ```
 index.html          home page
-crypto.html, markets.html, portfolio.html, invest.html, library.html   the five sections (old ?coin= links on / are forwarded to crypto.html)
+crypto.html, markets.html, portfolio.html, invest.html, tax.html, library.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
 src/home.js, src/invest-app.js   the home page and the investing guide, calculator and backtest
+src/tax.js, src/tax-app.js, src/i18n-tax.js   the Greek crypto tax calculator: rules, page, texts
 src/glossary.js, src/library-app.js   the Library: about 95 investing terms in English and Greek, with search, categories and A–Z
 src/backtest.js     score backtest (point-in-time crypto scores, thirds, rank correlation) and portfolio history: pure functions
 src/score-backtest-app.js, src/linechart.js, src/i18n-backtest.js   the backtest section, the shared line chart, their English and Greek text

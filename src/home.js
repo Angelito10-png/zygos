@@ -10,9 +10,10 @@ const ICONS = {
   library: '<path d="M5 4.5h4v15H5zM10 4.5h4v15h-4z"/><path d="M15.2 5.6l3.8-1 3.9 14.6-3.9 1z"/>',
   articles: '<path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3M9 11h6M9 14.5h6M9 18h4"/>',
   news: '<path d="M4 6h16M4 10h16M4 14h10"/><path d="M4 18h6"/>',
+  tax: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9.5 14.5l5-6"/><circle cx="9.8" cy="9" r="1"/><circle cx="14.2" cy="14" r="1"/>',
   invest: '<path d="M4 19h16"/><rect x="5.5" y="13" width="3" height="6"/><rect x="10.5" y="9" width="3" height="10"/><rect x="15.5" y="5" width="3" height="14"/>',
 };
-const SECTIONS = [["crypto", "crypto.html"], ["markets", "markets.html"], ["portfolio", "portfolio.html"], ["invest", "invest.html"], ["library", "library.html"], ["articles", "articles.html"], ["news", "news.html"]];
+const SECTIONS = [["crypto", "crypto.html"], ["markets", "markets.html"], ["portfolio", "portfolio.html"], ["invest", "invest.html"], ["tax", "tax.html"], ["library", "library.html"], ["articles", "articles.html"], ["news", "news.html"]];
 const href = (p) => p + (getLang() !== "en" ? "?lang=" + getLang() : "");
 
 function icon(k) {
