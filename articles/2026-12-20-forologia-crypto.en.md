@@ -34,6 +34,8 @@ If your net gain for the year is up to €500, you pay no tax. If it is higher, 
 | €501 | €50.10 |
 | €2,000 | €200 |
 
+Want your own figure? Put your numbers in the [Zygos crypto tax calculator](https://zygos-app.vercel.app/tax.html?lang=en).
+
 The threshold applies to the total. All your exchanges and wallets count together.
 
 ## Staking, lending and liquidity pools: 15%

@@ -53,11 +53,11 @@ export function applyTheme(theme, save) {
   if (save) store.set("cs-theme", theme);
   document.querySelectorAll("[data-theme-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === theme)));
 }
-/** Language from the URL, then the saved choice, then the browser. onChange runs after a switch. */
-export function initChrome(onChange) {
+/** Language from the URL, then the saved choice, then the page's own default, then the browser. onChange runs after a switch. */
+export function initChrome(onChange, pageLang) {
   const p = new URLSearchParams(location.search);
   const nav = (navigator.language || "").toLowerCase().startsWith("el") ? "el" : "en";
-  setLang(p.get("lang") || store.get("cs-lang") || nav);
+  setLang(p.get("lang") || store.get("cs-lang") || pageLang || nav);
   applyTheme(store.get("cs-theme") || "system", false);
   applyStatic();
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {

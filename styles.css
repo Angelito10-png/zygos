@@ -734,3 +734,27 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .art-sub p { margin: 0; }
 .art-card-in { display: grid; gap: 8px; align-content: start; }
 [data-art-lang][hidden] { display: none !important; }
+
+/* ---------- Greek crypto tax calculator ---------- */
+.x-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); align-items: start; }
+.x-field { align-content: start; }
+.x-field input[type="text"], .x-field input[type="date"] { min-height: 42px; padding: 9px 10px; }
+.x-field input[aria-invalid="true"] { border-color: var(--bad); }
+.x-read { font-size: 0.78rem; margin-top: 4px; }
+.x-read.bad { color: var(--bad); }
+.x-check { display: flex; gap: 10px; align-items: baseline; cursor: pointer; font-size: 0.92rem; }
+.x-check input { accent-color: var(--accent); }
+.x-out, .x-form { display: grid; gap: 14px; min-width: 0; }
+.x-out > p, .x-form > p { margin: 0; }
+.x-out .x-tax { font-size: 1.9rem; }
+.x-warn { font-weight: 600; }
+.x-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.x-head { justify-content: space-between; }
+.x-row .linkbtn, .x-acts .linkbtn { margin: 0; }
+.x-acts { display: flex; gap: 12px; }
+.x-form { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+table.x-rules td { white-space: normal; }
+@media (max-width: 560px) { .x-seg { grid-auto-flow: row; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* nine section links: tighter on wide screens, so the last ones aren't cut off */
+@media (min-width: 761px) { .topbar .sections { gap: 0; } .topbar .sections a { font-size: 0.86rem; padding-inline: 7px; } }

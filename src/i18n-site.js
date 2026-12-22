@@ -5,6 +5,7 @@
 import { LANGS } from "./i18n.js?v=__V__";
 
 const en = {
+  nav_tax: "Crypto tax", h_c_tax: "Crypto tax in Greece", h_c_taxTxt: "Work out your gain, the 10% tax from 2027 and whether the 500 € limit covers you.",
   nav_home: "Home", nav_invest: "How to invest", skip: "Skip to content",
 
   // ---- library (glossary) ----
@@ -172,6 +173,7 @@ const en = {
 };
 
 const el = {
+  nav_tax: "Φόρος crypto", h_c_tax: "Φόρος crypto", h_c_taxTxt: "Υπολόγισε το κέρδος σου, τον φόρο 10% από το 2027 και αν σε καλύπτει το όριο των 500 €.",
   nav_home: "Αρχική", nav_invest: "Πώς να επενδύσεις", skip: "Μετάβαση στο περιεχόμενο",
 
   nav_library: "Βιβλιοθήκη", lib_title: "Zygos · Βιβλιοθήκη",

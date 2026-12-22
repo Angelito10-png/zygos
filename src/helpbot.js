@@ -18,7 +18,7 @@ import { getClient, signedInUser, openAccount } from "./account.js?v=__V__";
 /** Which section the visitor is on. */
 export function pageKey(path) {
   const f = String(path || "").split("/").pop() || "index.html";
-  return { "": "home", "index.html": "home", "crypto.html": "crypto", "markets.html": "markets", "portfolio.html": "portfolio", "invest.html": "invest" }[f] || "home";
+  return { "": "home", "index.html": "home", "crypto.html": "crypto", "markets.html": "markets", "portfolio.html": "portfolio", "invest.html": "invest", "tax.html": "tax" }[f] || "home";
 }
 
 /**
@@ -42,7 +42,8 @@ export function parseAnswer(text) {
   return blocks.filter(Boolean).map((b) => (b.type === "p" ? { type: "p", items: [b.items.flat()] } : b));
 }
 
-/** What the visitor sees, as short text for the AI (the result panel or calculator output). */
+/** What the visitor sees, as short text for the AI (the result panel or calculator output).
+ * The tax page is left out on purpose: it promises that its amounts stay in the browser. */
 export function screenText(doc, max = 2200) {
   const pick = ["#result", "#calcOut", "#btBody"].map((s) => doc.querySelector(s)).filter(Boolean);
   const text = pick.map((n) => (n.innerText || n.textContent || "")).join("\n").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
