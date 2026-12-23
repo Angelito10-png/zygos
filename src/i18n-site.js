@@ -6,7 +6,10 @@ import { LANGS } from "./i18n.js?v=__V__";
 
 const en = {
   nav_tax: "Crypto tax", h_c_tax: "Crypto tax in Greece", h_c_taxTxt: "Work out your gain, the 10% tax from 2027 and whether the 500 € limit covers you.",
-  nav_home: "Home", nav_invest: "How to invest", skip: "Skip to content",
+  nav_learn: "Learn", nav_marketsS: "Stocks", nav_taxS: "Tax", prefs_aria: "Settings, EN",
+  ln_title: "Zygos · Learn", ln_eyebrow: "Guides, words and news", ln_h1: "Learn",
+  ln_lede: "What to know before you invest: ways to do it, what the words mean, longer reads and the latest headlines.",
+  nav_invest: "How to invest", skip: "Skip to content",
 
   // ---- library (glossary) ----
   nav_library: "Library", lib_title: "Zygos · Library",
@@ -63,8 +66,13 @@ const en = {
   h_title: "Zygos · Understand an investment before you make it",
   h_eyebrow: "Investment research, made simple",
   h_h1: "Understand an investment before you make it",
-  h_lede: "Zygos scores cryptocurrencies, US stocks, ETFs and commodities from 1 to 10 for the kind of investor you are, and shows you exactly why. Then it checks your whole portfolio and helps you plan how to invest.",
-  h_ctaStart: "Score an asset", h_ctaPlan: "Plan monthly investing",
+  h_lede: "Look up a coin, a US stock or an ETF. Zygos scores it from 1 to 10 for the kind of investor you are, and shows the numbers behind the score.",
+  h_find: "Coin, stock or ETF", h_findPh: "Bitcoin, Apple, VOO…", h_findGo: "See the score", h_findTry: "Try:", h_findBusy: "Searching…",
+  h_findNone: (q) => `Nothing found for “${q}”. Try the full name or the ticker.`, h_findEmpty: "Type a name or ticker first.",
+  h_findCount: (n) => (n === 1 ? "1 suggestion" : `${n} suggestions`), h_t_coin: "Crypto", h_t_stock: "Stock", h_t_etf: "ETF", h_gold: "Gold",
+  h_exLive: "Live example", h_exDated: (d) => `Example from ${d}`, h_exAria: "Example score", h_exLoading: "Loading today's Ethereum score…",
+  h_exWhy: "What weighs most", h_exFull: "See the full analysis",
+  h_c_learn: "Learn", h_c_learnTxt: "Ways to invest with a calculator, a library of investing words, articles and the latest headlines.",
   h_secTitle: "What you can do",
   h_c_crypto: "Crypto", h_c_cryptoTxt: "Any coin from CoinGecko, scored on market size, tokenomics, development activity, momentum and track record.",
   h_c_markets: "Stocks, ETFs & commodities", h_c_marketsTxt: "US companies from their official SEC filings, funds on cost and diversification, gold, silver, copper and oil through commodity ETFs.",
@@ -174,7 +182,10 @@ const en = {
 
 const el = {
   nav_tax: "Φόρος crypto", h_c_tax: "Φόρος crypto", h_c_taxTxt: "Υπολόγισε το κέρδος σου, τον φόρο 10% από το 2027 και αν σε καλύπτει το όριο των 500 €.",
-  nav_home: "Αρχική", nav_invest: "Πώς να επενδύσεις", skip: "Μετάβαση στο περιεχόμενο",
+  nav_learn: "Μάθε", nav_marketsS: "Μετοχές", nav_taxS: "Φόρος", prefs_aria: "Ρυθμίσεις, ΕΛ",
+  ln_title: "Zygos · Μάθε", ln_eyebrow: "Οδηγοί, όροι και ειδήσεις", ln_h1: "Μάθε",
+  ln_lede: "Όσα χρειάζεται να ξέρεις πριν επενδύσεις: τρόποι να το κάνεις, τι σημαίνουν οι λέξεις, μεγαλύτερα κείμενα και οι τελευταίες ειδήσεις.",
+  nav_invest: "Πώς να επενδύσεις", skip: "Μετάβαση στο περιεχόμενο",
 
   nav_library: "Βιβλιοθήκη", lib_title: "Zygos · Βιβλιοθήκη",
   lib_eyebrow: "Οι λέξεις των επενδύσεων, απλά", lib_h1: "Βιβλιοθήκη",
@@ -227,8 +238,13 @@ const el = {
   h_title: "Zygos · Κατάλαβε μια επένδυση πριν την κάνεις",
   h_eyebrow: "Επενδυτική έρευνα, απλά",
   h_h1: "Κατάλαβε μια επένδυση πριν την κάνεις",
-  h_lede: "Το Zygos βαθμολογεί κρυπτονομίσματα, αμερικανικές μετοχές, ETF και εμπορεύματα από το 1 ως το 10 για τον τύπο επενδυτή που είσαι, και σου δείχνει ακριβώς γιατί. Μετά ελέγχει όλο το χαρτοφυλάκιό σου και σε βοηθά να σχεδιάσεις πώς θα επενδύεις.",
-  h_ctaStart: "Βαθμολόγησε μια επένδυση", h_ctaPlan: "Σχέδιο μηνιαίας επένδυσης",
+  h_lede: "Ψάξε ένα κρυπτονόμισμα, μια αμερικανική μετοχή ή ένα ETF. Το Zygos το βαθμολογεί από το 1 ως το 10 για τον τύπο επενδυτή που είσαι και δείχνει τα νούμερα πίσω από τον βαθμό.",
+  h_find: "Κρυπτονόμισμα, μετοχή ή ETF", h_findPh: "Bitcoin, Apple, VOO…", h_findGo: "Δες τον βαθμό", h_findTry: "Δοκίμασε:", h_findBusy: "Αναζήτηση…",
+  h_findNone: (q) => `Δεν βρέθηκε κάτι για «${q}». Δοκίμασε ολόκληρο το όνομα ή το σύμβολο.`, h_findEmpty: "Γράψε πρώτα ένα όνομα ή σύμβολο.",
+  h_findCount: (n) => (n === 1 ? "1 πρόταση" : `${n} προτάσεις`), h_t_coin: "Crypto", h_t_stock: "Μετοχή", h_t_etf: "ETF", h_gold: "Χρυσός",
+  h_exLive: "Ζωντανό παράδειγμα", h_exDated: (d) => `Παράδειγμα από ${d}`, h_exAria: "Παράδειγμα βαθμολογίας", h_exLoading: "Φορτώνει ο σημερινός βαθμός του Ethereum…",
+  h_exWhy: "Τι μετράει περισσότερο", h_exFull: "Δες όλη την ανάλυση",
+  h_c_learn: "Μάθε", h_c_learnTxt: "Τρόποι να επενδύσεις με υπολογιστή, βιβλιοθήκη με τους όρους, άρθρα και οι τελευταίες ειδήσεις.",
   h_secTitle: "Τι μπορείς να κάνεις",
   h_c_crypto: "Crypto", h_c_cryptoTxt: "Οποιοδήποτε νόμισμα του CoinGecko, με βαθμό για μέγεθος αγοράς, tokenomics, δραστηριότητα ανάπτυξης, momentum και ιστορικό.",
   h_c_markets: "Μετοχές, ETF & εμπορεύματα", h_c_marketsTxt: "Αμερικανικές εταιρείες από τις επίσημες καταθέσεις τους στην SEC, ταμεία με βάση κόστος και διασπορά, χρυσός, ασήμι, χαλκός και πετρέλαιο μέσω ETF εμπορευμάτων.",

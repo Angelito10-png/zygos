@@ -6,6 +6,7 @@ import { SYNC_KEYS, snapshot, mergeOnLogin, validEmail, validPassword, errorKey 
 import { accountsEnabled } from "../src/config.js?v=__V__";
 import { SITE_KEYS } from "../src/i18n-site.js?v=__V__";
 import { LANGS } from "../src/i18n.js?v=__V__";
+import { findAssets, coinItems, assetPage } from "../src/search.js?v=__V__";
 
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps * Math.max(1, Math.abs(b)), `${a} ≈ ${b}`);
 
@@ -80,14 +81,36 @@ test("site strings exist in English and Greek with the same parameters", () => {
   assert.equal(LANGS.el.nav_invest, el.nav_invest);
 });
 
-test("every page has the six section links and the account script", () => {
-  for (const [page, current] of [["index.html", "./"], ["crypto.html", "crypto.html"], ["markets.html", "markets.html"], ["portfolio.html", "portfolio.html"], ["invest.html", "invest.html"], ["library.html", "library.html"]]) {
+test("every page has the five section links, the settings button and the account script", () => {
+  const main = ["crypto.html", "markets.html", "portfolio.html", "tax.html", "learn.html"], learn = ["invest.html", "library.html", "articles.html", "news.html"];
+  for (const page of ["index.html", "how-it-was-built.html", ...main, ...learn.filter((f) => f !== "articles.html")]) {
     const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
-    for (const target of ["./", "crypto.html", "markets.html", "portfolio.html", "invest.html", "library.html", "articles.html"]) assert.ok(html.includes(`data-nav="${target}"`), `${page} → ${target}`);
-    assert.ok(html.includes(`data-nav="${current}" href="${current}" aria-current="page"`), `${page} marks itself`);
+    const nav = html.match(/<nav class="sections"[\s\S]*?<\/nav>/)[0], sub = (html.match(/<nav class="subnav"[\s\S]*?<\/nav>/) || [""])[0];
+    assert.deepEqual([...nav.matchAll(/data-nav="([^"]+)"/g)].map((m) => m[1]), main, page);
+    if (main.includes(page)) assert.ok(nav.includes(`data-nav="${page}" href="${page}" aria-current="page"`), `${page} marks itself`);
+    if (learn.includes(page)) {
+      assert.deepEqual([...sub.matchAll(/data-nav="([^"]+)"/g)].map((m) => m[1]), learn, page);
+      assert.ok(sub.includes(`data-nav="${page}" href="${page}" aria-current="page"`), `${page} marks itself`);
+      assert.ok(nav.includes('href="learn.html" aria-current="true"'), `${page} sits under Learn`);
+    } else assert.equal(sub, "", page);
+    assert.equal(html.match(/data-lang="/g).length, 2, `${page}: one language switch`);
+    assert.match(html, /<details class="prefs" id="prefs">[\s\S]*data-lang="el"[\s\S]*data-theme-btn="dark"[\s\S]*<\/details>/);
+    assert.ok(html.includes('id="content"'), `${page}: the skip link has a target`);
     assert.ok(html.includes("src/account.js?v=__V__"), page);
   }
   assert.ok(readFileSync(new URL("../index.html", import.meta.url), "utf8").includes('location.replace("crypto.html"'), "old ?coin= links still open the crypto page");
+});
+
+test("home search: coins, stocks and funds by name, ticker or everyday word", () => {
+  const coins = coinItems([{ id: "bitcoin", symbol: "btc", name: "Bitcoin" }, { id: "ethereum", symbol: "eth", name: "Ethereum" }, { id: "bitcoin-cash", symbol: "bch", name: "Bitcoin Cash" }]);
+  const first = (q) => { const x = findAssets(q, coins)[0]; return x && x.id; };
+  assert.equal(first("btc"), "bitcoin"); assert.equal(first("Bitcoin"), "bitcoin"); assert.equal(first("bit"), "bitcoin");
+  assert.equal(first("aapl"), "AAPL"); assert.equal(first("micros"), "MSFT"); assert.equal(first(" voo "), "VOO");
+  assert.equal(first("χρυσος"), "GLD"); assert.equal(first("ΧΡΥΣΌΣ"), "GLD"); assert.equal(first("google"), "GOOGL");
+  assert.equal(first("zzzz"), undefined); assert.deepEqual(findAssets("  ", coins), []);
+  assert.ok(findAssets("a", coins).length <= 7);
+  assert.deepEqual(assetPage(coins[0]), ["crypto.html", { coin: "bitcoin" }]);
+  assert.deepEqual(assetPage(findAssets("KO")[0]), ["markets.html", { t: "KO" }]);
 });
 
 test("every page's own script loads the text of every label on the page", () => {
@@ -99,7 +122,7 @@ test("every page's own script loads the text of every label on the page", () => 
     for (const [, dep] of read("src/" + file).matchAll(/^import\s(?:[^;]*?from\s)?"\.\/([\w-]+\.js)/gm)) graph(dep, seen);
     return seen;
   };
-  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "library", "news", "how-it-was-built"]) {
+  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built"]) {
     const html = read(page + ".html");
     const script = html.match(/<script type="module" src="src\/([\w-]+\.js)/)[1];
     const texts = [...graph(script)].filter((f) => f.startsWith("i18n")).map((f) => read("src/" + f)).join("\n");

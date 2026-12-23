@@ -339,9 +339,12 @@ No framework, no chart library, no build step, and no server of its own (account
 
 ```
 index.html          home page
-crypto.html, markets.html, portfolio.html, invest.html, tax.html, library.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
+crypto.html, markets.html, portfolio.html, invest.html, tax.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
+learn.html, src/learn.js   the Learn page: the way in to invest.html, library.html, articles.html and news.html (each also shows a small menu for the four)
 how-it-was-built.html, src/story-app.js, src/story-data.js, src/i18n-story.js   the case study page: text and its two dated examples (update both by hand)
-src/home.js, src/invest-app.js   the home page and the investing guide, calculator and backtest
+src/home.js, src/search.js, src/section-cards.js   the home page: one search over coins, stocks and ETFs, a live example score, the section cards
+src/coin-data.js    loads everything the crypto score needs for one coin (crypto page and home example)
+src/invest-app.js   the investing guide, calculator and backtest
 src/tax.js, src/tax-import.js, src/tax-app.js, src/tax-files.js, src/i18n-tax.js   the Greek crypto tax calculator: rules, page, texts
 src/glossary.js, src/library-app.js   the Library: about 95 investing terms in English and Greek, with search, categories and A–Z
 src/backtest.js     score backtest (point-in-time crypto scores, thirds, rank correlation) and portfolio history: pure functions

@@ -124,7 +124,7 @@ test("tax page: strings in both languages, and the page is linked everywhere", (
   const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
   const page = read("tax.html");
   for (const [, k] of page.matchAll(/data-i18n(?:-aria)?="(x_\w+)"/g)) assert.ok(k in el, k);
-  for (const f of ["index.html", "crypto.html", "markets.html", "portfolio.html", "invest.html", "library.html", "news.html", "tax.html"]) assert.ok(read(f).includes('data-nav="tax.html"'), f);
+  for (const f of ["index.html", "crypto.html", "markets.html", "portfolio.html", "invest.html", "library.html", "news.html", "tax.html", "learn.html"]) assert.ok(read(f).includes('data-nav="tax.html"'), f);
   assert.ok(page.includes('data-nav="tax.html" href="tax.html" aria-current="page"'));
   for (const f of ["sw.js", ".github/workflows/pages.yml", ".github/workflows/media.yml", "scripts/articles-lib.mjs"]) assert.ok(read(f).includes("tax.html"), f);
 });

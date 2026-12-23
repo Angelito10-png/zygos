@@ -37,34 +37,33 @@
 <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
 <div class="wrap">
   <nav class="sections" data-i18n-aria="navAria" aria-label="Sections">
-    <a data-nav="./" href="./" data-i18n="nav_home">Home</a>
     <a data-nav="crypto.html" href="crypto.html" data-i18n="nav_crypto">Crypto</a>
-    <a data-nav="markets.html" href="markets.html" data-i18n="nav_markets">Stocks &amp; ETFs</a>
+    <a data-nav="markets.html" href="markets.html"><span class="nav-l" data-i18n="nav_markets">Stocks &amp; ETFs</span><span class="nav-s" data-i18n="nav_marketsS">Stocks</span></a>
     <a data-nav="portfolio.html" href="portfolio.html" data-i18n="nav_portfolio">Portfolio</a>
-    <a data-nav="invest.html" href="invest.html" data-i18n="nav_invest">How to invest</a>
-    <a data-nav="tax.html" href="tax.html" aria-current="page" data-i18n="nav_tax">Crypto tax</a>
-    <a data-nav="library.html" href="library.html" data-i18n="nav_library">Library</a>
-    <a data-nav="articles.html" href="articles.html" data-i18n="nav_articles">Articles</a>
-    <a data-nav="news.html" href="news.html" data-i18n="nav_news">News</a>
+    <a data-nav="tax.html" href="tax.html" aria-current="page"><span class="nav-l" data-i18n="nav_tax">Crypto tax</span><span class="nav-s" data-i18n="nav_taxS">Tax</span></a>
+    <a data-nav="learn.html" href="learn.html" data-i18n="nav_learn">Learn</a>
   </nav>
+  <details class="prefs" id="prefs">
+    <summary data-i18n-aria="prefs_aria" aria-label="Settings, EN"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h6M11.5 4.5h3M1.5 11.5h3M8.5 11.5h6"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="6.5" cy="11.5" r="2"/></svg><span class="prefs-lang" aria-hidden="true"></span></summary>
+    <div class="prefs-pop toggles">
+      <span class="l" data-i18n="language">Language</span>
+      <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+      </div>
+      <span class="l" data-i18n="theme">Theme</span>
+      <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+        <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+        <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
+      </div>
+    </div>
+  </details>
   <header class="top" id="content" tabindex="-1">
     <div>
       <div class="eyebrow" data-i18n="x_eyebrow">Για φορολογικούς κατοίκους Ελλάδας</div>
       <h1 data-i18n="x_h1">Υπολογιστής φόρου crypto</h1>
       <p data-i18n="x_lede">Δες το κέρδος σου, τον φόρο 10% και αν σε καλύπτει το όριο των 500 €, με τον νόμο που ισχύει για πωλήσεις από 1/1/2027.</p>
-    </div>
-    <div class="top-side">
-      <div class="toggles">
-        <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
-          <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
-        </div>
-        <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
-          <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
-          <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
-          <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
-        </div>
-      </div>
     </div>
   </header>
 

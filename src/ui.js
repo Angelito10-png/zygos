@@ -120,6 +120,15 @@ export function radar(series, factorDefs) {
   return svg;
 }
 
+/** A coin's logo, or its ticker in a badge when there is no logo or it doesn't load. */
+export function coinLogo(url, symbol) {
+  const badge = () => el("div", { class: "mono-badge" }, symbol.slice(0, 4));
+  if (!url) return badge();
+  const img = el("img", { class: "logo", src: url, alt: "", width: 40, height: 40 });
+  img.addEventListener("error", () => img.replaceWith(badge()));
+  return img;
+}
+
 /** Close a <dialog> when its backdrop is clicked. */
 export function backdropClose(d) { d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); }
 

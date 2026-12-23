@@ -51,7 +51,7 @@ const en = {
   blurb_longterm: "Holds for years; cares about supply design and a team that keeps building.",
   verdict_strong: "Strong fit", verdict_good: "Good fit", verdict_mixed: "Mixed", verdict_weak: "Weak fit", verdict_poor: "Poor fit",
   fitFor: (verdict, who) => `${verdict} for ${who}`,
-  whoProfile: (p) => `a ${p.toLowerCase()} investor`,
+  whoProfile: (p) => `${/^[aeiou]/i.test(p) ? "an" : "a"} ${p.toLowerCase()} investor`,
   whoCustom: "your custom weights",
 
   // ---- score card ----

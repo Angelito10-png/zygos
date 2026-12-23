@@ -281,16 +281,25 @@ export function mountAccount() {
   const bar = h("div", { class: "topbar" });
   nav.replaceWith(bar);
   btn = h("button", { type: "button", id: "acctBtn", class: "acct-btn", "aria-haspopup": "dialog" });
-  const brand = h("a", { class: "brand", href: "./" }, h("span", { class: "brand-name" }, BRAND));
+  const root = nav.dataset.root || "";
+  const brand = h("a", { class: "brand", "data-nav": root + "./", ...(document.querySelector(".home") ? { "aria-current": "page" } : {}) }, h("span", { class: "brand-name" }, BRAND));
   brand.insertAdjacentHTML("afterbegin", MARK_SVG);
-  bar.append(brand, nav, btn);
+  // the logo is the way home; like the section links, it carries the language
+  const brandHref = () => { brand.href = brand.dataset.nav + (getLang() !== "en" ? "?lang=" + getLang() : ""); };
+  brandHref();
+  const prefs = document.getElementById("prefs");
+  bar.append(brand, nav, ...(prefs ? [prefs] : []), btn);
+  if (prefs) {
+    document.addEventListener("click", (e) => { if (prefs.open && !prefs.contains(e.target)) prefs.open = false; });
+    prefs.addEventListener("keydown", (e) => { if (e.key === "Escape" && prefs.open) { prefs.open = false; prefs.querySelector("summary").focus(); } });
+  }
   dlg = h("dialog", { class: "quiz ac-dlg", "aria-labelledby": "acTitle" }, h("div", { class: "quiz-card ac-card" }));
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   btn.addEventListener("click", () => openAccount("login"));
   document.querySelectorAll("[data-account]").forEach((b) => b.addEventListener("click", () => openAccount(b.dataset.account || "signup")));
   // the language toggle re-renders labels
-  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setTimeout(renderPanel)));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setTimeout(() => { brandHref(); renderPanel(); })));
   renderButton();
   if (!accountsEnabled()) return;
   hookStorage();
