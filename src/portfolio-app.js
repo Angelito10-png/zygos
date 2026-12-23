@@ -17,6 +17,7 @@ import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance } from
 import "./i18n-backtest.js?v=__V__";
 import { portfolioHistory } from "./backtest.js?v=__V__";
 import { lineChart } from "./linechart.js?v=__V__";
+import { riskPanel } from "./risk-panel.js?v=__V__";
 
 const STORE = "pf-holdings";
 const PROFILES = ["aggressive", "defensive", "longterm"];
@@ -214,13 +215,15 @@ function renderResult() {
       el("section", { class: "panel" }, el("h2", { style: "margin-bottom:12px" }, t("p_numbers")), el("div", { class: "metrics pf-kpi" }, ...KPI.map(([k, val, sub]) => el("div", { class: "metric" }, el("span", { class: "k" }, k), el("span", { class: "v" }, val), sub ? el("small", { class: "muted" }, sub) : null))),
         el("p", { class: "muted", style: "margin:12px 0 0;font-size:.78rem" }, t("p_limits", P.label, L.vol, L.crypto, L.single, L.sector, L.safeMin))),
     ),
+    riskPanel(withValues()),
     historyPanel(),
   ));
 }
+/** The scored holdings with the amounts now in the list. */
+const withValues = () => lastResult.items.map((x) => ({ ...x, value: holdings.find((h) => h.kind === x.kind && h.id === x.id)?.value || 0 }));
 /* ---------- how today's mix did over the last 1–5 years, vs the S&P 500 ---------- */
 function historyPanel() {
-  const items = lastResult.items.map((x) => ({ symbol: x.symbol, value: holdings.find((h) => h.kind === x.kind && h.id === x.id)?.value || 0, bars: x.bars }));
-  const hist = portfolioHistory(items, spyBars, { years: histYears });
+  const hist = portfolioHistory(withValues(), spyBars, { years: histYears });
   const buttons = el("div", { class: "ph-years", role: "group", "aria-label": t("ph_title") }, ...[1, 3, 5].map((n) => {
     const b = el("button", { type: "button", "aria-pressed": String(n === histYears) }, t("ph_years", n));
     b.addEventListener("click", () => { histYears = n; renderResult(); document.getElementById("phPanel")?.scrollIntoView({ block: "nearest" }); });
