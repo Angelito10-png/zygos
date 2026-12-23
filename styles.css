@@ -629,6 +629,8 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .seg span { padding-inline: 4px; overflow-wrap: anywhere; hyphens: auto; }
 .livequote { padding: 16px; display: grid; gap: 8px; }
 .livequote .tradingview-widget-container { min-height: 260px; }
+/* The widget's own page is "light" even with its dark colours. If ours says "dark", browsers paint white behind it instead of leaving it transparent. */
+.livequote iframe { color-scheme: light; }
 .livequote .tradingview-widget-copyright { font-size: .75rem; color: var(--muted, inherit); }
 
 /* ---- share card, contract safety, fair value, install ---- */
