@@ -245,7 +245,7 @@ function shell({ root, path, title, description, image, ogType = "website", json
 ${NAV.map(([p, k, label]) => `    <a data-nav="${root}${p}" href="${root}${p}"${p === "articles.html" ? ' aria-current="page"' : ""} data-i18n="${k}">${label}</a>`).join("\n")}
   </nav>
 ${main}
-  <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
+  <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a data-nav="${root}how-it-was-built.html" href="${root}how-it-was-built.html" data-i18n="howBuilt">How it was built</a> · <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
 </div>
 ${titles ? `<script type="application/json" id="art-titles">${JSON.stringify(titles).replace(/</g, "\\u003c")}</script>\n` : ""}<script type="module" src="${root}src/articles-app.js?v=__V__"></script>
 <script type="module" src="${root}src/account.js?v=__V__"></script>

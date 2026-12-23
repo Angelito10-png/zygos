@@ -27,6 +27,8 @@
 
 Screenshots, the video and the GIF are made by a GitHub Actions workflow (`.github/workflows/media.yml`) that opens the site in a real browser with live data, so they can be refreshed in one click. A narrated version can be recorded with [docs/demo-script.md](docs/demo-script.md) (shot list, timings, narration in English and Greek).
 
+How it was built, in one page: [the problem, the decisions and the limits](https://zygos-app.vercel.app/how-it-was-built.html).
+
 ## Highlights
 
 - **Explainable scores.** Eight crypto factors, and separate factor sets for stocks, ETFs and commodity funds, each scored 0 to 10 with fixed, documented thresholds and weighted by profile. Missing data is skipped and shown as coverage, never silently counted as zero.
@@ -338,6 +340,7 @@ No framework, no chart library, no build step, and no server of its own (account
 ```
 index.html          home page
 crypto.html, markets.html, portfolio.html, invest.html, tax.html, library.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
+how-it-was-built.html, src/story-app.js, src/story-data.js, src/i18n-story.js   the case study page: text and its two dated examples (update both by hand)
 src/home.js, src/invest-app.js   the home page and the investing guide, calculator and backtest
 src/tax.js, src/tax-import.js, src/tax-app.js, src/tax-files.js, src/i18n-tax.js   the Greek crypto tax calculator: rules, page, texts
 src/glossary.js, src/library-app.js   the Library: about 95 investing terms in English and Greek, with search, categories and A–Z
