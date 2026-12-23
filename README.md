@@ -129,11 +129,11 @@ Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assist
 2. The app loads live market data from CoinGecko, then finds the project's main GitHub repository and loads its commit, contributor and star counts.
 3. Eight factors are scored from 0 to 10 with fixed, documented thresholds. The eighth, **real use (DeFi)**, applies only to DeFi protocols and comes from a DefiLlama snapshot.
 4. Your profile decides how much each factor counts. The weighted average becomes a 1 to 10 score with a verdict (strong fit, good fit, partial fit, weak fit, poor fit).
-5. You get risk flags, recommendations for your profile, and the same coin's score under the other two profiles.
+5. You get risk flags, what the result means for your profile, and the same coin's score under the other two profiles.
 6. **Adjust weights** with sliders and watch the score recompute live, or start from any profile and tune it.
 7. A **radar chart** shows the coin's shape across the factors at a glance.
 8. **Compare** up to three coins side by side: overlaid radar shapes plus a table of every score, with the best value in each row marked.
-9. **English and Greek.** Every text, including factor explanations, risk flags and recommendations, comes from a translation dictionary (`src/i18n.js`). The language follows your browser and can be switched at any time.
+9. **English and Greek.** Every text, including factor explanations, risk flags and profile notes, comes from a translation dictionary (`src/i18n.js`). The language follows your browser and can be switched at any time.
 10. **Light and dark themes**, following your system setting or chosen by hand.
 11. **Profile quiz.** Not sure which profile fits you? Five questions (reaction to a 40% drop, time horizon, goal, preferred kind of coin, how you manage a position) pick one, show how your answers split, and apply it in one click.
 12. **Watchlist.** Star any coin to keep it in a list saved in your browser. The star at the top right opens the list in a side panel, which shows each coin's price, daily change and score for your current profile (or custom weights), best first, and refreshes all prices with a single API call.
