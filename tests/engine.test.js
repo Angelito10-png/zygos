@@ -205,3 +205,28 @@ test("the verdict describes fit to a profile, in both languages, and never sound
     for (const s of [9, 7, 5.5, 4, 2]) assert.doesNotMatch(E.verdict(s)[0], /επιλογή|αγορ/i);
   } finally { setLang("en"); }
 });
+
+test("every role and check text exists for every kind and profile, and none tells anyone to buy or avoid", async () => {
+  const { setLang, t } = await import("../src/i18n.js?v=__V__");
+  await import("../src/i18n-markets.js?v=__V__");
+  const M = await import("../src/markets-engine.js");
+  const profiles = ["aggressive", "defensive", "longterm"], levels = ["hi", "mid", "lo"];
+  const keys = [];
+  for (const p of profiles) for (const l of levels) {
+    keys.push(`role_${p}_${l}`);
+    for (const kind of Object.keys(M.KINDS)) keys.push(`mrole_${kind}_${p}_${l}`);
+  }
+  for (const f of E.FACTORS) keys.push("chk_" + f.key);
+  keys.push("chk_momentum_aggr", "chk_stability_def");
+  for (const kind of Object.keys(M.KINDS)) for (const f of M.KINDS[kind].factors) keys.push("mchk_" + f.key);
+  const advice = { en: /\bbuy|\bavoid|candidate|watchlist|\bkeep (it|the position)\b/i, el: /αγόρασ[εο]|αγοράσ[εω]|αγορά και|απόφυγ|υποψήφι|κράτα/i };
+  try {
+    for (const lang of ["en", "el"]) {
+      setLang(lang);
+      for (const k of keys) {
+        assert.notEqual(t(k), k, `${lang}: ${k} is missing`);
+        assert.doesNotMatch(t(k), advice[lang], `${lang}: ${k}`);
+      }
+    }
+  } finally { setLang("en"); }
+});
