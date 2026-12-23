@@ -60,6 +60,10 @@ jobs:
         # Free, no key. If DefiLlama can't be reached, keep serving the last published snapshot.
         run: |
           node scripts/fetch-defi.mjs _site/defi.json || curl -fsS -o _site/defi.json $SITE_URL/defi.json || curl -fsS -o _site/defi.json $OLD_SITE_URL/defi.json || echo "No DeFi snapshot this run"
+      - name: Build the euro reference rates (European Central Bank)
+        # Free, no key. For the tax calculator's exchange files; without it the page asks for euro amounts.
+        run: |
+          node scripts/fetch-fx.mjs _site/fx.json || curl -fsS -o _site/fx.json $SITE_URL/fx.json || echo "No euro rates this run"
       - name: Build the stocks & ETFs snapshot (SEC EDGAR)
         # SEC asks automated clients for a contact; it is kept in a repository secret.
         # If SEC can't be reached, keep serving the last published snapshot instead of failing the deploy.

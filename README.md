@@ -79,6 +79,7 @@ The scoring engines are pure functions with no DOM or network access, so every r
 | SEC EDGAR | Company financial statements | Free, built into `markets.json` by the deploy job | No browser access (no CORS), so it is snapshotted at build time; a few companies file under unusual tags |
 | Alpha Vantage | Weekly stock and ETF prices | Visitor's own free key (25 calls a day) | Free prices can't be republished, so each visitor uses their own key; prices are cached for 20 hours |
 | alternative.me | Crypto Fear & Greed index | Free | None in practice |
+| European Central Bank | Daily euro reference rates for USD, GBP and CHF | Free, no key; built into `fx.json` by the deploy job | Turns exchange files with foreign amounts into euros in the browser; without it the page asks for the euro amount |
 | DefiLlama | Deposits (TVL), fees and revenue of DeFi protocols and chains | Free, no key; built into `defi.json` by the deploy job | Its full lists are megabytes, so the build boils them down to one small record per coin; if DefiLlama is down, the last published file is kept |
 | GoPlus Security | Token contract safety checks | Free public API, from the browser | A few calls a minute without a key: answers are cached for 6 hours; when it doesn't answer, the panel says so and the score is unchanged |
 | RSS feeds, CryptoPanic | Headlines | Built into `news.json` | CryptoPanic blocks GitHub's servers, so the RSS feeds carry the hosted demo |
@@ -281,6 +282,8 @@ Holdings stay in the browser (and in your account when you log in) and in the UR
 
 `tax.html` estimates the Greek tax on crypto gains for sales from 1 January 2027 (Law 5354/2026): 10% on the year's net gain, nothing when it is 500 € or less, and the whole gain taxed above that. There are two ways in: yearly totals, or a list of transactions from which it works out the average purchase price, swaps, losses carried for 5 years and rewards taxed at 15%. The rules are pure functions in `src/tax.js`, tested against a published worked example. The page lists its sources and the points the law leaves open. Transactions stay in the browser and are not synced to accounts. It is an estimate, not tax advice.
 
+The list can be filled from exchange exports (`src/tax-import.js`): Binance Transaction History, Coinbase transaction statement, Kraken Ledgers. Files are read in the browser and never uploaded. Times become Greek time, foreign amounts use the ECB rate of the day, and fees paid in a third coin leave at that coin's own cost. Nothing is guessed: entries that aren't understood are listed with their line and keep a warning on the result, and futures and margin are reported as not covered. Reading the same or an overlapping file again adds nothing twice.
+
 ## Library
 
 A glossary of about 100 investing terms for stocks, funds and bonds, crypto, risk and trading, each in English and Greek with a plain definition, often an example, related terms and the page of Zygos where the term shows up. Search works in either language and ignores Greek accents; every term has its own link, such as `library.html#fdv`.
@@ -336,7 +339,7 @@ No framework, no chart library, no build step, and no server of its own (account
 index.html          home page
 crypto.html, markets.html, portfolio.html, invest.html, tax.html, library.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
 src/home.js, src/invest-app.js   the home page and the investing guide, calculator and backtest
-src/tax.js, src/tax-app.js, src/i18n-tax.js   the Greek crypto tax calculator: rules, page, texts
+src/tax.js, src/tax-import.js, src/tax-app.js, src/tax-files.js, src/i18n-tax.js   the Greek crypto tax calculator: rules, page, texts
 src/glossary.js, src/library-app.js   the Library: about 95 investing terms in English and Greek, with search, categories and A–Z
 src/backtest.js     score backtest (point-in-time crypto scores, thirds, rank correlation) and portfolio history: pure functions
 src/score-backtest-app.js, src/linechart.js, src/i18n-backtest.js   the backtest section, the shared line chart, their English and Greek text

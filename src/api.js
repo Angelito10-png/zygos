@@ -172,6 +172,12 @@ export function coinChart(id) {
 }
 
 /** Total crypto market cap and Bitcoin dominance. One call, cached 5 minutes. */
+/** Daily euro prices of the last year: [[ms, price], …]. For the tax calculator; only the coin's name is sent. */
+export async function eurHistory(id) {
+  const r = await getJson(`${CG}/coins/${encodeURIComponent(id)}/market_chart?vs_currency=eur&days=365&interval=daily`, { maxAgeMs: 6 * 3600_000 });
+  return Array.isArray(r.prices) ? r.prices : [];
+}
+
 export function globalMarket() {
   return getJson(`${CG}/global`, { maxAgeMs: 5 * 60_000 });
 }

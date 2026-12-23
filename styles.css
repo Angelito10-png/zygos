@@ -753,6 +753,20 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .x-row .linkbtn, .x-acts .linkbtn { margin: 0; }
 .x-acts { display: flex; gap: 12px; }
 .x-form { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.x-import { display: grid; gap: 12px; min-width: 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.x-import > *, .x-need > * { margin: 0; min-width: 0; }
+.x-import h4 { outline: none; }
+.x-need { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); }
+.x-need h5 { font-size: 0.95rem; }
+.x-file { display: grid; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+.x-file input { width: 100%; min-height: 48px; padding: 10px; border: 1px dashed var(--muted); background: none; color: inherit; font: inherit; font-weight: 400; cursor: pointer; }
+.x-lines { min-width: 0; font-size: 0.92rem; }
+.x-lines summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.x-how { margin: 8px 0; }
+.x-how dt { font-weight: 600; }
+.x-how dd { margin: 0 0 8px; }
+.x-issues { margin: 8px 0; padding-left: 18px; overflow-wrap: anywhere; }
+.x-issues li { margin-bottom: 6px; }
 table.x-rules td { white-space: normal; }
 @media (max-width: 560px) { .x-seg { grid-auto-flow: row; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
