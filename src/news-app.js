@@ -4,7 +4,7 @@
  */
 import { t, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__"; // the menu labels; brings i18n-site.js along
-import { initChrome, el, locale } from "./ui.js?v=__V__";
+import { initChrome, el, locale, safeUrl } from "./ui.js?v=__V__";
 
 let data = null;
 let current = "crypto";
@@ -23,7 +23,7 @@ function render() {
   const list = document.getElementById("newsList");
   if (!list) return;
   if (!data) { list.replaceChildren(el("p", { class: "muted" }, t("loading"))); return; }
-  const items = data[current] || [];
+  const items = (data[current] || []).filter((x) => safeUrl(x.url));
   if (!items.length) { list.replaceChildren(el("p", { class: "muted" }, t("news_none"))); return; }
   const ul = el("ul", { class: "news", style: "margin:0" });
   for (const it of items) {
