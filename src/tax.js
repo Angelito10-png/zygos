@@ -98,7 +98,9 @@ export function txError(x) {
 
 /**
  * Work through a list of transactions
- * [{ date, type, coin, qty, value (€, total), fee (€), to, toQty }]
+ * [{ date, type, coin, qty, value (€, total), fee (€), to, toQty }], and for imported ones also
+ * time ("HH:MM:SS", orders the day) and feeCoin, feeQty: a fee taken in another coin. That coin leaves at
+ * its own cost, which becomes the fee: the same total as taxing it as spent and deducting its value.
  * → { years: [{ year, gain, used, net, exempt, tax, newLoss, lostLoss, carriedLeft, rewards, rewardTax, total }],
  *     sales: [{ date, type, coin, qty, proceeds, cost, gain, avg, missing }],
  *     before: { gain, rewards, sales, rewardCount },   // earlier than 2027, not taxed by these rules
@@ -106,8 +108,12 @@ export function txError(x) {
  *     missing: [{ date, coin, qty }] }                  // sold or swapped without a recorded purchase: zero cost
  */
 export function ledger(txs) {
+  // Within a day: by time when known. Hand-typed rows have none; beside timed ones, what came in counts first, what left last.
+  const timed = new Set((txs || []).filter((x) => x && x.time).map((x) => x.date));
+  const clock = (x) => x.time || (x.type === "buy" || x.type === "reward" ? "00:00:00" : "23:59:59");
   const list = (txs || []).filter((x) => txError(x) === null).map((x, i) => ({ x, i }))
-    .sort((a, b) => (a.x.date < b.x.date ? -1 : a.x.date > b.x.date ? 1 : a.i - b.i)).map((o) => o.x);
+    .sort((a, b) => (a.x.date < b.x.date ? -1 : a.x.date > b.x.date ? 1 : 0)
+      || (timed.has(a.x.date) ? (clock(a.x) < clock(b.x) ? -1 : clock(a.x) > clock(b.x) ? 1 : 0) : 0) || a.i - b.i).map((o) => o.x);
   const pools = new Map(), sales = [], missing = [], byYear = new Map();
   const before = { gain: 0, rewards: 0, sales: 0, rewardCount: 0 };
   const pool = (c) => { const k = coinKey(c); if (!pools.has(k)) pools.set(k, { qty: 0, cost: 0 }); return pools.get(k); };
@@ -128,7 +134,8 @@ export function ledger(txs) {
   };
 
   for (const x of list) {
-    const year = Number(x.date.slice(0, 4)), fee = x.fee ?? 0, taxed = year >= RULES.from;
+    const year = Number(x.date.slice(0, 4)), taxed = year >= RULES.from;
+    const fee = (x.fee ?? 0) + (x.feeCoin && pos(x.feeQty) ? take({ date: x.date, coin: x.feeCoin, qty: x.feeQty }).cost : 0);
     if (x.type === "buy") add(x.coin, x.qty, x.value + fee);
     else if (x.type === "swap") { const { cost } = take(x); add(x.to, x.toQty, cost + fee); }
     else if (x.type === "reward") {

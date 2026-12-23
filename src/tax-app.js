@@ -4,6 +4,8 @@ import "./i18n-markets.js?v=__V__";
 import "./i18n-tax.js?v=__V__";
 import { $, el, store, initChrome, locale } from "./ui.js?v=__V__";
 import { TYPES, RULES, parseAmount, quickTax, ledger, txError, cliffEnd, cents, coinKey } from "./tax.js?v=__V__";
+import { SOURCES } from "./tax-import.js?v=__V__";
+import { importer, issueList } from "./tax-files.js?v=__V__";
 
 const KEY = "tax-calc"; // stays in this browser: deliberately not in account.js SYNC_KEYS
 const QUICK = ["proceeds", "cost", "fees", "carried"];
@@ -16,17 +18,19 @@ const EXAMPLE = [
 ];
 
 let state = load();
-let form = blank(), editing = -1, formError = null, year = null, sure = false;
+let form = blank(), editing = -1, formError = null, year = null, sure = false, allRows = false;
+const PAGE = 100; // rows of a long list shown at first
 
 function load() {
-  const base = { mode: "quick", quick: {}, noProof: false, txs: [], example: false };
+  const base = { mode: "quick", quick: {}, noProof: false, txs: [], example: false, issues: [] };
   try {
     const v = JSON.parse(store.get(KEY) || "null");
     if (!v || typeof v !== "object") return base;
-    return { ...base, ...v, quick: v.quick && typeof v.quick === "object" ? v.quick : {}, txs: Array.isArray(v.txs) ? v.txs.filter((x) => txError(x) === null) : [] };
+    return { ...base, ...v, quick: v.quick && typeof v.quick === "object" ? v.quick : {}, txs: Array.isArray(v.txs) ? v.txs.filter((x) => txError(x) === null) : [], issues: Array.isArray(v.issues) ? v.issues : [] };
   } catch { return base; }
 }
-const save = () => store.set(KEY, JSON.stringify(state));
+/** false when the browser refused to keep it (storage full or blocked). */
+const save = () => { const s = JSON.stringify(state); store.set(KEY, s); return store.get(KEY) === s; };
 function blank(type = "buy") { return { type, date: "", coin: "", qty: "", value: "", fee: "", to: "", toQty: "" }; }
 
 const eur = (v) => new Intl.NumberFormat(locale(), { style: "currency", currency: "EUR" }).format(cents(v));
@@ -34,6 +38,17 @@ const qtyS = (v) => v.toLocaleString(locale(), { maximumSignificantDigits: 10 })
 const dateS = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const plain = (v) => String(v ?? 0).includes("e") ? v.toFixed(18).replace(/0+$/, "") : String(v ?? 0);
 const button = (cls, text, onClick, attrs) => { const b = el("button", { type: "button", class: cls, ...attrs }, text); b.addEventListener("click", onClick); return b; };
+const feeS = (x) => [x.fee ? eur(x.fee) : null, x.feeCoin ? `${qtyS(x.feeQty)} ${x.feeCoin}` : null].filter(Boolean).join(" + ") || "–";
+/** A button that asks once more before it acts. */
+function twice(cls, text, sureText, act) {
+  let armed = false;
+  const b = button(cls, text, () => {
+    if (armed) { act(); return; }
+    armed = true; b.textContent = sureText;
+    setTimeout(() => { armed = false; b.textContent = text; }, 5000);
+  });
+  return b;
+}
 const flag = (kind, text) => el("li", { class: kind }, el("span", {}, text));
 
 /** A text field for an amount, which shows how the number was read (or that it wasn't). */
@@ -127,6 +142,10 @@ function describe(x) {
 function readForm() {
   const f = form, x = { date: f.date, type: f.type, coin: coinKey(f.coin), qty: parseAmount(f.qty, "qty"), fee: String(f.fee).trim() === "" ? 0 : parseAmount(f.fee) };
   if (f.type === "swap") { x.to = coinKey(f.to); x.toQty = parseAmount(f.toQty, "qty"); } else x.value = parseAmount(f.value);
+  // an imported transaction keeps where it came from (so the same file doesn't add it again), its time and a fee paid in another coin
+  const old = editing >= 0 ? state.txs[editing] : {};
+  for (const k of ["src", "key", "feeCoin", "feeQty"]) if (old[k] !== undefined) x[k] = old[k];
+  if (old.time && old.date === x.date) x.time = old.time;
   // parseAmount gives null for unreadable text; txError treats a missing fee as 0, so check it here
   return { x, err: x.fee === null ? "fee" : txError(x) };
 }
@@ -161,6 +180,7 @@ function txForm() {
       text("coin", t("x_coin"), t("x_coinPh")), num("qty", t("x_qty"), "qty"),
       ...(swap ? [text("to", t("x_to"), t("x_toPh")), num("toQty", t("x_toQty"), "qty")] : [num("value", t("x_v_" + form.type), "money")]),
       num("fee", t("x_fee"), "money")),
+    editing >= 0 && state.txs[editing].feeCoin ? el("p", { class: "muted k-note" }, t("xi_feeCoin", `${qtyS(state.txs[editing].feeQty)} ${state.txs[editing].feeCoin}`)) : null,
     formError ? el("p", { class: "ac-msg err", role: "alert" }, t("x_e_" + formError)) : null,
     el("div", { class: "x-row" },
       el("button", { type: "submit", class: "primary" }, t(editing >= 0 ? "x_save" : "x_add")),
@@ -186,9 +206,11 @@ const table = (head, rows) => el("div", { class: "ctable-wrap" }, el("table", { 
   el("tbody", {}, ...rows)));
 
 function txTable() {
-  const order = state.txs.map((x, i) => ({ x, i })).sort((a, b) => (a.x.date < b.x.date ? -1 : a.x.date > b.x.date ? 1 : a.i - b.i));
-  return table([[t("x_date")], [t("x_type")], [t("x_qty"), 1], [t("x_value"), 1], [t("x_fee"), 1]], order.map(({ x, i }) => el("tr", {},
-    el("td", {}, dateS(x.date)), el("td", {}, t("x_t_" + x.type), el("div", { class: "x-acts" },
+  const order = state.txs.map((x, i) => ({ x, i })).sort((a, b) => (a.x.date < b.x.date ? -1 : a.x.date > b.x.date ? 1 : (a.x.time && b.x.time && a.x.time !== b.x.time ? (a.x.time < b.x.time ? -1 : 1) : a.i - b.i)));
+  const shown = allRows ? order : order.slice(-PAGE);
+  const more = shown.length < order.length ? button("linkbtn", t("xi_showAll", order.length), () => { allRows = true; renderList(); }) : null;
+  return [more, table([[t("x_date")], [t("x_type")], [t("x_qty"), 1], [t("x_value"), 1], [t("x_fee"), 1]], shown.map(({ x, i }) => el("tr", {},
+    el("td", {}, dateS(x.date)), el("td", {}, t("x_t_" + x.type), x.src ? el("small", { class: "muted" }, " " + SOURCES[x.src]) : null, el("div", { class: "x-acts" },
       button("linkbtn", t("x_edit"), () => edit(i), { "aria-label": t("x_editAria", describe(x)) }),
       button("linkbtn", t("x_delete"), () => {
         state.txs.splice(i, 1);
@@ -197,12 +219,18 @@ function txTable() {
         save(); renderList();
       }, { "aria-label": t("x_deleteAria", describe(x)) }))),
     el("td", { class: "num" }, `${qtyS(x.qty)} ${coinKey(x.coin)}`, x.type === "swap" ? el("div", {}, `→ ${qtyS(x.toQty)} ${coinKey(x.to)}`) : null),
-    el("td", { class: "num" }, x.type === "swap" ? "–" : eur(x.value)), el("td", { class: "num" }, x.fee ? eur(x.fee) : "–"))));
+    el("td", { class: "num" }, x.type === "swap" ? "–" : eur(x.value)), el("td", { class: "num" }, feeS(x)))))].filter(Boolean);
 }
 
 function listResult() {
   const L = ledger(state.txs), out = [], shared = [];
-  if (L.missing.length) shared.push(flag("high", t("x_missing", L.missing.map((m) => `${qtyS(cents(m.qty) === m.qty ? m.qty : Number(m.qty.toPrecision(8)))} ${m.coin} (${dateS(m.date)})`).join(", "))));
+  if (state.issues.length) shared.push(flag("high", t("xi_issues", state.issues.length)));
+  const gaps = L.missing.length > 5 ? null : L.missing;
+  if (!gaps) { // many gaps, as after an import with a file missing: one total per coin reads better
+    const by = new Map();
+    for (const m of L.missing) by.set(m.coin, (by.get(m.coin) || 0) + m.qty);
+    shared.push(flag("high", t("x_missing", [...by].map(([c, q]) => `${qtyS(Number(q.toPrecision(8)))} ${c}`).join(", "))));
+  } else if (gaps.length) shared.push(flag("high", t("x_missing", gaps.map((m) => `${qtyS(cents(m.qty) === m.qty ? m.qty : Number(m.qty.toPrecision(8)))} ${m.coin} (${dateS(m.date)})`).join(", "))));
   if (L.before.sales) shared.push(flag("info", t("x_before", L.before.sales, eur(L.before.gain))));
   if (L.before.rewardCount) shared.push(flag("info", t("x_beforeRewards", eur(L.before.rewards))));
   if (!L.years.length) out.push(el("p", { class: "muted" }, t("x_noYear")), shared.length ? el("ul", { class: "flags" }, ...shared) : null);
@@ -211,28 +239,56 @@ function listResult() {
     if (L.years.length > 1) out.push(radios("taxYear", L.years.map((r) => [String(r.year), String(r.year)]), String(y.year), (v) => { year = Number(v); renderList(); }, t("x_year")));
     out.push(...result(y, { label: t("x_taxFor", y.year), rewards: y.rewards, rewardTax: y.rewardTax, total: y.total,
       rows: [...(y.carriedLeft && !y.newLoss ? [flag("info", t("x_carryLeft", eur(y.carriedLeft)))] : []), ...shared] }));
-    const sales = L.sales.filter((s) => s.date.startsWith(y.year + "-"));
+    const all = L.sales.filter((s) => s.date.startsWith(y.year + "-")), sales = allRows ? all : all.slice(-PAGE);
     if (sales.length) out.push(el("h3", {}, t("x_salesTitle")), table([[t("x_date")], [t("x_sold")], [t("x_proceedsCol"), 1], [t("x_costCol"), 1], [t("x_gainCol"), 1]], sales.map((s) => el("tr", {},
       el("td", {}, dateS(s.date)), el("td", {}, `${qtyS(s.qty)} ${s.coin}`), el("td", { class: "num" }, eur(s.proceeds)), el("td", { class: "num" }, eur(s.cost)), el("td", { class: "num" }, eur(s.gain))))));
   }
   if (L.holdings.length) out.push(el("h3", {}, t("x_holdTitle")), table([[t("x_coin")], [t("x_qty"), 1], [t("x_avg"), 1], [t("x_costTotal"), 1]], L.holdings.map((h) => el("tr", {},
     el("td", {}, h.coin), el("td", { class: "num" }, qtyS(h.qty)), el("td", { class: "num" }, eur(h.avg)), el("td", { class: "num" }, eur(h.cost))))));
+  if (state.issues.length) out.push(issueList(state.issues, UI), el("div", { class: "x-row" }, twice("ghost", t("xi_issuesDone"), t("xi_issuesSure"), () => { state.issues = []; save(); renderList(); })));
   return out.filter(Boolean);
+}
+
+const UI = { amount, button, flag, table, eur, qtyS, dateS, describe, feeS };
+const files = importer({ ui: UI, getTxs: () => (state.example ? [] : state.txs), onAdd: addImported });
+
+/** All or nothing: a list the browser can't keep would be half gone on the next visit. */
+function addImported(txs, issues) {
+  const old = state;
+  const had = new Set(old.issues.map((p) => p.src + p.date + p.text));
+  state = { ...old, example: false, txs: [...(old.example ? [] : old.txs), ...txs], issues: [...old.issues, ...issues.filter((p) => !had.has(p.src + p.date + p.text))] };
+  if (!save()) { state = old; save(); return false; }
+  editing = -1; form = blank(); formError = null; year = null; allRows = false;
+  renderList();
+  return true;
+}
+
+/** Undo for a whole exchange: its transactions leave, hand-typed ones stay. */
+function sourceRow() {
+  const used = Object.keys(SOURCES).filter((k) => state.txs.some((x) => x.src === k));
+  if (!used.length) return null;
+  return el("div", { class: "x-row" }, ...used.map((k) => twice("linkbtn", t("xi_remove", SOURCES[k], state.txs.filter((x) => x.src === k).length), t("xi_removeSure", SOURCES[k]), () => {
+    state.txs = state.txs.filter((x) => x.src !== k); state.issues = state.issues.filter((p) => p.src !== k);
+    editing = -1; form = blank(); save(); renderList(); files.render();
+  })));
 }
 
 function renderList() {
   const clear = button("linkbtn x-clear", t(sure ? "x_clearSure" : "x_clear"), () => {
     if (!sure) { sure = true; renderList(); document.querySelector(".x-clear").focus(); return; }
-    sure = false; formError = null; state.txs = []; state.example = false; editing = -1; form = blank(); year = null; save(); renderList();
+    sure = false; formError = null; state.txs = []; state.issues = []; state.example = false; editing = -1; form = blank(); year = null; save(); renderList(); files.render();
   });
-  const has = state.txs.length > 0;
+  const has = state.txs.length > 0 || state.issues.length > 0;
   $("taxBody").replaceChildren(...[
     el("p", { class: "muted" }, t("x_listTxt")),
+    files.node,
+    el("h3", {}, t("xi_byHand")),
     txForm(),
     state.example ? el("div", { class: "ac-msg ok x-row" }, el("span", {}, t("x_exampleOn")), button("linkbtn", t("x_exampleClear"), () => { state.txs = []; state.example = false; editing = -1; form = blank(); save(); renderList(); })) : null,
     has ? el("div", { class: "x-out", id: "taxOut", "aria-live": "polite" }, ...listResult()) : null,
     el("div", { class: "x-row x-head" }, el("h3", {}, t("x_listTitle")), has && !state.example ? clear : null),
-    has ? txTable() : el("p", { class: "muted" }, t("x_none")),
+    sourceRow(),
+    ...(state.txs.length ? txTable() : [ el("p", { class: "muted" }, t("x_none"))]),
     el("p", { class: "muted k-note" }, t("x_private")),
   ].filter(Boolean));
   if (!sure) return;
@@ -245,6 +301,7 @@ function render() {
   document.title = t("x_title");
   $("taxMode").replaceChildren(radios("taxMode", [["quick", t("x_modeQuick")], ["list", t("x_modeList")]], state.mode, (v) => { state.mode = v; save(); render(); }, t("x_modeAria")));
   $("taxRules").replaceChildren(...["sell", "swap", "limit", "loss", "reward", "proof"].map((k) => el("tr", {}, el("th", { scope: "row" }, t("x_r_" + k)), el("td", {}, t(`x_r_${k}V`)))));
+  files.render();
   if (state.mode === "list") renderList(); else renderQuick();
 }
 
