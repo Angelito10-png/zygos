@@ -284,6 +284,12 @@ export const TERMS = [
   { id: "backtest", c: "risk", rel: ["dca", "drawdown"], app: "invest.html",
     en: ["Backtest", "Testing a strategy on past prices to see how it would have done. Useful for understanding the ups and downs, but the past doesn't repeat exactly."],
     el: ["Backtest (δοκιμή στο παρελθόν)", "Δοκιμάζεις μια στρατηγική σε παλιές τιμές για να δεις πώς θα είχε πάει. Χρήσιμο για να καταλάβεις τα σκαμπανεβάσματα, αλλά το παρελθόν δεν επαναλαμβάνεται ακριβώς."] },
+  { id: "monte-carlo", c: "risk", rel: ["var", "volatility", "correlation"], app: "portfolio.html",
+    en: ["Monte Carlo simulation", "Building thousands of random possible futures and looking at how they are spread, instead of making one prediction. It shows how wide the range of outcomes is, but only as well as its assumptions.", "If 1 in 10 simulated futures ends below $6,500, that is the bad scenario."],
+    el: ["Προσομοίωση Monte Carlo", "Φτιάχνεις χιλιάδες τυχαία πιθανά μέλλοντα και κοιτάς πώς απλώνονται, αντί να κάνεις μία πρόβλεψη. Δείχνει πόσο μεγάλο είναι το εύρος των αποτελεσμάτων, αλλά είναι τόσο καλή όσο οι υποθέσεις της.", "Αν 1 στα 10 προσομοιωμένα μέλλοντα καταλήγει κάτω από 6.500 $, αυτό είναι το κακό σενάριο."] },
+  { id: "var", c: "risk", rel: ["monte-carlo", "drawdown", "volatility"], app: "portfolio.html",
+    en: ["Value at Risk (VaR and CVaR)", "The loss that is exceeded only in a small share of cases, usually 1 in 20 (95% VaR). CVaR is the average loss in exactly those worst cases, so it also says how bad they get.", "A one-year 95% VaR of 20% means: in 1 of 20 years you would expect to lose more than 20%."],
+    el: ["Αξία σε κίνδυνο (VaR και CVaR)", "Η ζημιά που ξεπερνιέται μόνο σε λίγες περιπτώσεις, συνήθως 1 στις 20 (VaR 95%). Το CVaR είναι η μέση ζημιά σε αυτές ακριβώς τις χειρότερες περιπτώσεις, άρα δείχνει και πόσο άσχημες γίνονται.", "VaR 95% ενός έτους ίσο με 20% σημαίνει: σε 1 στα 20 έτη θα περίμενες να χάσεις πάνω από 20%."] },
 
   // ---------------------------------------------------------------- trading
   { id: "broker", c: "trading", rel: ["market-order", "exchange"],

@@ -57,6 +57,7 @@ async function screenshots(browser) {
   await p.goto(BASE + "/portfolio.html?" + PORTFOLIO + "&profile=longterm"); await settle(p, "#phPanel", 90000);
   await scrollTo(p, "#result"); await shot(p, "portfolio.png");
   await shot(p, "portfolio-history.png", "#phPanel");
+  await settle(p, "#mcPanel .mc-scen"); await shot(p, "portfolio-monte-carlo.png", "#mcPanel");
 
   await p.goto(BASE + "/invest.html"); await settle(p, "#calcBody > *");
   await shot(p, "invest.png", "#calc");

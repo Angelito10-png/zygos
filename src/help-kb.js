@@ -34,6 +34,9 @@ export const KB = [
   { id: "portfolio", k: "portfolio analyst holdings add check χαρτοφυλακιο αναλυτης θεσεις ελεγχος",
     en: ["How does the portfolio check work?", "Add what you hold (stocks, ETFs, commodity funds, crypto) with the value of each and choose a profile. A rule-based analyst looks through funds into what they own and lists what works, what doesn't and what to fix, in order of impact: concentration, overlap, fees, risk, missing diversification. The portfolio score is the value-weighted score of the holdings minus points for serious problems."],
     el: ["Πώς δουλεύει ο έλεγχος χαρτοφυλακίου;", "Πρόσθεσε τι έχεις (μετοχές, ETF, ταμεία εμπορευμάτων, crypto) με την αξία του καθενός και διάλεξε προφίλ. Ένας αναλυτής με κανόνες κοιτάζει μέσα στα ταμεία τι κατέχουν και γράφει τι δουλεύει, τι όχι και τι να διορθώσεις, με σειρά σημασίας: συγκέντρωση, επικαλύψεις, χρεώσεις, ρίσκο, έλλειψη διασποράς. Ο βαθμός χαρτοφυλακίου είναι ο σταθμισμένος με την αξία βαθμός των θέσεων μείον πόντους για σοβαρά προβλήματα."] },
+  { id: "montecarlo", k: "monte carlo simulation scenarios risk var future portfolio προσομοιωση σεναρια ρισκο μελλον κακο μεσαιο καλο σεναριο",
+    en: ["What is the Monte Carlo simulation?", "On the portfolio page, the computer builds 5,000 random futures for your mix and lines them up. In the bad scenario only 1 in 10 ended worse, in the middle one half ended better and half worse, in the good one only 1 in 10 ended better. Swings come from past prices, blended with typical values; growth is an assumption you can change. It isn't a prediction, and an unprecedented crash can be worse."],
+    el: ["Τι είναι η προσομοίωση Monte Carlo;", "Στη σελίδα του χαρτοφυλακίου, ο υπολογιστής φτιάχνει 5.000 τυχαία μέλλοντα για το μείγμα σου και τα βάζει στη σειρά. Στο κακό σενάριο μόνο 1 στις 10 φορές βγήκε χειρότερα, στο μεσαίο οι μισές καλύτερα και οι μισές χειρότερα, στο καλό μόνο 1 στις 10 βγήκε καλύτερα. Τα σκαμπανεβάσματα βγαίνουν από παλιές τιμές μαζί με τυπικές τιμές, και η ανάπτυξη είναι υπόθεση που μπορείς να αλλάξεις. Δεν είναι πρόβλεψη, και ένα πρωτόγνωρο κραχ μπορεί να είναι χειρότερο."] },
   { id: "account", k: "account login sign up password sync save λογαριασμος συνδεση εγγραφη κωδικος αποθηκευση συγχρονισμος",
     en: ["What does an account save?", "Your portfolio, both watchlists, investor profile, investing plan, language and theme, so they follow you to any device. Without an account everything stays in this browser. Use “Forgot your password?” in the login window to reset it."],
     el: ["Τι αποθηκεύει ο λογαριασμός;", "Το χαρτοφυλάκιο, τις δύο λίστες παρακολούθησης, το προφίλ επενδυτή, το επενδυτικό πλάνο, τη γλώσσα και το θέμα, ώστε να σε ακολουθούν σε κάθε συσκευή. Χωρίς λογαριασμό όλα μένουν σε αυτόν τον browser. Για νέο κωδικό πάτα «Ξέχασες τον κωδικό;» στο παράθυρο σύνδεσης."] },
@@ -162,7 +165,7 @@ export const STARTERS = {
   home: ["score", "profiles", "account"],
   crypto: ["contract", "defi", "score"],
   markets: ["fairvalue", "pe", "avkey"],
-  portfolio: ["portfolio", "diversify", "hedge"],
+  portfolio: ["portfolio", "montecarlo", "diversify"],
   invest: ["dca", "lump", "calculator"],
   tax: ["taxgr", "defi", "advice"],
 };

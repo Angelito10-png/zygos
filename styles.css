@@ -758,3 +758,22 @@ table.x-rules td { white-space: normal; }
 
 /* nine section links: tighter on wide screens, so the last ones aren't cut off */
 @media (min-width: 761px) { .topbar .sections { gap: 0; } .topbar .sections a { font-size: 0.86rem; padding-inline: 7px; } }
+
+/* ---------- Monte Carlo (portfolio page) ---------- */
+.mc-scen .metric .v { font-size: 1.3rem; }
+.mc-scen .metric.mc-mid .v { color: var(--accent); }
+.mc-scen .mc-ch { font-weight: 500; font-size: .86rem; }
+.mc-scen .metric small { font-size: .78rem; }
+.mc .notice-inline { font-size: .88rem; }
+.kchart .fan80 { fill: var(--accent); fill-opacity: .13; }
+.kchart .fan50 { fill: var(--accent); fill-opacity: .2; }
+.kchart .fan-start { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.kchart .fan-name { fill: var(--ink); font-family: var(--f-body); font-size: 12px; font-weight: 500; }
+.fan-key { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: -1px; background: var(--accent); }
+.fan-key.k80 { opacity: .2; } .fan-key.k50 { opacity: .4; }
+.fan-key.kmid { height: 2px; vertical-align: middle; }
+.fan-key.kstart { height: 0; background: none; border-top: 2px dashed var(--muted); vertical-align: middle; }
+.mc-small { margin: 8px 0 0; font-size: .84rem; }
+.mc-rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
+.mc-rates input { width: 100%; font: inherit; padding: 8px 12px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+@media (max-width: 560px) { .mc-scen { grid-template-columns: 1fr; } .mc .k-table td:last-child { white-space: normal; } }

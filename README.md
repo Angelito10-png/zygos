@@ -33,6 +33,7 @@ Screenshots, the video and the GIF are made by a GitHub Actions workflow (`.gith
 - **Three profiles, one asset.** The same coin or stock is judged differently for an aggressive, defensive or long-term investor, and you can tune the weights with sliders.
 - **Honest backtest.** Coins are re-scored on past dates using only what was known then, split into thirds, and compared with Bitcoin over the next 90 days. The page states the method's limits: survivorship bias, overlapping windows and the one-year data window.
 - **Portfolio analyst.** Rule-based and unit-tested. It looks through funds into their holdings, measures volatility from the covariance of weekly returns, flags concentration, overlap and fees, and charts today's mix against the S&P 500 over 1, 3 or 5 years.
+- **Monte Carlo risk.** 5,000 simulated futures for the portfolio, with correlated, fat-tailed shocks: bad, middle and good scenario, VaR and CVaR, and every assumption open to change.
 - **Learn to invest.** Strategies in plain words, a monthly-investing calculator, and a backtest of monthly investing on real fund prices.
 - **Help assistant.** A "?" on every page answers from the app's own bilingual help text. Signed-in users get AI answers through a Supabase Edge Function that keeps the key server-side, grounds answers in the help text and the page on screen, refuses buy or sell advice, and limits each user to a set number of questions a day.
 - **Accounts.** Optional email sign-in (Supabase, row-level security) syncs the portfolio, watchlists and plans across devices.
@@ -267,6 +268,13 @@ Other rules: a 3 to 15% gold position counts as a strength for defensive and lon
 
 **How this mix did.** Under the report, a chart shows today's mix bought 1, 3 or 5 years ago and held without rebalancing (adjusted prices, so dividends are reinvested), against the S&P 500 (SPY). It also gives the return, the return a year, the largest drop and the yearly volatility. Holdings without prices are left out and listed. A holding with shorter history moves the start date, which is said on the page: crypto has one year of free data.
 
+**What could happen next (Monte Carlo).** 5,000 random futures for today's mix over 1, 3, 5 or 10 years, shown as a bad scenario (1 in 10 ended worse), a middle one and a good one (1 in 10 ended better), with a fan chart, the chance of ending with less, the largest fall on the way, and the 95% VaR and CVaR.
+
+- **Risk** comes from weekly returns: each holding's volatility and the correlations between them. Both are blended with typical values for the asset class that count as 52 weeks of data, so one calm year doesn't make a coin look safe, and holdings without loaded prices still count (the page lists them).
+- **Growth** is an assumption, not last year's return. Stocks 8%, bonds 5%, gold 7% and commodities 6% a year are rounded from [J.P. Morgan's 2026 long-term assumptions](https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/ltcma-2026-us-matrix_usd.pdf); crypto's 15% is this project's own pick, because no accepted figure exists. Visitors can change each one, and 0% shows the risk alone.
+- **Shocks** are monthly and correlated (Cholesky). One month in ten is "stormy", with swings 2.5 times as large for everything at once, which gives fatter tails than a normal distribution and joint crashes. The generator is seeded, so the same portfolio always gives the same answer.
+- **Limits:** it is not a prediction. It ignores uncertainty in the assumptions themselves, a holding going to zero, and correlations that change in a crisis.
+
 Holdings stay in the browser (and in your account when you log in) and in the URL (`?h=s:AAPL:5000,e:VOO:10000,c:bitcoin:2000`), so a portfolio can be shared as a link.
 
 ## Greek crypto tax calculator
@@ -275,7 +283,7 @@ Holdings stay in the browser (and in your account when you log in) and in the UR
 
 ## Library
 
-A glossary of about 95 investing terms for stocks, funds and bonds, crypto, risk and trading, each in English and Greek with a plain definition, often an example, related terms and the page of Zygos where the term shows up. Search works in either language and ignores Greek accents; every term has its own link, such as `library.html#fdv`.
+A glossary of about 100 investing terms for stocks, funds and bonds, crypto, risk and trading, each in English and Greek with a plain definition, often an example, related terms and the page of Zygos where the term shows up. Search works in either language and ignores Greek accents; every term has its own link, such as `library.html#fdv`.
 
 ## How to invest
 
@@ -343,6 +351,8 @@ src/engine.js       crypto scoring engine: pure functions, no DOM or network
 src/markets-engine.js  stock and ETF factors, profiles and caps
 src/prices.js       weekly price statistics, beta, portfolio volatility, correlation
 src/analyst.js      portfolio analyst rules
+src/montecarlo.js   risk model and Monte Carlo simulation of a portfolio: pure functions
+src/risk-panel.js, src/i18n-risk.js   the Monte Carlo section, its fan chart and its English and Greek text
 src/universe.js     the stock and ETF lists, sectors, ETF facts
 src/markets-api.js  snapshot loading, visitor's price key, local price cache
 src/markets-app.js, src/portfolio-app.js   the stocks & ETFs and portfolio pages
