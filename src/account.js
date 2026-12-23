@@ -13,7 +13,7 @@ import "./i18n-site.js?v=__V__";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, accountsEnabled, BRAND, MARK_SVG } from "./config.js?v=__V__";
 
 export const SYNC_KEYS = ["pf-holdings", "cs-watchlist", "ms-watchlist", "cs-profile", "dca-plan", "cs-lang", "cs-theme"];
-const SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
+const SDK = "./vendor/supabase-2.119.0.js"; // our own copy: this code handles log in, so it must not depend on an outside server
 const TABLE = "user_data";
 
 /* ---------------------------------------------------------------- pure helpers (unit-tested) */

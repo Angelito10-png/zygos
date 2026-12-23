@@ -52,12 +52,18 @@ begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   select coalesce(sum(count), 0) into total from public.ai_usage where day = current_date;
   if total >= 300 then return 2147483647; end if;
+  -- A user at the daily limit (15, as in the "ask" function) is not counted further, so one account
+  -- can't use up the site-wide 300 by calling this again and again.
   insert into public.ai_usage as u (user_id, day, count) values (auth.uid(), current_date, 1)
-  on conflict (user_id, day) do update set count = u.count + 1
+  on conflict (user_id, day) do update set count = u.count + 1 where u.count < 15
   returning u.count into n;
-  return n;
+  return coalesce(n, 16);
 end $$;
 revoke all on function public.bump_ai_usage() from public, anon;
 grant execute on function public.bump_ai_usage() to authenticated;
+
+-- Visitors and signed-in users never need these; Supabase grants them by default. TRUNCATE ignores row-level security.
+revoke all on public.ai_usage from anon, authenticated;
+revoke truncate, references, trigger on public.user_data from authenticated;
 
 notify pgrst, 'reload schema';
