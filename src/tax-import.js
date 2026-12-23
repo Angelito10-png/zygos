@@ -1,5 +1,5 @@
 /**
- * Reads the transaction files that Binance, Coinbase and Kraken export (CSV) into the transactions
+ * Reads the transaction files that Binance, Coinbase, Kraken, OKX and Bybit export (CSV) into the transactions
  * of tax.js. Pure functions, unit-tested; files are read in the browser and never uploaded.
  *
  * The rule throughout: nothing is guessed. A row this file doesn't fully understand is returned under
@@ -11,11 +11,13 @@
  *    conversions and rewards, and reading both would count every trade twice.
  *  - Coinbase: transaction statement, one row per transaction with euro amounts.
  *  - Kraken: "Ledgers", one row per asset, joined by refid.
- * Times in the files are UTC; they become Greek time, because the tax year is the Greek calendar year.
+ *  - OKX (and OKX Europe): "Trading history" and "Funding history".
+ *  - Bybit (and Bybit EU): the transaction log of the Unified Trading Account and of the Funding Account.
+ * Times in the files are UTC, except OKX where the visitor picks the zone; they become Greek time, because the tax year is the Greek calendar year.
  */
 import { txError } from "./tax.js?v=__V__";
 
-export const SOURCES = { binance: "Binance", coinbase: "Coinbase", kraken: "Kraken" };
+export const SOURCES = { binance: "Binance", coinbase: "Coinbase", kraken: "Kraken", okx: "OKX", bybit: "Bybit" };
 const FIAT = new Set("EUR USD GBP CHF AUD CAD JPY PLN RON BGN CZK HUF SEK NOK DKK TRY BRL UAH RUB AED ZAR MXN ARS NGN KZT COP".split(" "));
 
 /* ---------------------------------------------------------------- reading the file */
@@ -71,6 +73,12 @@ export function detect(rows) {
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const h = rows[i].cells.map(norm), has = (...k) => k.every((x) => h.includes(x));
     if (has("account", "operation", "coin", "change")) return { kind: "binance", at: i };
+    if (has("orderid", "tradetype", "balancechange")) return { kind: "okx-trades", at: i };
+    if (has("time", "type", "amount", "beforebalance", "afterbalance", "symbol")) return { kind: "okx-funding", at: i };
+    if (has("currency", "contract", "type", "direction", "change", "feepaid")) return { kind: "bybit-uta", at: i };
+    if (has("coin", "qty", "type", "description") && h.some((x) => x.startsWith("datetime"))) return { kind: "bybit-funding", at: i };
+    if (has("uid", "asset", "chain", "txid") || has("uid", "type", "coin", "amount", "walletbalance")) return { kind: "bybit-other", at: i };
+    if (has("orderid", "side") && h.some((x) => x.startsWith("ordertime"))) return { kind: "okx-orders", at: i };
     if (has("timestamp", "transactiontype", "asset", "quantitytransacted")) return { kind: "coinbase", at: i };
     if (has("txid", "refid", "time", "type", "asset", "amount", "fee")) return { kind: "kraken", at: i };
     if (has("txid", "ordertxid", "pair")) return { kind: "kraken-trades", at: i };
@@ -306,12 +314,168 @@ function readKraken(rows, head, fx, add) {
   }
 }
 
+/* ---------------------------------------------------------------- OKX and Bybit: files that list balance changes */
+
+/** One trade from net balance changes (fees already inside them). Exactly one coin out and one in, or it isn't understood. */
+function netTrade(g, fx) {
+  if (new Set(g.map((r) => r.coin)).size > 2) throw new Problem("mixed");
+  return trade(g, [], g[0].at, fx);
+}
+function groupBy(list, keyOf) {
+  const m = new Map();
+  for (const r of list) { const k = keyOf(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  return m;
+}
+function addNet(g, fx, add, id) {
+  try { add.items(netTrade(g, fx), g, id); } catch (e) { if (!(e instanceof Problem)) throw e; add.failed(e, g); }
+}
+const sided = (g) => g.some((r) => r.amount > 0) && g.some((r) => r.amount < 0);
+const freeOrReward = (kind, r, add) => {
+  if (r.amount < 0) add.problem([r.line], "unknown", r.text, r.at);
+  else if (FIAT.has(r.coin)) add.skip("fiat");
+  else if (r.amount) add.items(kind === "reward" ? reward(r.coin, r.amount, r.at) : free(r.coin, r.amount, r.at), [r]);
+};
+
+/**
+ * OKX "Trading history": two rows for each spot trade, one per coin, with the same order ID.
+ * Balance Change should already have the fee inside; each row is checked against its own amount and fee.
+ */
+function readOkxTrades(rows, head, fx, add, offset) {
+  const h = head.cells.map(norm), col = (...k) => h.findIndex((x) => k.includes(x)), last = (...k) => h.findLastIndex((x) => k.includes(x));
+  const c = { order: col("orderid"), t: h.findIndex((x) => x.startsWith("time")), kind: col("tradetype"), act: col("action", "type"), n: col("amount"), unit: col("tradingunit", "unit"), price: col("filledprice"), fee: col("fee"), feeUnit: col("feeunit"), ch: col("balancechange"), bal: last("balanceunit", "unit") };
+  const spot = [];
+  for (const { line, cells } of rows) {
+    const kind = (cells[c.kind] || "").toLowerCase(), coin = (cells[c.bal] || "").toUpperCase(), change = readNum(cells[c.ch]);
+    const at = readTime(cells[c.t], offset), text = `${cells[c.kind] || ""} ${cells[c.act] || ""} ${cells[c.ch] || ""} ${coin}`.trim();
+    if (!at) { add.problem([line], "time", text); continue; }
+    add.seen(at);
+    if (kind === "transfer") { add.skip("internal"); continue; }
+    if (/margin|perpetual|swap|futures|option/.test(kind)) { add.unsupported(at); continue; }
+    if (kind !== "spot") { add.problem([line], "unknown", text, at); continue; }
+    if (!coin || change === null) { add.problem([line], "number", text, at); continue; }
+    const r = { line, at, op: "spot", coin, amount: change, text, order: cells[c.order] || "" };
+    const fee = readNum(cells[c.fee] || "0"), feeCoin = ((c.feeUnit >= 0 && cells[c.feeUnit]) || coin).toUpperCase();
+    if (fee === null) r.bad = "number";
+    else if (fee && feeCoin !== coin) r.feeCoin = feeCoin; // fine when it is the other coin of the trade, whose own row carries it
+    else if (fee) {
+      const n = Math.abs(readNum(cells[c.n]) ?? NaN), price = c.price >= 0 ? readNum(cells[c.price]) : null;
+      const gross = (cells[c.unit] || "").toUpperCase() === coin ? n : n * (price ?? NaN);
+      const off = (v) => Math.abs(Math.abs(change) - v) <= Math.abs(fee) * 0.1;
+      if (off(gross + fee) || off(gross - fee)) { /* the fee is inside the change */ }
+      else if (off(gross) && fee < 0) r.amount = change + fee;
+      else r.bad = "totals";
+    }
+    spot.push(r);
+  }
+  for (const [order, all] of groupBy(spot, (r) => r.order || "@" + r.at.ts)) {
+    // fills at different times stay apart, unless a trade's two rows were written at different times
+    let parts = [...groupBy(all, (r) => r.at.ts).values()];
+    if (!parts.every(sided)) parts = [all];
+    for (const g of parts) {
+      const bad = g.find((r) => r.bad), odd = g.find((r) => r.feeCoin && !g.some((x) => x.coin === r.feeCoin));
+      if (bad || odd) add.failed(new Problem(bad ? bad.bad : "manyFees"), g);
+      else addNet(g, fx, add, order + ":" + g.map((r) => r.amount + r.coin).sort().join("|"));
+    }
+  }
+}
+
+const OKX_INTERNAL = /^(stake|redeem staking|savings subscription|savings redemption|(from|to) .*(trading|funding|unified).*account)$/;
+
+/** OKX "Funding history": deposits, withdrawals, earn. The balance before and after says what really moved. */
+function readOkxFunding(rows, head, fx, add, offset) {
+  const h = head.cells.map(norm), col = (k) => h.findIndex((x) => x.startsWith(k));
+  const c = { t: col("time"), type: col("type"), before: col("beforebalance"), after: col("afterbalance"), coin: col("symbol") };
+  const converts = [];
+  for (const { line, cells } of rows) {
+    const type = cells[c.type] || "", o = type.toLowerCase(), coin = (cells[c.coin] || "").toUpperCase();
+    const a = readNum(cells[c.before]), b = readNum(cells[c.after]), at = readTime(cells[c.t], offset);
+    const amount = a === null || b === null ? null : Number((b - a).toPrecision(12)), text = `${type} ${amount ?? ""} ${coin}`.trim();
+    if (!at) { add.problem([line], "time", text); continue; }
+    add.seen(at);
+    if (!coin || amount === null) { add.problem([line], "number", text, at); continue; }
+    const r = { line, at, op: o, coin, amount, text };
+    if (OKX_INTERNAL.test(o)) add.skip("internal");
+    else if (o === "deposit" || o === "withdrawal") add.skip(FIAT.has(coin) ? "fiat" : o === "deposit" ? "in" : "out");
+    else if (/convert/.test(o)) converts.push(r);
+    else if (/airdrop|rebate|bonus/.test(o)) freeOrReward("free", r, add);
+    else if (/(staking|savings|earn).*(yield|interest|reward|earnings)/.test(o)) freeOrReward("reward", r, add);
+    else add.problem([line], "unknown", text, at);
+  }
+  for (const g of groupBy(converts, (r) => r.at.ts).values()) addNet(g, fx, add);
+}
+
+/** Bybit transaction log of the Unified Trading Account: a row per coin; Change = cash flow + funding - fee. */
+function readBybitUta(rows, head, fx, add) {
+  const h = head.cells.map(norm), col = (k) => h.indexOf(k);
+  const c = { coin: col("currency"), pair: col("contract"), type: col("type"), dir: col("direction"), n: col("change"), t: h.findIndex((x) => /^time(utc.*)?$/.test(x)) };
+  const trades = [], converts = [];
+  for (const { line, cells } of rows) {
+    const type = cells[c.type] || "", o = type.toLowerCase().replace(/[^a-z]/g, ""), coin = (cells[c.coin] || "").toUpperCase(), amount = readNum(cells[c.n]);
+    const at = readTime(cells[c.t]), text = `${type} ${cells[c.pair] || ""} ${cells[c.n] || ""} ${coin}`.replace(/ +/g, " ").trim();
+    if (!at) { add.problem([line], "time", text); continue; }
+    add.seen(at);
+    if (!coin || amount === null) { add.problem([line], "number", text, at); continue; }
+    const r = { line, at, op: o, coin, amount, text, pair: cells[c.pair] || "" };
+    if (o === "trade") trades.push(r);
+    else if (["currencybuy", "currencysell", "exchangein", "exchangeout"].includes(o)) converts.push(r);
+    else if (/^(transfer(in|out)|(flexiblestaking|fixedstaking|onchainearn)(subscription|redemption|refund))$/.test(o)) add.skip("internal");
+    else if (/^(settlement|delivery|liquidation|adl|borrow|repay|funding|.*(split|repayment|loan).*)$/.test(o) || (o === "interest" && amount < 0)) add.unsupported(at);
+    else if (o === "interest" || o === "byusdtinterest") freeOrReward("reward", r, add);
+    else if (o === "airdrop" || o === "bonus" || o === "feerefund") freeOrReward("free", r, add);
+    else if (o === "deposit" || o === "withdraw") add.skip(FIAT.has(coin) ? "fiat" : o === "deposit" ? "in" : "out");
+    else add.problem([line], "unknown", text, at);
+  }
+  for (const pair of groupBy(trades, (r) => r.pair).values()) {
+    const g = [...groupBy(pair.sort((a, b) => a.at.ts - b.at.ts), (r) => r.at.ts).values()];
+    for (let i = 0; i < g.length; i++) {
+      const next = g[i + 1];
+      if (sided(g[i])) addNet(g[i], fx, add);
+      else if (next && !sided(next) && next[0].at.ts - g[i][0].at.ts <= 1000 && sided([...g[i], ...next]) && new Set([...g[i], ...next].map((r) => r.coin)).size === 2) { addNet([...g[i], ...next], fx, add); i++; }
+      else if (new Set(g[i].map((r) => r.coin)).size === 1) g[i].forEach((r) => add.unsupported(r.at)); // a spot trade moves two coins; only futures move one
+      else add.failed(new Problem("oneSided"), g[i]);
+    }
+  }
+  for (const g of groupBy(converts, (r) => r.at.ts).values()) addNet(g, fx, add);
+}
+
+/** Bybit Funding Account history. Its wording isn't documented, so only clear words are taken and the rest is reported. */
+function readBybitFunding(rows, head, fx, add) {
+  const h = head.cells.map(norm), col = (k) => h.indexOf(k);
+  const c = { t: h.findIndex((x) => x.startsWith("datetime")), coin: col("coin"), n: col("qty"), type: col("type"), note: col("description") };
+  const converts = [];
+  for (const { line, cells } of rows) {
+    const words = [cells[c.type], c.note >= 0 ? cells[c.note] : ""].filter(Boolean).join(" / "), o = words.toLowerCase();
+    const coin = (cells[c.coin] || "").toUpperCase(), amount = readNum(cells[c.n]), at = readTime(cells[c.t]), text = `${words} ${cells[c.n] || ""} ${coin}`.trim();
+    if (!at) { add.problem([line], "time", text); continue; }
+    add.seen(at);
+    if (!coin || amount === null) { add.problem([line], "number", text, at); continue; }
+    const r = { line, at, op: o, coin, amount, text };
+    if (/convert/.test(o)) converts.push(r);
+    else if (/card|p2p|buy|purchase|pay\b|payment|loan|borrow/.test(o)) add.problem([line], "unknown", text, at);
+    else if (/airdrop|bonus|rebate|referral|cashback|voucher|coupon/.test(o)) freeOrReward("free", r, add);
+    else if (/subscri|redempt|redeem|principal|unstak/.test(o)) add.skip("internal");
+    else if (/(earn|saving|staking|launchpool|mining).*(interest|yield|reward|profit)|(interest|yield|reward|profit).*(earn|saving|staking|launchpool|mining)/.test(o)) freeOrReward("reward", r, add);
+    else if (/transfer/.test(o)) add.skip("internal");
+    else if (/deposit/.test(o)) add.skip(FIAT.has(coin) ? "fiat" : "in");
+    else if (/withdraw/.test(o)) add.skip(FIAT.has(coin) ? "fiat" : "out");
+    else add.problem([line], "unknown", text, at);
+  }
+  for (const g of groupBy(converts, (r) => r.at.ts).values()) addNet(g, fx, add);
+}
+
 /* ---------------------------------------------------------------- the whole file */
+
+const READERS = {
+  binance: ["binance", readBinance], coinbase: ["coinbase", readCoinbase], kraken: ["kraken", readKraken],
+  "okx-trades": ["okx", readOkxTrades], "okx-funding": ["okx", readOkxFunding],
+  "bybit-uta": ["bybit", readBybitUta], "bybit-funding": ["bybit", readBybitFunding],
+};
 
 /**
  * → { source, items: [{ tx, need, original, free, line }], problems: [{ lines, reason, text, date }],
  *     unsupported, skipped: { in, out, fiat, internal }, from, to }
- * or { error: "empty" | "format" | "edited" | "binance-trades" | "kraken-trades" }.
+ * or { error: "empty" | "format" | "edited" | "binance-trades" | "kraken-trades" | "bybit-other" | "okx-orders" }.
+ * assumedUtc: the file doesn't name its time zone and the exchange lets the visitor pick one.
  * fx: { USD: { "2027-01-04": 1.1 }, … } from fx.json; without it, amounts in other currencies are asked for.
  */
 export function readExchangeFile(text, fx = {}) {
@@ -319,9 +483,11 @@ export function readExchangeFile(text, fx = {}) {
   if (!rows.length) return { error: "empty" };
   const found = detect(rows);
   if (!found) return { error: "format" };
-  if (!SOURCES[found.kind]) return { error: found.kind };
+  if (!READERS[found.kind]) return { error: found.kind };
   if (sep === ";") return { error: "edited" }; // saved again by a spreadsheet: decimals and dates may have changed
-  const res = { source: found.kind, items: [], problems: [], unsupported: 0, skipped: { in: 0, out: 0, fiat: 0, internal: 0 }, from: null, to: null };
+  const [source, read] = READERS[found.kind];
+  const zone = rows.slice(0, found.at + 1).map((r) => r.cells.join(" ")).join(" ").match(/UTC\s*(?:([+-]\d{1,2})(?::?00)?)?(?![\d:])/i);
+  const res = { source, assumedUtc: source === "okx" && !zone, items: [], problems: [], unsupported: 0, skipped: { in: 0, out: 0, fiat: 0, internal: 0 }, from: null, to: null };
   const counts = new Map();
   const add = {
     seen(at) { if (!res.from || at.date < res.from) res.from = at.date; if (!res.to || at.date > res.to) res.to = at.date; },
@@ -336,10 +502,10 @@ export function readExchangeFile(text, fx = {}) {
       const base = `${g[0].at.ts}|` + (id || g[0].id || g.map((r) => `${r.op}:${r.amount}${r.coin}`).sort().join("|"));
       const n = (counts.get(base) || 0) + 1;
       counts.set(base, n);
-      list.forEach((x, i) => res.items.push({ ...x, line: g[0].line, tx: { ...x.tx, src: found.kind, key: `${base}#${n}${i ? "." + i : ""}` } }));
+      list.forEach((x, i) => res.items.push({ ...x, line: g[0].line, tx: { ...x.tx, src: source, key: `${base}#${n}${i ? "." + i : ""}` } }));
     },
   };
-  ({ binance: readBinance, coinbase: readCoinbase, kraken: readKraken })[found.kind](rows.slice(found.at + 1), rows[found.at], fx, add);
+  read(rows.slice(found.at + 1), rows[found.at], fx, add, zone && zone[1] ? Number(zone[1]) : 0);
   res.items.sort((a, b) => (a.tx.date + a.tx.time < b.tx.date + b.tx.time ? -1 : a.tx.date + a.tx.time > b.tx.date + b.tx.time ? 1 : 0));
   return res;
 }

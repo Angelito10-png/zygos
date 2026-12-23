@@ -103,7 +103,43 @@ test("Kraken: ledger rows joined by refid, fees, rewards, staked balances", () =
   assert.deepEqual(["XXBT", "XBT.M", "ETH2.S", "DOT28.S", "XTZ", "ZEUR", "EUR.HOLD", "XXDG"].map(krakenCoin), ["BTC", "BTC", "ETH", "DOT", "XTZ", "EUR", "EUR", "DOGE"]);
 });
 
+const OK = "User ID,Order ID,Time,Trade Type,Symbol,Action,Amount,Trading Unit,Filled Price,PnL,Fee,Fee Unit,Position Change,Position Balance,Balance Change,Balance,Balance Unit\n";
+const ok = (...rows) => readExchangeFile(OK + rows.join("\n"), FX);
+test("OKX trading history: the fee is in the balance change, once", () => {
+  const t = "2027-01-05 10:00:00";
+  const b = ok(`1,A,${t},Spot,BTC-EUR,Buy,0.1,BTC,50000,0,-0.0001,BTC,0,0,0.0999,1,BTC`, `1,A,${t},Spot,BTC-EUR,Sell,5000,EUR,50000,0,0,EUR,0,0,-5000,1,EUR`);
+  const x = only(b); assert.deepEqual([x.type, x.coin, x.qty, x.value, b.assumedUtc], ["buy", "BTC", 0.0999, 5000, true]);
+  const s = only(ok(`1,B,${t},Spot,BTC-EUR,Sell,0.1,BTC,50000,0,0,,0,0,-0.1,1,BTC`, `1,B,${t},Spot,BTC-EUR,Buy,5000,EUR,50000,0,-5,EUR,0,0,5000,1,EUR`));
+  assert.deepEqual([s.type, s.qty, s.value], ["sell", 0.1, 4995], "a change without the fee gets it taken off");
+  assert.equal(ok(`1,B,${t},Spot,BTC-EUR,Sell,0.1,BTC,1,0,0,,0,0,-0.1,1,BTC`, `1,B,${t},Spot,BTC-EUR,Buy,5000,EUR,1,0,-5,EUR,0,0,4800,1,EUR`).problems[0].reason, "totals");
+  const m = ok(`1,C,${t},Perpetual,BTC-USDT,Buy,1,BTC,1,0,0,USDT,0,0,-1,1,USDT`, `1,D,${t},Transfer,,Transfer in,1,BTC,,,,,,,1,1,BTC`, `1,E,${t},Spot,BTC-EUR,Buy,0.1,BTC,1,0,0,,0,0,0.1,1,BTC`);
+  assert.deepEqual([m.unsupported, m.skipped.internal, m.problems[0].reason], [1, 1, "oneSided"]);
+  const z = readExchangeFile(OK.replace("Time,", "Time(UTC+2),") + `1,B,2027-01-01 00:30:00,Transfer,,,,,,,,,,,1,1,BTC`); assert.equal(z.assumedUtc, false); assert.equal(z.from, "2027-01-01");
+});
+test("OKX: older columns, and funding history from the balances", () => {
+  const old = "id,Order id,Time,Trade Type,Instrument,Type,Amount,Unit,PL,Fee,Position Change,Position Balance,Balance Change,Balance,Unit\n1,9,2027-01-05 10:00:00,Spot,ETH-USDC,Buy,1,ETH,0,-0.001,0,0,0.999,1,ETH\n1,9,2027-01-05 10:00:00,Spot,ETH-USDC,Sell,2000,USDC,0,0,0,0,-2000,1,USDC";
+  const x = only(readExchangeFile(old)); assert.deepEqual([x.type, x.coin, x.qty, x.to, x.toQty], ["swap", "USDC", 2000, "ETH", 0.999]);
+  const r = readExchangeFile("id,Time,Type,Amount,Before Balance,After Balance,Fee,Symbol\n" + ["Deposit,1,0,1,0,BTC", "Staking Yield,0.1,1,1.1,0,SOL", "Fee rebate,1,1,2,0,USDT", "To unified trading account,-1,1,0,0,BTC", "Convert,1,1,0,0,ETH", "Convert,2000,0,2000,0,EUR", "Strange,1,0,1,0,BTC"].map((l) => "1,2027-01-05 10:00:00," + l).join("\n"));
+  assert.deepEqual(r.items.map((i) => i.tx.type).sort(), ["buy", "reward", "sell"]); near(r.items.find((i) => i.tx.type === "reward").tx.qty, 0.1);
+  assert.deepEqual([r.skipped.in, r.skipped.internal, r.problems.length], [1, 1, 1]);
+});
+const by = (...rows) => readExchangeFile("UID: 1,,\nUid,Currency,Contract,Type,Direction,Quantity,Position,Filled Price,Funding,Fee Paid,Cash Flow,Change,Wallet Balance,Action,Time(UTC)\n" + rows.map((r) => { const [c, p, ty, d, ch, t] = r.split(","); return `1,${c},${p},${ty},${d},0,0,0,0,0,0,${ch},0,--,${t || "2027-01-05 10:00:00"}`; }).join("\n"), FX);
+test("Bybit transaction log: spot trades from net changes, futures apart", () => {
+  const x = only(by("BTC,BTCEUR,TRADE,BUY,0.0999", "EUR,BTCEUR,TRADE,BUY,-5000")); assert.deepEqual([x.type, x.qty, x.value, x.src], ["buy", 0.0999, 5000, "bybit"]);
+  assert.equal(by("BTC,BTCEUR,TRADE,SELL,-0.1", "EUR,BTCEUR,TRADE,SELL,4995", "ETH,ETHEUR,TRADE,SELL,-1", "EUR,ETHEUR,TRADE,SELL,1998").items.length, 2, "two pairs in one second");
+  assert.equal(only(by("BTC,BTCEUR,TRADE,SELL,-0.1", "EUR,BTCEUR,TRADE,SELL,4995,2027-01-05 10:00:01")).value, 4995);
+  const r = by("USDT,BTCUSDT,TRADE,BUY,-0.5", "USDT,BTCUSDT,SETTLEMENT,,1", "BTC,,TRANSFER_IN,,1", "SOL,,INTEREST,,0.1", "BTC,,NEW_THING,,1", "USDC,,CURRENCY_BUY,,100", "EUR,,CURRENCY_SELL,,-90");
+  assert.deepEqual([r.unsupported, r.skipped.internal, r.problems.length, r.items.map((i) => i.tx.type).sort().join()], [2, 1, 1, "buy,reward"]);
+  assert.equal(by("BTC,BTCEUR,TRADE,BUY,0.1", "EUR,BTCEUR,TRADE,BUY,-5000", "BTC,BTCEUR,TRADE,SELL,-0.1", "EUR,BTCEUR,TRADE,SELL,5001").problems[0].reason, "mixed");
+});
+test("Bybit funding account: clear words only", () => {
+  const r = readExchangeFile("Uid,Date & Time(UTC),Coin,QTY,Type,Account Balance,Description\n" + ["SOL,0.1,Earn,1,Flexible Savings Interest", "SOL,-5,Earn,1,Flexible Savings Subscription", "BTC,1,Deposit,1,Deposit", "BTC,-1,Transfer out,1,Transfer to Unified Trading Account", "BTC,0.1,Fiat,1,Card purchase", "EUR,-100,Convert,1,Convert", "USDC,110,Convert,1,Convert"].map((l) => "1,2027-01-05 10:00:00," + l).join("\n"));
+  assert.deepEqual(r.items.map((i) => i.tx.type).sort(), ["buy", "reward"]); assert.deepEqual([r.skipped.internal, r.skipped.in, r.problems.length], [2, 1, 1]);
+});
+
 test("wrong files are named", () => {
+  assert.equal(readExchangeFile("Uid,Date,Type,Asset,Chain,Amount,Tx ID,Status,Received Address\n").error, "bybit-other");
+  assert.equal(readExchangeFile("Order ID,Order Time,Instrument,Side\n").error, "okx-orders");
   assert.equal(readExchangeFile("").error, "empty");
   assert.equal(readExchangeFile("a,b\n1,2").error, "format");
   assert.equal(readExchangeFile("Date(UTC),Pair,Side,Price,Executed,Amount,Fee\n").error, "binance-trades");
