@@ -37,7 +37,7 @@ function mark(ctx, x, y, s) {
 
 function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 
-/** Draw the card. d: { name, symbol, kind, score, vKey, verdict, who, factors: [{ name, score, effWeight }] } */
+/** Draw the card. d: { name, symbol, kind, score, vKey, verdict, profile, factors: [{ name, score, effWeight }] }. profile is its name, null for custom weights. */
 export async function drawCard(d) {
   await fontsReady();
   const cv = document.createElement("canvas");
@@ -78,7 +78,7 @@ export async function drawCard(d) {
   const vw = ctx.measureText(d.verdict).width + 44;
   ctx.fillStyle = bg; roundRect(ctx, cx - vw / 2, 400, vw, 50, 4); ctx.fill();
   ctx.fillStyle = fg; ctx.textBaseline = "middle"; ctx.fillText(d.verdict, cx, 426);
-  ctx.fillStyle = C.ink; fitFont(ctx, t("share_for", d.who), 500, 24, SANS, 380); ctx.fillText(t("share_for", d.who), cx, 484);
+  ctx.fillStyle = C.ink; fitFont(ctx, t("share_for", d.profile), 500, 24, SANS, 380); ctx.fillText(t("share_for", d.profile), cx, 484);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
   // footer

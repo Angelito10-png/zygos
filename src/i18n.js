@@ -49,8 +49,9 @@ const en = {
   blurb_aggressive: "Seeks high upside and accepts big swings and drawdowns.",
   blurb_defensive: "Protects capital first; prefers large, liquid, proven coins.",
   blurb_longterm: "Holds for years; cares about supply design and a team that keeps building.",
-  verdict_strong: "Strong fit", verdict_good: "Good fit", verdict_mixed: "Mixed", verdict_weak: "Weak fit", verdict_poor: "Poor fit",
-  fitFor: (verdict, who) => `${verdict} for ${who}`,
+  // The verdict says how well something fits the profile, never whether to buy it.
+  verdict_strong: "Strong fit", verdict_good: "Good fit", verdict_mixed: "Partial fit", verdict_weak: "Weak fit", verdict_poor: "Poor fit",
+  fitFor: (verdict, p) => (p ? `${verdict} for ${/^[aeiou]/i.test(p) ? "an" : "a"} ${p.toLowerCase()} profile` : `${verdict} with your custom weights`), // p: the profile's name, null for custom weights
   whoProfile: (p) => `${/^[aeiou]/i.test(p) ? "an" : "a"} ${p.toLowerCase()} investor`,
   whoCustom: "your custom weights",
 
@@ -317,8 +318,8 @@ const el = {
   blurb_aggressive: "Κυνηγά μεγάλη άνοδο και αντέχει έντονες διακυμάνσεις και πτώσεις.",
   blurb_defensive: "Προστατεύει πρώτα το κεφάλαιο· προτιμά μεγάλα, ρευστά, δοκιμασμένα νομίσματα.",
   blurb_longterm: "Κρατά για χρόνια· τον ενδιαφέρει ο σχεδιασμός της προσφοράς και μια ομάδα που συνεχίζει να χτίζει.",
-  verdict_strong: "Πολύ καλή επιλογή", verdict_good: "Καλή επιλογή", verdict_mixed: "Μικτή εικόνα", verdict_weak: "Αδύναμη επιλογή", verdict_poor: "Κακή επιλογή",
-  fitFor: (verdict, who) => `${verdict} για ${who}`,
+  verdict_strong: "Ταιριάζει πολύ καλά", verdict_good: "Ταιριάζει καλά", verdict_mixed: "Ταιριάζει εν μέρει", verdict_weak: "Ταιριάζει λίγο", verdict_poor: "Δεν ταιριάζει",
+  fitFor: (verdict, p) => (p ? `${verdict} σε ${p.toLowerCase()} προφίλ` : `${verdict} με τα δικά σου βάρη`),
   whoProfile: (p) => ({ "Επιθετικό": "επιθετικό επενδυτή", "Αμυντικό": "αμυντικό επενδυτή", "Μακροπρόθεσμο": "μακροπρόθεσμο επενδυτή" }[p] || p),
   whoCustom: "τα δικά σου βάρη",
 

@@ -93,19 +93,19 @@
 
   <nav class="cats-nav" id="catsNav" data-i18n-aria="m_catNavAria" aria-label="Browse by sector or fund type"></nav>
 
-  <details class="panel weights pxkey" id="keyPanel">
-    <summary><span data-i18n="m_pxTitle">Prices</span> <span class="muted" id="keyState"></span></summary>
-    <div id="keyBody"></div>
-  </details>
-
-  <details class="panel weights" id="weightsPanel">
+  <details class="panel weights before-result" id="weightsPanel">
     <summary data-i18n="adjustWeights">Adjust weights</summary>
     <div id="weightsBody"></div>
   </details>
 
-  <div id="notice" hidden></div>
+  <div id="notice" class="before-result" hidden></div>
+  <div id="result" class="result-top"><div class="panel skeleton" id="skeleton" data-i18n="m_loadingSnap">Loading the market data…</div></div>
   <section class="panel livequote" id="liveQuote" hidden></section>
-  <div id="result"><div class="panel skeleton" id="skeleton" data-i18n="m_loadingSnap">Loading the market data…</div></div>
+  <details class="panel weights pxkey" id="keyPanel">
+    <summary><span data-i18n="m_pxTitle">Prices</span> <span class="muted" id="keyState"></span></summary>
+    <div id="keyBody"></div>
+  </details>
+  <div id="resultMore"></div>
 
   <details class="panel method" id="method">
     <summary data-i18n="howScoreWorks">How the score works</summary>

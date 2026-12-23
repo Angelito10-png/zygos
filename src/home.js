@@ -98,7 +98,7 @@ function drawExample() {
       el("h2", {}, "Ethereum"),
       live ? el("div", { class: "ex-px num" }, priceFmt(live.c.price), ch === null ? null : el("small", { class: ch >= 0 ? "pos" : "neg" }, E.fmtPct(ch) + " " + t("sb_24h"))) : null),
     seg,
-    el("div", { class: "ex-score", "aria-live": "polite" }, dial(r.total, vKey), el("span", { class: "pill v-" + vKey }, t("fitFor", text, t("whoProfile", E.PROFILES[profile].label)))),
+    el("div", { class: "ex-score", "aria-live": "polite" }, dial(r.total, vKey), el("span", { class: "pill v-" + vKey }, t("fitFor", text, E.PROFILES[profile].label))),
     el("div", { class: "ex-why" }, el("h3", {}, t("h_exWhy")), ...top.map((f) => el("div", { class: "ex-row" }, el("span", {}, f.name), el("div", { class: "bar10" }, el("i", { class: barClass(f.score), style: `width:${f.score * 10}%` })), el("span", { class: "num" }, f.score.toFixed(1))))),
     el("a", { class: "card-go", href: pageFor({ type: "coin", id: EXAMPLE.coin }) }, t("h_exFull") + " →"));
   if (focused && $(focused)) $(focused).focus(); // redrawing must not lose the keyboard's place

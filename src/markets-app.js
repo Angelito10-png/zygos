@@ -110,7 +110,7 @@ function status(s, text) { $("status").dataset.s = s; $("statusText").textConten
 function notice(kind, title, body) {
   const n = $("notice");
   if (!kind) { n.hidden = true; n.replaceChildren(); return; }
-  n.hidden = false; n.className = "notice"; n.dataset.k = kind;
+  n.hidden = false; n.className = "notice before-result"; n.dataset.k = kind;
   n.replaceChildren(el("p", {}, el("b", {}, title)), body ? el("p", {}, body) : null);
 }
 
@@ -187,15 +187,15 @@ function render() {
   if (!current) return;
   const c = current.c, pk = profile(), r = M.score(c, pk, customWeights), [vText, vKey] = M.verdict(r.total);
   const P = M.KINDS[c.kind].profiles;
-  const who = customWeights ? t("whoCustom") : t("whoProfile", r.profile.label);
-  glance(c, r, vText, vKey, who, pk);
+  const fitTo = customWeights ? null : r.profile.label; // whose fit the verdict describes
+  glance(c, r, vText, vKey, fitTo, pk);
   const all = PROFILE_KEYS.map((k) => [k, M.score(c, k).total, P[k].label]);
   if (customWeights) all.push(["custom", r.total, t("profile_custom")]);
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, el("div", { class: "mono-badge" }, c.t.slice(0, 4)), el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, `${c.t} · ${t("m_kind_" + c.kind)} · ${groupLabel(c)}`))),
-    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.t, kind: t("m_kind_" + c.kind), score: r.total, vKey, verdict: vText, who, factors: r.factors, url: location.href }))),
+    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.t, kind: t("m_kind_" + c.kind), score: r.total, vKey, verdict: vText, profile: fitTo, factors: r.factors, url: location.href }))),
     dial(r.total, vKey),
-    el("span", { class: "pill v-" + vKey }, t("fitFor", vText, who)),
+    el("span", { class: "pill v-" + vKey }, t("fitFor", vText, fitTo)),
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,
     el("div", { class: "cmp" }, el("div", { class: "eyebrow" }, t("m_otherProfiles")),
       ...all.map(([k, tot, label]) => el("div", { class: "cmp-row" + (k === (customWeights ? "custom" : pk) ? " on" : "") }, el("span", {}, label), el("div", { class: "track" }, el("i", { style: `width:${((tot - 1) / 9) * 100}%` })), el("span", { class: "num", style: "text-align:right" }, tot.toFixed(1))))),
@@ -222,10 +222,11 @@ function render() {
   const srcLinks = c.kind === "stock"
     ? [c.cik ? link(`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(c.cik)}&type=10-K`, "SEC EDGAR") : "SEC EDGAR", " · ", link(`https://www.alphavantage.co/`, "Alpha Vantage")]
     : [t("m_etfFacts", ETF_FACTS_AS_OF, c.issuer || ""), " · ", link(`https://www.alphavantage.co/`, "Alpha Vantage")];
-  $("result").replaceChildren(el("div", { style: "display:grid;gap:20px" },
-    el("div", { class: "hero" }, card, right),
+  // Two parts, so the live price (which must not be rebuilt on every render) can sit between them on phones.
+  $("result").replaceChildren(el("div", { class: "hero" }, card, right));
+  $("resultMore").replaceChildren(
     el("div", { class: "viz" }, radarPanel(r), comparePanel(r)),
-    c.kind === "stock" ? fvPanel(c) : null,
+    ...(c.kind === "stock" ? [fvPanel(c)] : []),
     feedPanel(),
     el("section", { class: "panel" }, el("div", { class: "section-head" }, el("h2", {}, t("breakdown")), el("span", { class: "muted", style: "font-size:.82rem" }, t("breakdownNote", !!customWeights, r.profile.label))), ledger),
     el("div", { class: "two" },
@@ -237,7 +238,7 @@ function render() {
           el("li", {}, el("b", {}, t("m_dataDates")), el("span", {}, t("m_dataDatesBody", c.kind === "stock" ? c.periodEnd : null, c.asOf, snap ? new Date(snap.updated).toLocaleDateString(locale()) : null))),
         )),
     ),
-  ));
+  );
 }
 
 /* ---------- fair value (DCF on SEC figures) ---------- */
@@ -447,13 +448,13 @@ function renderMenu() {
 }
 
 /* ---------- side column: at a glance + better-scoring assets in the same sector or category ---------- */
-function glance(c, r, vText, vKey, who, pk) {
+function glance(c, r, vText, vKey, fitTo, pk) {
   const peers = c.kind === "stock" ? STOCKS.filter((s) => s[2] === c.sector).map((s) => s[0])
     : c.kind === "commodity" ? ETFS.filter((e) => e.cat === "commodity" && e.sub === c.sub).map((e) => e.t)
     : ETFS.filter((e) => e.cat === c.cat).map((e) => e.t);
   const scored = peers.map((tk) => { const a = tk === c.t ? c : assetWith(tk); return a ? { id: tk, score: M.score(a, pk, customWeights).total, label: tk, sub: a.name, onOpen: () => { analyze(tk); window.scrollTo({ top: 0, behavior: "smooth" }); } } : null; });
   renderGlance({
-    title: c.t, sub: c.name, score: r.total, vKey, verdictText: t("fitFor", vText, who),
+    title: c.t, sub: c.name, score: r.total, vKey, verdictText: t("fitFor", vText, fitTo),
     risks: topRisks(r.flags),
     similarTitle: t("sb_similar", groupLabel(c)), similar: pickSimilar({ id: c.t, score: r.total }, scored),
     similarEmpty: t("sb_similarNone"), note: t("sb_sameNote"),

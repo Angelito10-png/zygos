@@ -172,7 +172,7 @@ function renderResult() {
   const v = C.verdict(a.score ?? 1);
   renderGlance({
     title: t("p_score"), sub: t("p_total", a.holdings, "$" + Math.round(a.total).toLocaleString("en-US")), score: a.score, vKey: v[1],
-    verdictText: t("fitFor", v[0], t("whoProfile", P.label)),
+    verdictText: t("fitFor", v[0], P.label),
     risksTitle: t("sb_pfIssues"), noRisks: t("sb_pfNone"),
     risks: a.weaknesses.filter((w) => w.sev !== "info").slice(0, 3).map((w) => [w.sev, w.text]),
     extra: { title: t("sb_pfFixes"), items: a.fixes.slice(0, 3).map((f) => f.text) },
@@ -204,7 +204,7 @@ function renderResult() {
   const side = el("div", { class: "panel scorecard pf-score" },
     el("div", { class: "eyebrow" }, t("p_score")),
     dial(a.score ?? 1, v[1]),
-    el("span", { class: "pill v-" + v[1] }, t("fitFor", v[0], t("whoProfile", P.label))),
+    el("span", { class: "pill v-" + v[1] }, t("fitFor", v[0], P.label)),
     el("div", { class: "cmp" }, el("div", { class: "eyebrow" }, t("p_otherProfiles")),
       ...other.map(([k, s]) => el("div", { class: "cmp-row" + (k === pk ? " on" : "") }, el("span", {}, M.KINDS.stock.profiles[k].label), el("div", { class: "track" }, el("i", { style: `width:${s === null ? 0 : ((s - 1) / 9) * 100}%` })), el("span", { class: "num", style: "text-align:right" }, s === null ? "–" : s.toFixed(1))))),
     el("p", { class: "muted", style: "margin:0;font-size:.78rem" }, t("p_scoreNote", a.holdingsScore === null ? "–" : a.holdingsScore.toFixed(1), a.penalty.toFixed(1))));

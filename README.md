@@ -128,7 +128,7 @@ Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assist
 1. You pick a coin (any of the thousands listed on CoinGecko) and an investor profile.
 2. The app loads live market data from CoinGecko, then finds the project's main GitHub repository and loads its commit, contributor and star counts.
 3. Eight factors are scored from 0 to 10 with fixed, documented thresholds. The eighth, **real use (DeFi)**, applies only to DeFi protocols and comes from a DefiLlama snapshot.
-4. Your profile decides how much each factor counts. The weighted average becomes a 1 to 10 score with a verdict (strong fit, good fit, mixed, weak fit, poor fit).
+4. Your profile decides how much each factor counts. The weighted average becomes a 1 to 10 score with a verdict (strong fit, good fit, partial fit, weak fit, poor fit).
 5. You get risk flags, recommendations for your profile, and the same coin's score under the other two profiles.
 6. **Adjust weights** with sliders and watch the score recompute live, or start from any profile and tune it.
 7. A **radar chart** shows the coin's shape across the factors at a glance.
