@@ -107,7 +107,7 @@ test("recommendations always start with the portfolio role and list data gaps", 
 
 test("verdict bands", () => {
   assert.deepEqual(E.verdict(8.4), ["Strong fit", "strong"]);
-  assert.deepEqual(E.verdict(5.0), ["Mixed", "mixed"]);
+  assert.deepEqual(E.verdict(5.0), ["Partial fit", "mixed"]);
   assert.deepEqual(E.verdict(2.1), ["Poor fit", "poor"]);
 });
 
@@ -190,4 +190,18 @@ test("i18n: switching to Greek translates factors, verdicts, flags and notes", a
     for (const [h, txt] of E.recommend(c, r)) { assert.match(h, greek); assert.match(txt, greek); }
   } finally { setLang("en"); }
   assert.equal(E.verdict(9)[0], "Strong fit");
+});
+
+test("the verdict describes fit to a profile, in both languages, and never sounds like advice to buy", async () => {
+  const { setLang, t } = await import("../src/i18n.js?v=__V__");
+  await import("../src/i18n-insights.js?v=__V__");
+  assert.equal(t("fitFor", E.verdict(7)[0], "Aggressive"), "Good fit for an aggressive profile");
+  assert.equal(t("fitFor", E.verdict(7)[0], null), "Good fit with your custom weights");
+  setLang("el");
+  try {
+    assert.equal(t("fitFor", E.verdict(7)[0], E.PROFILES.longterm.label), "Ταιριάζει καλά σε μακροπρόθεσμο προφίλ");
+    assert.equal(t("fitFor", E.verdict(2)[0], null), "Δεν ταιριάζει με τα δικά σου βάρη");
+    assert.equal(t("share_for", E.PROFILES.defensive.label), "σε αμυντικό προφίλ");
+    for (const s of [9, 7, 5.5, 4, 2]) assert.doesNotMatch(E.verdict(s)[0], /επιλογή|αγορ/i);
+  } finally { setLang("en"); }
 });

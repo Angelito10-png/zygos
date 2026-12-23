@@ -238,17 +238,17 @@ function render() {
   if ($("catDrawer").open) renderCategory();
   if (!current) return;
   const c = current, pk = profile(), r = E.score(c, pk, customWeights), [vText, vKey] = E.verdict(r.total);
-  const who = customWeights ? t("whoCustom") : t("whoProfile", r.profile.label);
-  glance(c, r, vText, vKey, who);
+  const fitTo = customWeights ? null : r.profile.label; // whose fit the verdict describes
+  glance(c, r, vText, vKey, fitTo);
   const all = Object.keys(E.PROFILES).map((k) => [k, E.score(c, k).total, E.PROFILES[k].label]);
   if (customWeights) all.push(["custom", r.total, t("profile_custom")]);
 
   const badge = coinLogo(meta.logo, c.symbol);
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, badge, el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, c.symbol + (c.rank ? " · " + t("rank", c.rank) : "")))),
-    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.symbol, kind: t("nav_crypto"), score: r.total, vKey, verdict: vText, who, factors: r.factors, logo: meta.logo, url: location.href }))),
+    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.symbol, kind: t("nav_crypto"), score: r.total, vKey, verdict: vText, profile: fitTo, factors: r.factors, logo: meta.logo, url: location.href }))),
     dial(r.total, vKey),
-    el("span", { class: "pill v-" + vKey }, t("fitFor", vText, who)),
+    el("span", { class: "pill v-" + vKey }, t("fitFor", vText, fitTo)),
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,
     el("div", { class: "cmp" }, el("div", { class: "eyebrow" }, t("otherProfiles")),
       ...all.map(([k, tot, label]) => el("div", { class: "cmp-row" + (k === (customWeights ? "custom" : pk) ? " on" : "") }, el("span", {}, label), el("div", { class: "track" }, el("i", { style: `width:${((tot - 1) / 9) * 100}%` })), el("span", { class: "num", style: "text-align:right" }, tot.toFixed(1))))),
@@ -611,7 +611,7 @@ function applyTheme(theme, save) {
 
 /* ---------- side column: at a glance + better-scoring coins in the same category ---------- */
 const catRowsCache = {}; // CoinGecko category id → market rows (undefined = not asked, null = failed)
-function glance(c, r, vText, vKey, who) {
+function glance(c, r, vText, vKey, fitTo) {
   const cat = categoryOf(c.categories);
   let similar;
   if (cat) {
@@ -628,7 +628,7 @@ function glance(c, r, vText, vKey, who) {
     }
   }
   renderGlance({
-    title: c.name, sub: c.symbol, score: r.total, vKey, verdictText: t("fitFor", vText, who),
+    title: c.name, sub: c.symbol, score: r.total, vKey, verdictText: t("fitFor", vText, fitTo),
     risks: topRisks(r.flags),
     similarTitle: cat ? t("sb_similar", t("cat_" + cat.key)) : "", similar: cat ? similar : undefined,
     similarEmpty: t("sb_similarNone"), note: cat && similar && similar.length ? t("sb_quickNote") : null,

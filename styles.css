@@ -920,3 +920,20 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
   .scorecard .dial .val b { font-size: 2.8rem; }
   .scorecard .coin-id { order: -3; } .scorecard .dial { order: -2; } .scorecard .pill { order: -1; } /* the score before the buttons */
 }
+
+/* ---------- stocks: on phones the score comes first, then the live price and the price key; wide screens keep them above it ---------- */
+#resultMore { display: grid; gap: 20px; }
+#resultMore:empty { display: none; }
+@media (min-width: 761px) {
+  .result-top ~ *, .before-result { order: 1; }
+  .wrap > #keyPanel { order: 0; }
+  .wrap > .result-top { order: 2; }
+  .result-top ~ #resultMore { order: 3; }
+  #resultMore ~ * { order: 4; }
+}
+@media (max-width: 760px) {
+  .tool h1 { font-size: 1.6rem; white-space: nowrap; }
+  .tool .status { font-size: 0.74rem; line-height: 1.3; padding: 5px 10px; }
+  .tool .status i { flex: none; }
+}
+.glance .pill { white-space: normal; }
