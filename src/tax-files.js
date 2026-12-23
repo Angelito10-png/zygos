@@ -140,6 +140,7 @@ export function importer({ ui, getTxs, onAdd }) {
     if (g.problems.length) notes.push(ui.flag("high", t("xi_problems", g.problems.length)));
     if (twins.length) notes.push(ui.flag("mid", t("xi_twins", twins.slice(0, 5).map(ui.describe).join(" · "))));
     if (g.known) notes.push(ui.flag("info", t("xi_known", g.known)));
+    if (g.good.some((f) => f.assumedUtc && f.items.length)) notes.push(ui.flag("info", t("xi_utc")));
     if (moved) notes.push(ui.flag("info", t("xi_movesTxt")));
     if (gifts) notes.push(ui.flag("info", t("xi_free", gifts)));
     if (notes.length) out.push(el("ul", { class: "flags" }, ...notes));
