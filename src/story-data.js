@@ -3,6 +3,7 @@
  * Both are dated snapshots, so the text around them stays true. tests/story.test.js recomputes the first one with the engine.
  */
 /** Ethereum on 25 November 2026 (tests/fixtures/live-2026-11-25.json): factor scores, 0 to 10. null = doesn't apply. */
+export const EXAMPLE_DATE = "2026-11-25";
 export const EXAMPLE = {
   coin: "ethereum",
   factors: { size: 9.1, tokenomics: 9.0, momentum: 0.8, stability: 5.7, development: 9.2, maturity: 10, community: 9.2, usage: null },

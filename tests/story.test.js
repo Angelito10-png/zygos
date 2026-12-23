@@ -41,6 +41,6 @@ test("case study: both languages are complete, and the page is linked and deploy
   const html = read("how-it-was-built.html");
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   for (const [, key, text] of html.matchAll(/data-i18n="(st_\w+)">([^<]*)</g)) assert.equal(text, esc(en[key]), key);
-  for (const f of ["index", "crypto", "markets", "portfolio", "invest", "tax", "library", "news"]) assert.ok(read(f + ".html").includes('data-nav="how-it-was-built.html"'), f);
+  for (const f of ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news"]) assert.ok(read(f + ".html").includes('data-nav="how-it-was-built.html"'), f);
   for (const f of ["sw.js", ".github/workflows/pages.yml", ".github/workflows/media.yml", "scripts/articles-lib.mjs"]) assert.ok(read(f).includes("how-it-was-built.html"), f);
 });

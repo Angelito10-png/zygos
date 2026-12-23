@@ -1,7 +1,8 @@
 import * as E from "./engine.js?v=__V__";
-import { topCoins, coinInfo, searchCoins, githubActivity, newsFeed, marketsFor, categoryCoins, defiSnapshot, tokenSecurity, ApiError } from "./api.js?v=__V__";
-import { pickContract, securityReport } from "./security.js?v=__V__";
+import { topCoins, searchCoins, newsFeed, marketsFor, categoryCoins, ApiError } from "./api.js?v=__V__";
+import { loadCoin as fetchCoin } from "./coin-data.js?v=__V__";
 import { shareButton } from "./share.js?v=__V__";
+import { coinLogo } from "./ui.js?v=__V__";
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__"; // section names for the top navigation
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
@@ -92,34 +93,7 @@ async function resolveId(text) {
   return q.replace(/\s+/g, "-");
 }
 
-/** Load one coin (market data + GitHub activity) and normalise it. GitHub failures never fail the coin. */
-async function loadCoin(id, onStep) {
-  const [info, defi] = await Promise.all([coinInfo(id), defiSnapshot()]);
-  const row = (coins.find((c) => c.id === id) || {}).row;
-  if (onStep) onStep(t("loadingGithub"));
-  let gh = null, ghStatus = "ok";
-  try {
-    gh = await githubActivity(((info.links || {}).repos_url || {}).github);
-    if (!gh) ghStatus = "none";
-  } catch (e) {
-    ghStatus = e instanceof ApiError && e.kind === "rate_limit" ? "rate_limit" : "error";
-  }
-  // Contract safety (GoPlus). A failure here never fails the coin either.
-  const target = pickContract(info.platforms, info.asset_platform_id);
-  let sec = target.native ? { state: "native" } : target.unsupported ? { state: "unsupported", list: target.unsupported } : null;
-  if (!sec) {
-    if (onStep) onStep(t("sec_loading"));
-    try {
-      const raw = await tokenSecurity(target.chainId, target.address);
-      sec = raw ? { state: "ok", target, report: securityReport(raw) } : { state: "none", target };
-    } catch { sec = { state: "error", target }; }
-  }
-  const defiRec = defi && defi.coins ? defi.coins[info.id] || null : null;
-  return {
-    c: E.normalize(info, row, gh, { defi: defiRec, defiLoaded: !!defi, security: sec.report || null }),
-    meta: { loadedAt: new Date(), ghStatus, sec, defiUpdated: defi ? defi.updated : null, logo: safeUrl((info.image || {}).small), cgUrl: `https://www.coingecko.com/en/coins/${encodeURIComponent(info.id)}`, ghUrl: gh ? safeUrl(gh.url) : null, llamaUrl: defiRec && defiRec.kind === "protocol" && defiRec.slug ? `https://defillama.com/protocol/${encodeURIComponent(defiRec.slug)}` : defiRec ? `https://defillama.com/chain/${encodeURIComponent(defiRec.slug || defiRec.name)}` : null },
-  };
-}
+const loadCoin = (id, onStep) => fetchCoin(id, { row: () => (coins.find((c) => c.id === id) || {}).row, onStep });
 
 let lastError = null;
 function setLiveStatus() { if (meta) status("live", t("live", meta.loadedAt.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }))); }
@@ -269,7 +243,7 @@ function render() {
   const all = Object.keys(E.PROFILES).map((k) => [k, E.score(c, k).total, E.PROFILES[k].label]);
   if (customWeights) all.push(["custom", r.total, t("profile_custom")]);
 
-  const badge = meta.logo ? el("img", { class: "logo", src: meta.logo, alt: "", width: 40, height: 40 }) : el("div", { class: "mono-badge" }, c.symbol.slice(0, 4));
+  const badge = coinLogo(meta.logo, c.symbol);
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, badge, el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, c.symbol + (c.rank ? " · " + t("rank", c.rank) : "")))),
     el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.symbol, kind: t("nav_crypto"), score: r.total, vKey, verdict: vText, who, factors: r.factors, logo: meta.logo, url: location.href }))),

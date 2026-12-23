@@ -188,21 +188,29 @@ export function sortArticles(list) {
 
 /* ---------------------------------------------------------------- page templates */
 
-const NAV = [["./", "nav_home", "Home"], ["crypto.html", "nav_crypto", "Crypto"], ["markets.html", "nav_markets", "Stocks &amp; ETFs"], ["portfolio.html", "nav_portfolio", "Portfolio"], ["invest.html", "nav_invest", "How to invest"], ["tax.html", "nav_tax", "Crypto tax"], ["library.html", "nav_library", "Library"], ["articles.html", "nav_articles", "Articles"], ["news.html", "nav_news", "News"]];
+const NAV = [["crypto.html", "nav_crypto", "Crypto"], ["markets.html", "nav_markets", "Stocks &amp; ETFs", "nav_marketsS", "Stocks"], ["portfolio.html", "nav_portfolio", "Portfolio"], ["tax.html", "nav_tax", "Crypto tax", "nav_taxS", "Tax"], ["learn.html", "nav_learn", "Learn"]];
+const LEARN = [["invest.html", "nav_invest", "How to invest"], ["library.html", "nav_library", "Library"], ["articles.html", "nav_articles", "Articles"], ["news.html", "nav_news", "News"]];
+/** One menu link. A second, shorter label (phones) is optional. */
+const navLink = (root, [p, k, label, kShort, short], current = "") => `    <a data-nav="${root}${p}" href="${root}${p}"${current ? ` aria-current="${current}"` : ""}${kShort ? `><span class="nav-l" data-i18n="${k}">${label}</span><span class="nav-s" data-i18n="${kShort}">${short}</span></a>` : ` data-i18n="${k}">${label}</a>`}`;
 
 const ICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%228%22 fill=%22%231a1814%22/%3E%3Cg fill=%22none%22 stroke=%22%23f2ede3%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M32 14v32M23 48h18M12 20h40%22/%3E%3Cpath d=%22M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13%22 stroke-width=%222.2%22/%3E%3C/g%3E%3Cpath fill=%22%232a3d9e%22 d=%22M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z%22/%3E%3Ccircle cx=%2232%22 cy=%2213%22 r=%223.4%22 fill=%22%232a3d9e%22/%3E%3C/svg%3E";
 
-const TOGGLES = `<div class="toggles">
-        <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
-          <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
-        </div>
-        <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
-          <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
-          <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
-          <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
-        </div>
-      </div>`;
+const PREFS = `<details class="prefs" id="prefs">
+    <summary data-i18n-aria="prefs_aria" aria-label="Settings, EN"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h6M11.5 4.5h3M1.5 11.5h3M8.5 11.5h6"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="6.5" cy="11.5" r="2"/></svg><span class="prefs-lang" aria-hidden="true"></span></summary>
+    <div class="prefs-pop toggles">
+      <span class="l" data-i18n="language">Language</span>
+      <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+      </div>
+      <span class="l" data-i18n="theme">Theme</span>
+      <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+        <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+        <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
+      </div>
+    </div>
+  </details>`;
 
 /** The page shell shared with the rest of the site. root is "" for articles.html and "../" for articles/<slug>.html. */
 function shell({ root, path, title, description, image, ogType = "website", jsonLd, main, titles = null }) {
@@ -241,8 +249,12 @@ function shell({ root, path, title, description, image, ogType = "website", json
 <body>
 <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
 <div class="wrap">
-  <nav class="sections" data-i18n-aria="navAria" aria-label="Sections">
-${NAV.map(([p, k, label]) => `    <a data-nav="${root}${p}" href="${root}${p}"${p === "articles.html" ? ' aria-current="page"' : ""} data-i18n="${k}">${label}</a>`).join("\n")}
+  <nav class="sections" data-root="${root}" data-i18n-aria="navAria" aria-label="Sections">
+${NAV.map((n) => navLink(root, n, n[0] === "learn.html" ? "true" : "")).join("\n")}
+  </nav>
+  ${PREFS}
+  <nav class="subnav" data-i18n-aria="nav_learn" aria-label="Learn">
+${LEARN.map((n) => navLink(root, n, n[0] === "articles.html" ? "page" : "")).join("\n")}
   </nav>
 ${main}
   <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a data-nav="${root}how-it-was-built.html" href="${root}how-it-was-built.html" data-i18n="howBuilt">How it was built</a> · <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
@@ -281,9 +293,6 @@ ${html}
     <div>
       <div class="eyebrow"><a href="../articles.html" data-nav="../articles.html" data-i18n="art_back">All articles</a></div>
     </div>
-    <div class="top-side">
-      ${TOGGLES}
-    </div>
   </header>
 ${a.en ? "" : `  <p class="muted art-lang art-only-el" data-i18n="art_greekOnly">This article is only in Greek for now.</p>\n`}
 ${version(a, "el")}${a.en ? "\n" + version(a.en, "en") : ""}
@@ -311,9 +320,6 @@ export function renderIndex(list, { substack = "" } = {}) {
       <div class="eyebrow" data-i18n="art_eyebrow">Notes from Zygos</div>
       <h1 data-i18n="art_h1">Articles</h1>
       <p data-i18n="art_lede">Crypto and investing explained in plain words: what the numbers say, what changes for you, and the risks.</p>
-    </div>
-    <div class="top-side">
-      ${TOGGLES}
     </div>
   </header>
 

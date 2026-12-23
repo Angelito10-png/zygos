@@ -36,41 +36,45 @@
 <a class="skip" href="#content" data-i18n="skip">Skip to content</a>
 <div class="wrap home">
   <nav class="sections" data-i18n-aria="navAria" aria-label="Sections">
-    <a data-nav="./" href="./" aria-current="page" data-i18n="nav_home">Home</a>
     <a data-nav="crypto.html" href="crypto.html" data-i18n="nav_crypto">Crypto</a>
-    <a data-nav="markets.html" href="markets.html" data-i18n="nav_markets">Stocks &amp; ETFs</a>
+    <a data-nav="markets.html" href="markets.html"><span class="nav-l" data-i18n="nav_markets">Stocks &amp; ETFs</span><span class="nav-s" data-i18n="nav_marketsS">Stocks</span></a>
     <a data-nav="portfolio.html" href="portfolio.html" data-i18n="nav_portfolio">Portfolio</a>
-    <a data-nav="invest.html" href="invest.html" data-i18n="nav_invest">How to invest</a>
-    <a data-nav="tax.html" href="tax.html" data-i18n="nav_tax">Crypto tax</a>
-    <a data-nav="library.html" href="library.html" data-i18n="nav_library">Library</a>
-    <a data-nav="articles.html" href="articles.html" data-i18n="nav_articles">Articles</a>
-    <a data-nav="news.html" href="news.html" data-i18n="nav_news">News</a>
+    <a data-nav="tax.html" href="tax.html"><span class="nav-l" data-i18n="nav_tax">Crypto tax</span><span class="nav-s" data-i18n="nav_taxS">Tax</span></a>
+    <a data-nav="learn.html" href="learn.html" data-i18n="nav_learn">Learn</a>
   </nav>
-  <header class="top" id="content" tabindex="-1">
-    <div></div>
-    <div class="top-side">
-      <div class="toggles">
-        <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
-          <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
-        </div>
-        <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
-          <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
-          <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
-          <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
-        </div>
+  <details class="prefs" id="prefs">
+    <summary data-i18n-aria="prefs_aria" aria-label="Settings, EN"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h6M11.5 4.5h3M1.5 11.5h3M8.5 11.5h6"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="6.5" cy="11.5" r="2"/></svg><span class="prefs-lang" aria-hidden="true"></span></summary>
+    <div class="prefs-pop toggles">
+      <span class="l" data-i18n="language">Language</span>
+      <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+      </div>
+      <span class="l" data-i18n="theme">Theme</span>
+      <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+        <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+        <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
       </div>
     </div>
-  </header>
-
-  <section class="home-hero">
-    <div class="eyebrow" data-i18n="h_eyebrow">Investment research, made simple</div>
-    <h1 data-i18n="h_h1">Understand an investment before you make it</h1>
-    <p class="hero-lede" data-i18n="h_lede">Zygos scores cryptocurrencies, US stocks, ETFs and commodities from 1 to 10 for the kind of investor you are, and shows you exactly why. Then it checks your whole portfolio and helps you plan how to invest.</p>
-    <div class="hero-cta">
-      <a class="btn primary" data-nav="markets.html" href="markets.html" data-i18n="h_ctaStart">Score an asset</a>
-      <a class="btn ghost" data-nav="invest.html" href="invest.html" data-i18n="h_ctaPlan">Plan monthly investing</a>
+  </details>
+  <section class="home-hero home-front" id="content" tabindex="-1">
+    <div class="front-txt">
+      <div class="eyebrow" data-i18n="h_eyebrow">Investment research, made simple</div>
+      <h1 data-i18n="h_h1">Understand an investment before you make it</h1>
+      <p class="hero-lede" data-i18n="h_lede">Look up a coin, a US stock or an ETF. Zygos scores it from 1 to 10 for the kind of investor you are, and shows the numbers behind the score.</p>
+      <form class="front-find" id="findForm" role="search" autocomplete="off">
+        <label class="l" for="find" data-i18n="h_find">Coin, stock or ETF</label>
+        <div class="find">
+          <input type="text" id="find" role="combobox" aria-expanded="false" aria-controls="findList" aria-autocomplete="list" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Bitcoin, Apple, VOO…" data-i18n-ph="h_findPh">
+          <button class="primary" type="submit" id="findGo" data-i18n="h_findGo">See the score</button>
+          <ul class="find-list" id="findList" role="listbox" data-i18n-aria="h_find" aria-label="Coin, stock or ETF" hidden></ul>
+        </div>
+        <p class="find-msg muted" id="findMsg" role="status"></p>
+        <div class="quick" id="findQuick"></div>
+      </form>
     </div>
+    <div class="panel front-ex" id="homeExample" role="region" data-i18n-aria="h_exAria" aria-label="Example score"></div>
   </section>
 
   <section aria-labelledby="hSec">
