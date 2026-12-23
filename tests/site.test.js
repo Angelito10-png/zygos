@@ -99,7 +99,7 @@ test("every page's own script loads the text of every label on the page", () => 
     for (const [, dep] of read("src/" + file).matchAll(/^import\s(?:[^;]*?from\s)?"\.\/([\w-]+\.js)/gm)) graph(dep, seen);
     return seen;
   };
-  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "library", "news"]) {
+  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "library", "news", "how-it-was-built"]) {
     const html = read(page + ".html");
     const script = html.match(/<script type="module" src="src\/([\w-]+\.js)/)[1];
     const texts = [...graph(script)].filter((f) => f.startsWith("i18n")).map((f) => read("src/" + f)).join("\n");
