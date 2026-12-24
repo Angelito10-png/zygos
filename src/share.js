@@ -43,7 +43,7 @@ export function sides(factors, isStrong) {
 }
 
 /**
- * Draw the card. d: { name, symbol, kind, score, vKey, verdict, profile, capped, factors: [{ name, score, effWeight }], logo }.
+ * Draw the card. d: { name, symbol, kind, score, vKey, verdict, profile, capped, coverage, factors: [{ name, score, effWeight }], logo }.
  * profile is its name, null for custom weights.
  */
 export async function drawCard(d, format = "post", dark = false) {
@@ -88,7 +88,8 @@ export async function drawCard(d, format = "post", dark = false) {
   text(d.name, nx, ny + badge * 0.52, { font: SERIF, weight: 600, size: wide ? 50 : 72, maxW: nameW });
   text(`${d.symbol} · ${d.kind}`, nx, ny + badge * 0.98, { font: MONO, size: wide ? 20 : 26, color: C.muted, maxW: nameW });
 
-  // the score and what it means
+  // the score and what it means; what limits it, and how much of the data was there
+  const caveat = [d.capped ? t("share_capped") : "", d.coverage < 70 ? t("share_partial", d.coverage) : ""].filter(Boolean).join(" ");
   const tone = TONE[d.vKey] || "lo", num = d.score.toFixed(1), pill = t("fitFor", d.verdict, d.profile);
   const drawPill = (x, y, h, size, maxW) => {
     ctx.font = `700 ${size}px ${SANS}`;
@@ -100,12 +101,12 @@ export async function drawCard(d, format = "post", dark = false) {
     const by = ny + badge + 190, w = text(num, M - 6, by, { font: SERIF, weight: 700, size: 210 });
     text("/10", M + w + 10, by, { font: MONO, size: 34, color: C.muted });
     drawPill(M, by + 36, 50, 24, left);
-    if (d.capped) text(t("share_capped"), M, by + 118, { size: 18, color: C.lo, maxW: left });
+    if (caveat) text(caveat, M, by + 116, { size: 18, color: d.capped ? C.lo : C.muted, maxW: left });
   } else {
     const tw = text("/10", W - M, ny + 158, { font: MONO, size: 38, color: C.muted, align: "right" });
     text(num, W - M - tw - 10, ny + 158, { font: SERIF, weight: 700, size: 216, align: "right" });
     drawPill(M, ny + 196, 62, 32, W - 2 * M);
-    if (d.capped) text(t("share_capped"), M, ny + 296, { size: 24, color: C.lo, maxW: W - 2 * M });
+    if (caveat) text(caveat, M, ny + 296, { size: 24, color: d.capped ? C.lo : C.muted, maxW: W - 2 * M });
   }
 
   // footer: the invitation, the address, the caveat
@@ -119,7 +120,7 @@ export async function drawCard(d, format = "post", dark = false) {
   const cx = wide ? M + left + 24 + (W - 2 * M - left - 24) / 2 : W / 2, areaW = wide ? W - 2 * M - left - 24 : W - 2 * M;
   const rowH = wide ? 30 : 44, rows = 4, colW = areaW / 2 - (wide ? 18 : 28);
   const cy = fy - (wide ? 16 : 26) - rowH * rows - (wide ? 34 : 50); // where the columns start
-  const sy = wide ? y0 + 6 : ny + (d.capped ? 300 : 264), sh = cy - sy;
+  const sy = wide ? y0 + 6 : ny + (caveat ? 304 : 264), sh = cy - sy;
   const discs = scale.weights({ factors: d.factors, total: d.score });
   ctx.imageSmoothingQuality = "high";
   if (!scale.drawScale(Math.round(areaW * 2), Math.round(sh * 2), discs, dark, (c) => ctx.drawImage(c, cx - areaW / 2, sy, areaW, sh))) { // drawn at twice the size, for smooth edges
