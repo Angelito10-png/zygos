@@ -158,7 +158,7 @@ test("menu icons: the stylesheet's drawings are the ones on the cards", async ()
 
 test("page changes: every page prepares its own script before the first paint", async () => {
   const { renderIndex } = await import("../scripts/articles-lib.mjs");
-  const pages = ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built"].map((p) => [p, readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8")]);
+  const pages = ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built", "compare"].map((p) => [p, readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8")]);
   for (const [name, html] of [...pages, ["articles", renderIndex([])]]) {
     const app = html.match(/<script type="module" src="[^"]*src\/([\w-]+\.js)/)[1], head = html.slice(0, html.indexOf("</head>"));
     assert.ok(new RegExp(`<script src="[^"]*src/arrive\\.js\\?v=__V__" data-app="${app}"></script>`).test(head), name);
