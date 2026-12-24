@@ -891,7 +891,7 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
 .front-ex .card-go:hover { text-decoration: underline; }
 @media (max-width: 900px) { .home-front { grid-template-columns: minmax(0, 1fr); } .front-find { max-width: none; } }
 
-@media (max-width: 900px) { .nav-l { display: none; } .nav-s { display: inline; } .topbar .sections a { padding-inline: 9px; } }
+@media (max-width: 980px) { .nav-l { display: none; } .nav-s { display: inline; } .topbar .sections a { padding-inline: 9px; } }
 
 /* ---------- phones: menu in one row, straight to the search and the score ---------- */
 @media (max-width: 760px) {
@@ -1000,3 +1000,15 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
 }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---------- menu icons: the same drawings as on the cards (src/section-cards.js) ---------- */
+.sections a[data-nav$="crypto.html"] { --ic: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228.5%22/%3E%3Cpath d=%22M9.5 8h4a2 2 0 0 1 0 4h-4m0 0h4.5a2 2 0 0 1 0 4H9.5m0-8v8m1.5-9.5v1.5m0 8v1.5%22/%3E%3C/svg%3E'); }
+.sections a[data-nav$="markets.html"] { --ic: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 19V5m0 14h16%22/%3E%3Cpath d=%22M7 15l4-4 3 3 5-6%22/%3E%3C/svg%3E'); }
+.sections a[data-nav$="portfolio.html"] { --ic: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223.5%22 y=%227.5%22 width=%2217%22 height=%2212%22 rx=%221.5%22/%3E%3Cpath d=%22M8.5 7.5V5.8a1.3 1.3 0 0 1 1.3-1.3h4.4a1.3 1.3 0 0 1 1.3 1.3v1.7M3.5 12.5h17M12 11.5v2.5%22/%3E%3C/svg%3E'); }
+.sections a[data-nav$="tax.html"] { --ic: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z%22/%3E%3Cpath d=%22M9.5 14.5l5-6%22/%3E%3Ccircle cx=%229.8%22 cy=%229%22 r=%221%22/%3E%3Ccircle cx=%2214.2%22 cy=%2214%22 r=%221%22/%3E%3C/svg%3E'); }
+.sections a[data-nav$="learn.html"] { --ic: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 6.5C10 5 7 4.5 4 4.8v13.4c3-.3 6 .2 8 1.8 2-1.6 5-2.1 8-1.8V4.8c-3-.3-6 .2-8 1.7zM12 6.5V20%22/%3E%3C/svg%3E'); }
+.sections a { display: inline-flex; align-items: center; gap: 7px; }
+.sections a::before { content: ""; flex: none; width: 18px; height: 18px; background: var(--accent); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+@media (max-width: 860px) { .sections a { flex-direction: column; gap: 2px; padding-block: 4px 7px; } }
+@media (max-width: 760px) { .topbar .sections a { padding: 4px 2px 7px; } }
+@media (forced-colors: active) { .sections a::before { background: LinkText; } }
