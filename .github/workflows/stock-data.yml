@@ -14,7 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/fetch-markets.mjs /tmp/markets.json XOM,AAPL,JPM
+      - name: Read them (the SEC refuses clients without a contact; same secret as the deploy)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: node scripts/fetch-markets.mjs /tmp/markets.json XOM,AAPL,JPM
       - name: Every one has yearly results
         run: |
           node -e '
