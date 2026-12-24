@@ -83,7 +83,7 @@ test("site strings exist in English and Greek with the same parameters", () => {
 
 test("every page has the five section links, the settings button and the account script", () => {
   const main = ["crypto.html", "markets.html", "portfolio.html", "tax.html", "learn.html"], learn = ["invest.html", "library.html", "articles.html", "news.html"];
-  for (const page of ["index.html", "how-it-was-built.html", ...main, ...learn.filter((f) => f !== "articles.html")]) {
+  for (const page of ["index.html", "how-it-was-built.html", "compare.html", ...main, ...learn.filter((f) => f !== "articles.html")]) {
     const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
     const nav = html.match(/<nav class="sections"[\s\S]*?<\/nav>/)[0], sub = (html.match(/<nav class="subnav"[\s\S]*?<\/nav>/) || [""])[0];
     assert.deepEqual([...nav.matchAll(/data-nav="([^"]+)"/g)].map((m) => m[1]), main, page);
@@ -122,7 +122,7 @@ test("every page's own script loads the text of every label on the page", () => 
     for (const [, dep] of read("src/" + file).matchAll(/^import\s(?:[^;]*?from\s)?"\.\/([\w-]+\.js)/gm)) graph(dep, seen);
     return seen;
   };
-  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built"]) {
+  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built", "compare"]) {
     const html = read(page + ".html");
     const script = html.match(/<script type="module" src="src\/([\w-]+\.js)/)[1];
     const texts = [...graph(script)].filter((f) => f.startsWith("i18n")).map((f) => read("src/" + f)).join("\n");

@@ -194,7 +194,7 @@ let defiPromise = null;
 /** { updated, coins: { [coingeckoId]: record } }, or null when the file is missing (e.g. when running locally). Loaded once per page. */
 export function defiSnapshot() {
   if (!defiPromise) {
-    defiPromise = fetch("defi.json", { cache: "no-cache" })
+    defiPromise = fetch(new URL("../defi.json", import.meta.url), { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => (j && typeof j.coins === "object" ? j : null))
       .catch(() => null);
