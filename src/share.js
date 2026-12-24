@@ -1,15 +1,23 @@
 /**
- * "Share" for a score: draws a 1200×630 card (the size LinkedIn and X show best)
- * on a canvas, then offers the phone's share sheet, a download and a copy of the link.
- * Everything runs in the browser; nothing is uploaded.
+ * "Share" for a score: draws a card with the 3D balance on a canvas, in the size each app shows best, then offers
+ * the phone's share sheet, a post on X, a download and a copy of the link.
+ * Everything runs in the browser; nothing is uploaded. A website cannot post to Instagram itself: the phone's sheet opens it with the picture ready.
  */
 import { t } from "./i18n.js?v=__V__";
 import "./i18n-insights.js?v=__V__";
+import { barClass, locale } from "./ui.js?v=__V__";
 
-const W = 1200, H = 630;
-const C = { bg: "#f2ede3", surface: "#fbf8f2", ink: "#1a1814", muted: "#5d574c", line: "#d8cfbe", accent: "#2a3d9e", good: "#1d6b3a", mid: "#855508", bad: "#a3302a", goodSoft: "#dcecdf", midSoft: "#f3e6cc", badSoft: "#f4ddd6", sunk: "#ece6da" };
-const tone = (vKey) => (vKey === "strong" || vKey === "good" ? [C.good, C.goodSoft] : vKey === "mixed" ? [C.mid, C.midSoft] : [C.bad, C.badSoft]);
+/** Sizes in pixels; safe = the height at the top and bottom that Instagram covers with its own buttons in a story. */
+export const FORMATS = {
+  story: { w: 1080, h: 1920, safe: [250, 330] },
+  post: { w: 1080, h: 1350, safe: [0, 0] },
+  wide: { w: 1200, h: 675, safe: [0, 0] },
+};
+const LIGHT = { bg: "#f2ede3", ink: "#1a1814", muted: "#5d574c", line: "#d8cfbe", accent: "#2a3d9e", tile: "#1a1814", paper: "#f2ede3", hi: "#1d6b3a", md: "#855508", lo: "#a3302a", hiSoft: "#dcecdf", mdSoft: "#f3e6cc", loSoft: "#f4ddd6" };
+const DARK = { bg: "#13120f", ink: "#eee8db", muted: "#a59e8f", line: "#35312a", accent: "#a9b5ff", tile: "#eee8db", paper: "#13120f", hi: "#6cc68e", md: "#e2ac55", lo: "#f08470", hiSoft: "#17301f", mdSoft: "#35290f", loSoft: "#3c1f19" };
+const TONE = { strong: "hi", good: "hi", mixed: "md" }; // the rest are low
 const SERIF = '"Literata", Georgia, serif', SANS = '"Commissioner", "Segoe UI", system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+const SITE = "zygos-app.vercel.app";
 
 async function fontsReady() {
   if (!document.fonts) return;
@@ -17,79 +25,136 @@ async function fontsReady() {
   await Promise.all([`600 64px ${SERIF}`, `700 150px ${SERIF}`, `500 28px ${SANS}`, `700 28px ${SANS}`, `500 22px ${MONO}`].map((f) => document.fonts.load(f, sample).catch(() => null)));
 }
 
-/** Fit text into maxW by shrinking the font size. */
-function fitFont(ctx, text, weight, size, family, maxW, min = 16) {
-  let s = size;
-  ctx.font = `${weight} ${s}px ${family}`;
-  while (ctx.measureText(text).width > maxW && s > min) { s -= 1; ctx.font = `${weight} ${s}px ${family}`; }
+/** The coin's logo (the large file: the small one is already cached by the page without the permission a canvas needs), or null when it is missing, slow, or its server doesn't let a canvas use it. */
+function loadLogo(url) {
+  if (!url) return Promise.resolve(null);
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  const ready = new Promise((res) => { img.onload = () => res(img); img.onerror = () => res(null); });
+  img.src = url;
+  return Promise.race([ready, new Promise((res) => setTimeout(() => res(null), 2500))]);
 }
 
-function mark(ctx, x, y, s) {
-  // The Zygos balance-scale mark, from the favicon's 24×24 drawing.
-  ctx.save(); ctx.translate(x, y); ctx.scale(s / 24, s / 24);
-  ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.stroke(new Path2D("M12 3.5v16M7.5 20.5h9M3.5 7h17M3.5 7 1.5 13M3.5 7l2 6M20.5 7l-2 6M20.5 7l2 6"));
-  ctx.fillStyle = C.accent;
-  ctx.fill(new Path2D("M1 13h5a2.5 2.5 0 0 1-5 0zM18 13h5a2.5 2.5 0 0 1-5 0z"));
-  ctx.beginPath(); ctx.arc(12, 3.5, 1.8, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+/** The factors that count, split the way the balance holds them; the heaviest first. */
+export function sides(factors, isStrong) {
+  const used = factors.filter((f) => f.score !== null && f.effWeight > 0).sort((a, b) => b.effWeight - a.effWeight);
+  return [used.filter(isStrong), used.filter((f) => !isStrong(f))];
 }
 
-function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-
-/** Draw the card. d: { name, symbol, kind, score, vKey, verdict, profile, factors: [{ name, score, effWeight }] }. profile is its name, null for custom weights. */
-export async function drawCard(d) {
-  await fontsReady();
+/**
+ * Draw the card. d: { name, symbol, kind, score, vKey, verdict, profile, capped, factors: [{ name, score, effWeight }], logo }.
+ * profile is its name, null for custom weights.
+ */
+export async function drawCard(d, format = "post", dark = false) {
+  const [scale, logo] = await Promise.all([import("./scale3d.js?v=__V__"), loadLogo(d.logo), fontsReady()]);
+  const { w: W, h: H, safe } = FORMATS[format], C = dark ? DARK : LIGHT, wide = format === "wide";
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
+  /** One line of text; shrinks to fit maxW. Returns its width. */
+  const text = (s, x, y, { font = SANS, weight = 500, size, color = C.ink, align = "left", maxW = W }) => {
+    ctx.textAlign = align; ctx.fillStyle = color;
+    let px = size;
+    do { ctx.font = `${weight} ${px}px ${font}`; } while (ctx.measureText(s).width > maxW && --px > size * 0.5);
+    ctx.fillText(s, x, y, maxW);
+    return Math.min(maxW, ctx.measureText(s).width);
+  };
+  const box = (x, y, w, h, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); };
+  const rule = (y, h = 2, color = C.line) => { ctx.fillStyle = color; ctx.fillRect(M, y, W - 2 * M, h); };
+  const M = wide ? 56 : 72, top = safe[0] + (wide ? 40 : 60), bottom = H - safe[1] - (wide ? 34 : 54);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = C.surface; roundRect(ctx, 32, 32, W - 64, H - 64, 6); ctx.fill();
-  ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
 
-  // brand
-  mark(ctx, 72, 66, 40);
-  ctx.fillStyle = C.ink; ctx.font = `600 32px ${SERIF}`; ctx.textBaseline = "middle"; ctx.fillText("Zygos", 124, 88);
-  ctx.fillStyle = C.muted; ctx.font = `500 20px ${MONO}`; ctx.textAlign = "right"; ctx.fillText(new Date().toISOString().slice(0, 10), W - 72, 88); ctx.textAlign = "left";
-  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(72, 128); ctx.lineTo(W - 72, 128); ctx.stroke();
+  // masthead: the mark, the name, the date, a double rule as on the site
+  const k = wide ? 40 : 54;
+  box(M, top, k, k, k * 0.1, C.tile);
+  ctx.save(); ctx.translate(M, top); ctx.scale(k / 64, k / 64);
+  ctx.strokeStyle = C.paper; ctx.lineCap = ctx.lineJoin = "round";
+  ctx.lineWidth = 3; ctx.stroke(new Path2D("M32 14v32M23 48h18M12 20h40"));
+  ctx.lineWidth = 2; ctx.stroke(new Path2D("M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13"));
+  ctx.fillStyle = dark ? "#2a3d9e" : "#a9b5ff";
+  ctx.fill(new Path2D("M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z")); ctx.beginPath(); ctx.arc(32, 13, 3, 0, 7); ctx.fill();
+  ctx.restore();
+  text("Zygos", M + k + 16, top + k * 0.74, { font: SERIF, weight: 600, size: k * 0.76 });
+  text(new Date().toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }), W - M, top + k * 0.7, { size: wide ? 20 : 26, color: C.muted, align: "right" });
+  rule(top + k + 18, 4, C.ink); rule(top + k + 26, 1, C.ink);
+  const y0 = top + k + 27;
 
-  // asset
-  ctx.fillStyle = C.ink; fitFont(ctx, d.name, 600, 64, SERIF, 640); ctx.textBaseline = "alphabetic"; ctx.fillText(d.name, 72, 214);
-  ctx.fillStyle = C.muted; ctx.font = `500 22px ${MONO}`; ctx.fillText(`${d.symbol} · ${d.kind}`, 72, 252);
+  // what was scored
+  const left = wide ? 440 : 520; // width of the name's column
+  const ny = y0 + (wide ? 34 : 46), badge = wide ? 64 : 92;
+  if (logo) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(logo, M, ny, badge, badge); }
+  const nx = logo ? M + badge + 20 : M, nameW = left - (nx - M);
+  text(d.name, nx, ny + badge * 0.52, { font: SERIF, weight: 600, size: wide ? 50 : 72, maxW: nameW });
+  text(`${d.symbol} · ${d.kind}`, nx, ny + badge * 0.98, { font: MONO, size: wide ? 20 : 26, color: C.muted, maxW: nameW });
 
-  // factors (the five that weigh most)
-  const fs = (d.factors || []).filter((f) => f.score !== null && f.effWeight > 0).sort((a, b) => b.effWeight - a.effWeight).slice(0, 5);
-  let y = 300;
-  for (const f of fs) {
-    ctx.fillStyle = C.ink; fitFont(ctx, f.name, 500, 22, SANS, 250); ctx.fillText(f.name, 72, y + 18);
-    ctx.fillStyle = C.sunk; roundRect(ctx, 340, y + 2, 300, 18, 3); ctx.fill();
-    ctx.fillStyle = f.score >= 6.5 ? C.good : f.score >= 4 ? C.mid : C.bad; roundRect(ctx, 340, y + 2, Math.max(4, f.score * 30), 18, 3); ctx.fill();
-    ctx.fillStyle = C.muted; ctx.font = `500 20px ${MONO}`; ctx.fillText(f.score.toFixed(1), 656, y + 18);
-    y += 44;
+  // the score and what it means
+  const tone = TONE[d.vKey] || "lo", num = d.score.toFixed(1), pill = t("fitFor", d.verdict, d.profile);
+  const drawPill = (x, y, h, size, maxW) => {
+    ctx.font = `700 ${size}px ${SANS}`;
+    const w = Math.min(maxW, ctx.measureText(pill).width + h * 0.8);
+    box(x, y, w, h, 4, C[tone + "Soft"]);
+    text(pill, x + w / 2, y + h * 0.66, { weight: 700, size, color: C[tone], align: "center", maxW: w - h * 0.5 });
+  };
+  if (wide) {
+    const by = ny + badge + 190, w = text(num, M - 6, by, { font: SERIF, weight: 700, size: 210 });
+    text("/10", M + w + 10, by, { font: MONO, size: 34, color: C.muted });
+    drawPill(M, by + 36, 50, 24, left);
+    if (d.capped) text(t("share_capped"), M, by + 118, { size: 18, color: C.lo, maxW: left });
+  } else {
+    const tw = text("/10", W - M, ny + 158, { font: MONO, size: 38, color: C.muted, align: "right" });
+    text(num, W - M - tw - 10, ny + 158, { font: SERIF, weight: 700, size: 216, align: "right" });
+    drawPill(M, ny + 196, 62, 32, W - 2 * M);
+    if (d.capped) text(t("share_capped"), M, ny + 296, { size: 24, color: C.lo, maxW: W - 2 * M });
   }
 
-  // score
-  const [fg, bg] = tone(d.vKey);
-  const cx = 930;
-  ctx.textAlign = "center";
-  ctx.fillStyle = C.ink; ctx.font = `700 150px ${SERIF}`; ctx.fillText(d.score.toFixed(1), cx, 330);
-  ctx.fillStyle = C.muted; ctx.font = `500 26px ${MONO}`; ctx.fillText("/ 10", cx, 374);
-  ctx.font = `700 28px ${SANS}`;
-  const vw = ctx.measureText(d.verdict).width + 44;
-  ctx.fillStyle = bg; roundRect(ctx, cx - vw / 2, 400, vw, 50, 4); ctx.fill();
-  ctx.fillStyle = fg; ctx.textBaseline = "middle"; ctx.fillText(d.verdict, cx, 426);
-  ctx.fillStyle = C.ink; fitFont(ctx, t("share_for", d.profile), 500, 24, SANS, 380); ctx.fillText(t("share_for", d.profile), cx, 484);
-  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  // footer: the invitation, the address, the caveat
+  const fy = bottom - (wide ? 62 : 104);
+  rule(fy, 1);
+  const cta = text(t("share_cta"), M, fy + (wide ? 34 : 52), { weight: 700, size: wide ? 22 : 32, maxW: W / 2 - M });
+  text(SITE, wide ? M + cta + 16 : W - M, fy + (wide ? 34 : 52), { font: MONO, weight: 600, size: wide ? 22 : 30, color: C.accent, align: wide ? "left" : "right" });
+  text(t("share_foot"), M, fy + (wide ? 60 : 94), { size: wide ? 16 : 21, color: C.muted, maxW: W - 2 * M });
 
-  // footer
-  ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(72, 540); ctx.lineTo(W - 72, 540); ctx.stroke();
-  ctx.fillStyle = C.accent; ctx.font = `600 22px ${MONO}`; ctx.fillText("zygos-app.vercel.app", 72, 576);
-  ctx.fillStyle = C.muted; fitFont(ctx, t("share_foot"), 400, 18, SANS, 600, 12); ctx.textAlign = "right"; ctx.fillText(t("share_foot"), W - 72, 576); ctx.textAlign = "left";
+  // the balance, and under each pan what it holds
+  const cx = wide ? M + left + 24 + (W - 2 * M - left - 24) / 2 : W / 2, areaW = wide ? W - 2 * M - left - 24 : W - 2 * M;
+  const rowH = wide ? 30 : 44, rows = 4, colW = areaW / 2 - (wide ? 18 : 28);
+  const cy = fy - (wide ? 16 : 26) - rowH * rows - (wide ? 34 : 50); // where the columns start
+  const sy = wide ? y0 + 6 : ny + (d.capped ? 300 : 264), sh = cy - sy;
+  const discs = scale.weights({ factors: d.factors, total: d.score });
+  ctx.imageSmoothingQuality = "high";
+  if (!scale.drawScale(Math.round(areaW * 2), Math.round(sh * 2), discs, dark, (c) => ctx.drawImage(c, cx - areaW / 2, sy, areaW, sh))) { // drawn at twice the size, for smooth edges
+    // no WebGL: the same balance, flat
+    const a = -discs[discs.length - 1].lean, s = sh / 3.4;
+    ctx.save(); ctx.translate(cx, sy + sh * 0.2); ctx.scale(s, s);
+    ctx.strokeStyle = C.ink; ctx.fillStyle = dark ? "#5a6ee0" : C.accent; ctx.lineWidth = 0.07; ctx.lineCap = "round";
+    ctx.stroke(new Path2D("M0 0V2.5M-.6 2.5H.6"));
+    const [bx, dy] = [1.2 * Math.cos(a), 1.2 * Math.sin(a)];
+    ctx.stroke(new Path2D(`M${-bx} ${-dy}L${bx} ${dy}`));
+    for (const [px, py] of [[-bx, -dy], [bx, dy]]) { ctx.lineWidth = 0.03; ctx.stroke(new Path2D(`M${px - 0.45} ${py + 1.2}L${px} ${py}L${px + 0.45} ${py + 1.2}`)); ctx.fill(new Path2D(`M${px - 0.5} ${py + 1.2}h1a.5.3 0 0 1-1 0z`)); }
+    ctx.restore();
+  }
+  sides(d.factors, scale.isStrong).forEach((list, i) => {
+    const x = i ? cx + areaW / 2 - colW : cx - areaW / 2, size = wide ? 19 : 28;
+    text(t(i ? "share_weak" : "share_strong"), x, cy + size, { weight: 700, size: size * 0.92, color: C.muted, maxW: colW });
+    box(x, cy + size * 1.5, colW, 2, 0, C.ink);
+    const shown = list.length > rows ? list.slice(0, rows - 1) : list;
+    let y = cy + size * 1.5 + rowH * 0.8;
+    for (const f of shown) {
+      text(f.name, x, y, { size, maxW: colW - size * 2.6 });
+      text(f.score.toFixed(1), x + colW, y, { font: MONO, weight: 600, size, color: C[barClass(f.score).slice(2)], align: "right" });
+      y += rowH;
+    }
+    if (list.length !== shown.length) text(t("share_more", list.length - shown.length), x, y, { size, color: C.muted, maxW: colW });
+    if (!list.length) text(t("share_none"), x, y, { size, color: C.muted, maxW: colW });
+  });
   return cv;
 }
 
 const toBlob = (cv) => new Promise((res) => cv.toBlob(res, "image/png"));
-const fileName = (d) => `zygos-${String(d.symbol || d.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${d.score.toFixed(1)}.png`;
+const fileName = (d, format) => `zygos-${String(d.symbol || d.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${d.score.toFixed(1)}-${format}.png`;
+/** What the post says; the link goes beside it. */
+export const postText = (d) => `${d.name}: ${d.score.toFixed(1)}/10. ${t("fitFor", d.verdict, d.profile)}.`;
+/** X's own "write a post" page with the words and the link filled in. It takes no picture: that is pasted from the clipboard. */
+export const xUrl = (d) => "https://x.com/intent/tweet?" + new URLSearchParams({ text: postText(d), url: d.url });
 
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -98,29 +163,66 @@ function el(tag, attrs, ...kids) {
   return n;
 }
 
-/** Open the share dialog for the data getData() returns at click time. */
+/** Open the share dialog for the score in d (see drawCard), plus url: the link back to the same view. */
 export async function openShare(d) {
-  const cv = await drawCard(d);
-  const blob = await toBlob(cv);
-  const url = URL.createObjectURL(blob);
-  const file = typeof File === "function" ? new File([blob], fileName(d), { type: "image/png" }) : null;
-  const msg = el("p", { class: "muted", "aria-live": "polite", style: "margin:0;min-height:1.2em;font-size:.85rem" });
+  const phone = matchMedia("(pointer: coarse)").matches;
+  const theme = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  let format = phone ? "story" : "wide", dark = theme === "dark", blob = null, file = null, url = null, turn = 0;
+  const alt = t("share_alt", d.name, d.score.toFixed(1), d.verdict);
+  const img = el("img", { alt });
+  const msg = el("p", { class: "muted share-msg", "aria-live": "polite" });
   const btn = (label, cls, fn) => { const b = el("button", { type: "button", class: cls }, label); b.addEventListener("click", fn); return b; };
+
+  /** Draws the chosen picture ahead of the click, because browsers allow sharing only right after one. */
+  async function redraw() {
+    const mine = ++turn, made = await toBlob(await drawCard(d, format, dark));
+    if (mine !== turn) return; // another size was picked meanwhile
+    blob = made;
+    file = typeof File === "function" ? new File([blob], fileName(d, format), { type: "image/png" }) : null;
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(blob);
+    img.src = url; img.width = FORMATS[format].w; img.height = FORMATS[format].h;
+  }
+  const copy = async () => { try { await navigator.clipboard.writeText(d.url); return true; } catch { return false; } };
+  const native = async () => {
+    const copied = copy(); // not awaited: the share sheet must open straight from the click
+    try { await navigator.share({ files: [file], title: `${d.name} · Zygos`, text: `${postText(d)} ${d.url}` }); } catch { /* cancelled */ }
+    if (await copied) msg.textContent = t("share_storyLink");
+  };
+  const toX = async () => {
+    let copied = false;
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { /* not allowed here: the picture can be downloaded */ }
+    msg.textContent = t(copied ? "share_xPaste" : "share_xAttach");
+    const w = window.open(xUrl(d), "_blank");
+    if (w) w.opener = null; else location.href = xUrl(d);
+  };
+  const download = () => { const a = el("a", { href: url, download: fileName(d, format) }); document.body.append(a); a.click(); a.remove(); };
+
+  const choice = (name, label, options, value, pick) => el("div", { class: "seg seg-auto", role: "radiogroup", "aria-label": label }, options.map(([key, text]) => {
+    const input = el("input", { type: "radio", name, value: key }); input.checked = key === value;
+    input.addEventListener("change", () => { pick(key); redraw(); });
+    return el("label", {}, input, el("span", {}, text));
+  }));
+  await redraw();
+  const canFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  const sheet = canFiles ? btn(t(phone ? "share_native" : "share_other"), phone ? "primary" : "ghost", native) : null;
   const dlg = el("dialog", { class: "share-dlg", "aria-labelledby": "shareTitle" });
-  const close = () => { dlg.close(); };
-  dlg.addEventListener("close", () => { URL.revokeObjectURL(url); dlg.remove(); });
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
-  const canFiles = file && navigator.canShare && navigator.canShare({ files: [file] });
-  const actions = el("div", { class: "share-actions" },
-    canFiles ? btn(t("share_native"), "primary", async () => { try { await navigator.share({ files: [file], title: `${d.name} · Zygos`, text: `${t("share_alt", d.name, d.score.toFixed(1), d.verdict)} · ${d.url}` }); } catch { /* cancelled */ } }) : null,
-    btn(t("share_download"), canFiles ? "ghost" : "primary", () => { const a = el("a", { href: url, download: fileName(d) }); document.body.append(a); a.click(); a.remove(); }),
-    btn(t("share_copy"), "ghost", async () => { try { await navigator.clipboard.writeText(d.url); msg.textContent = t("share_copied"); } catch { msg.textContent = d.url; } }),
-    btn(t("share_close"), "ghost", close),
-  );
+  dlg.addEventListener("close", () => { turn++; URL.revokeObjectURL(url); dlg.remove(); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   dlg.append(el("div", { class: "share-card" },
     el("h2", { id: "shareTitle" }, t("share_title")),
-    el("img", { src: url, alt: t("share_alt", d.name, d.score.toFixed(1), d.verdict), width: W, height: H }),
-    actions, msg));
+    el("div", { class: "share-picks" },
+      choice("shareFormat", t("share_size"), Object.keys(FORMATS).map((f) => [f, t("share_f_" + f)]), format, (v) => { format = v; }),
+      choice("shareTheme", t("share_look"), [["light", t("share_light")], ["dark", t("share_dark")]], dark ? "dark" : "light", (v) => { dark = v === "dark"; })),
+    img,
+    msg,
+    el("div", { class: "share-actions" },
+      phone ? sheet : null,
+      btn(t("share_x"), phone && canFiles ? "ghost" : "primary", toX),
+      btn(t("share_download"), "ghost", download),
+      btn(t("share_copy"), "ghost", async () => { msg.textContent = (await copy()) ? t("share_copied") : d.url; }),
+      phone ? null : sheet,
+      btn(t("share_close"), "ghost", () => dlg.close()))));
   document.body.append(dlg);
   dlg.showModal();
 }

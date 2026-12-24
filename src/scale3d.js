@@ -78,14 +78,25 @@ const DARK = { hi: linear("#5fc086"), md: linear("#e2ac55"), lo: linear("#ea7563
 /** How far the beam leans for a score from 1 to 10; 5.5 is level. */
 export const lean = (score) => ((Math.min(10, Math.max(1, score)) - 5.5) / 4.5) * 0.27;
 
-/**
- * Draws into the canvas; returns null when the browser has no WebGL, else { load(discs) }: the discs
- * ({ left, height, tone, lean }) fall on the pans one after the other and the beam leans as each one lands.
- */
-export function mountScale(canvas) {
+/** The factors of a score as weights: strong ones go on the left pan, weak ones on the right, thicker the more they count; the beam follows the score so far. */
+export function weights(r) {
+  const used = r.factors.filter((f) => f.score !== null && f.effWeight > 0);
+  let sum = 0, weight = 0;
+  return used.map((f, i) => {
+    sum += f.score * f.effWeight; weight += f.effWeight;
+    const soFar = i === used.length - 1 ? r.total : 1 + (sum / weight) * 0.9; // the last step is the score itself, limits included
+    return { left: isStrong(f), height: 0.075 + f.effWeight * 0.0035, tone: f.score >= 7 ? "hi" : f.score >= 4.5 ? "md" : "lo", lean: lean(soFar) };
+  });
+}
+/** Which pan a factor goes on: the left one for strong, the right one for weak. */
+export const isStrong = (f) => f.score >= 5.5;
+
+const VIEW = { yaw: -0.38, pitch: 0.24 }; // the resting view
+
+/** Prepares WebGL on a canvas; returns paint(w, h, s, discs, dropped, look), or null when the browser has no WebGL. */
+function painter(canvas) {
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return null;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const program = (vs, fs) => {
     const p = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
@@ -103,12 +114,8 @@ export function mountScale(canvas) {
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  // what moves: the beam (a spring), the pans swinging under it, and the view turning
-  const s = { a: 0, va: 0, goal: 0, w: 0, vw: 0, yaw: -0.9, pitch: 0.24, px: 0, py: 0 };
-  let discs = [], dropped = 0, landed = 0, wait = 0, pace = 0.55, first = true, look = LIGHT, frame = 0, last = 0, onScreen = false;
-
   /** The discs on the pans: the ones that have landed, and the next one falling. */
-  function pile(L, R) {
+  function pile(L, R, discs, dropped) {
     const top = { true: -DROP - 0.135, false: -DROP - 0.135 }, out = [];
     discs.forEach((d, i) => {
       const f = Math.min(1, dropped - i);
@@ -120,9 +127,7 @@ export function mountScale(canvas) {
     return out;
   }
 
-  function draw() {
-    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
-    if (!w || !h) return;
+  return function paint(w, h, s, discs, dropped, look) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const aspect = w / h, dist = 7.4 * Math.max(1, 1.12 / aspect), proj = lens(0.48, aspect, 1, 30), view = mul(move(0, 0.12, -dist), mul(rotX(s.pitch), rotY(s.yaw)));
@@ -133,15 +138,34 @@ export function mountScale(canvas) {
     gl.uniformMatrix4fv(U.view, false, view); gl.uniformMatrix4fv(U.proj, false, proj); gl.uniform1f(U.shine, look.shine);
     const beam = mul(move(0, TOP, 0), rotZ(s.a)), pan = (side) => mul(move(side * ARM * Math.cos(s.a), TOP + side * ARM * Math.sin(s.a), 0), rotZ(s.w));
     const L = pan(-1), R = pan(1);
-    for (const [k, m, tone] of [["stand", move(0, 0, 0)], ["beam", beam], ["hub", beam], ["left", L], ["left", R], ["leftS", L], ["leftS", R], ...pile(L, R)]) {
+    for (const [k, m, tone] of [["stand", move(0, 0, 0)], ["beam", beam], ["hub", beam], ["left", L], ["left", R], ["leftS", L], ["leftS", R], ...pile(L, R, discs, dropped)]) {
       const g = mesh[k];
       gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); gl.enableVertexAttribArray(P); gl.enableVertexAttribArray(N);
       gl.vertexAttribPointer(P, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(N, 3, gl.FLOAT, false, 24, 12);
       gl.uniformMatrix4fv(U.model, false, m); gl.uniform3fv(U.color, look[tone || g.color]); gl.drawArrays(gl.TRIANGLES, 0, g.count);
     }
+  };
+}
+
+/**
+ * Draws into the canvas; returns null when the browser has no WebGL, else { load(discs) }: the discs
+ * (see weights) fall on the pans one after the other and the beam leans as each one lands.
+ */
+export function mountScale(canvas) {
+  const paint = painter(canvas);
+  if (!paint) return null;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // what moves: the beam (a spring), the pans swinging under it, and the view turning
+  const s = { a: 0, va: 0, goal: 0, w: 0, vw: 0, yaw: -0.9, pitch: 0.24, px: 0, py: 0 };
+  let discs = [], dropped = 0, landed = 0, wait = 0, pace = 0.55, first = true, look = LIGHT, frame = 0, last = 0, onScreen = false;
+
+  function draw() {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (w && h) paint(w, h, s, discs, dropped, look);
   }
 
-  const turn = () => [-0.38 + s.px * 0.55 + Math.min(1, scrollY / 700) * 0.7, 0.24 + s.py * 0.16];
+  const turn = () => [VIEW.yaw + s.px * 0.55 + Math.min(1, scrollY / 700) * 0.7, VIEW.pitch + s.py * 0.16];
   function tick(now) {
     frame = 0;
     const dt = Math.min(0.04, (now - last) / 1000 || 0.016); last = now;
@@ -161,7 +185,7 @@ export function mountScale(canvas) {
     if (busy) wake();
   }
   function wake() {
-    if (still.matches) { dropped = landed = discs.length; if (landed) s.goal = discs[landed - 1].lean; s.a = s.goal; s.w = 0; [s.yaw, s.pitch] = [-0.38, 0.24]; draw(); return; }
+    if (still.matches) { dropped = landed = discs.length; if (landed) s.goal = discs[landed - 1].lean; s.a = s.goal; s.w = 0; [s.yaw, s.pitch] = [VIEW.yaw, VIEW.pitch]; draw(); return; }
     if (onScreen && !frame) { if (performance.now() - last > 100) last = performance.now(); frame = requestAnimationFrame(tick); }
   }
   const theme = () => { const own = document.documentElement.dataset.theme; look = (own || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? DARK : LIGHT; draw(); };
@@ -178,4 +202,14 @@ export function mountScale(canvas) {
   return {
     load(list) { discs = list; dropped = 0; landed = 0; s.goal = 0; wait = first ? 0.5 : 0.25; pace = first ? 0.55 : 0.32; first = false; wake(); },
   };
+}
+
+/** One still picture of the balance with all its weights on, w×h pixels, for the share card. Calls use(canvas) while the picture is there; false when there is no WebGL. */
+export function drawScale(w, h, discs, dark, use) {
+  const canvas = document.createElement("canvas"), paint = painter(canvas);
+  if (!paint) return false;
+  paint(w, h, { ...VIEW, a: discs.length ? discs[discs.length - 1].lean : 0, w: 0 }, discs, discs.length, dark ? DARK : LIGHT);
+  use(canvas);
+  canvas.getContext("webgl").getExtension("WEBGL_lose_context")?.loseContext(); // browsers allow only a few at a time
+  return true;
 }
