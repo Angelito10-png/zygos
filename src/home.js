@@ -75,12 +75,41 @@ function initSearch() {
 let live = null, dated = false;
 
 /** The 3D balance beside the headline leans with the example's score. Loaded after the page is ready to use. */
-let scale = null;
+let scale = null, stack = null, steps = [];
 async function loadScale() {
   const canvas = $("scale3d");
-  try { scale = (await import("./scale3d.js?v=__V__")).mountScale(canvas); } catch { /* the page works without it */ }
-  if (!scale) { canvas.hidden = true; return; }
-  if (live || dated) scale.weigh(exampleScore().total);
+  let mod = null;
+  try { mod = await import("./scale3d.js?v=__V__"); scale = mod.mountScale(canvas); } catch { /* the page works without it */ }
+  if (!scale) { canvas.hidden = true; $("weigh").classList.add("still"); return; }
+  stack = mod.mountScale($("weigh3d"), true);
+  leanFor = mod.lean;
+  if (live || dated) { const r = exampleScore(); scale.weigh(r.total); drawWeigh(r); }
+}
+
+/* ---------- the score put together on the balance, one factor at a time, as the page scrolls ---------- */
+let leanFor = () => 0;
+function drawWeigh(r) {
+  const used = r.factors.filter((f) => f.score !== null && f.effWeight > 0);
+  let sum = 0, weight = 0;
+  steps = used.map((f, i) => {
+    sum += f.score * f.effWeight; weight += f.effWeight;
+    const soFar = i === used.length - 1 ? r.total : 1 + (sum / weight) * 0.9; // the last step is the score itself, limits included
+    return { soFar, left: f.score >= 5.5, height: 0.075 + f.effWeight * 0.0035, tone: barClass(f.score).slice(2), lean: leanFor(soFar) };
+  });
+  $("weigh").style.setProperty("--steps", steps.length);
+  $("weighLede").textContent = t("h_wLede", "Ethereum", E.PROFILES[profile].label);
+  $("weighList").replaceChildren(...used.map((f) => el("li", {}, el("span", {}, f.name), el("span", { class: "num" }, f.score.toFixed(1)))));
+  if (stack) stack.load(steps);
+  weighAt();
+}
+/** 0 when the stage sticks, all the steps a little before it lets go. */
+function weighAt() {
+  if (!steps.length) return;
+  const track = $("weigh"), run = track.offsetHeight - track.firstElementChild.offsetHeight;
+  const n = run < 50 ? steps.length : Math.min(1, Math.max(0, -track.getBoundingClientRect().top / (run * 0.92))) * steps.length, done = Math.floor(n + 0.04);
+  [...$("weighList").children].forEach((li, i) => li.classList.toggle("on", i < done));
+  $("weighSum").textContent = done ? steps[done - 1].soFar.toFixed(1) : "–";
+  if (stack) stack.drop(n);
 }
 
 /** The same shape from both sources: total and factors for the chosen profile. */
@@ -95,6 +124,7 @@ function drawExample() {
   if (!live && !dated) { box.replaceChildren(el("p", { class: "muted ex-wait" }, t("h_exLoading"))); return; }
   const r = exampleScore(), [text, vKey] = E.verdict(r.total);
   if (scale) scale.weigh(r.total);
+  drawWeigh(r);
   const top = r.factors.filter((f) => f.score !== null && f.effWeight > 0).sort((a, b) => b.effWeight - a.effWeight).slice(0, 4);
   const ch = live ? live.c.ch24 : null, focused = box.contains(document.activeElement) ? document.activeElement.id : null;
   const seg = el("div", { class: "seg", role: "radiogroup", "aria-label": t("investorProfile") }, ...PROFILES.map((k) => {
@@ -138,3 +168,5 @@ render();
 typeOut([{ node: document.querySelector(".home-front h1"), letter: 80, rest: 140 }, { node: document.querySelector(".home-front .hero-lede"), letter: 30, rest: 45 }]);
 loadExample();
 loadScale();
+addEventListener("scroll", weighAt, { passive: true });
+addEventListener("resize", weighAt);

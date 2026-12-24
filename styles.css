@@ -984,3 +984,29 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
   .w-coin :is(img, .mono-badge) { transition: transform .2s ease; }
   .w-row:hover .w-coin :is(img, .mono-badge) { transform: scale(1.15); }
 }
+
+/* the score put together on the balance while the page scrolls (home.js, scale3d.js) */
+.weigh { height: calc(100svh + var(--steps, 7) * 22svh); }
+.weigh-stage { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: center; }
+.weigh-txt { display: grid; gap: 12px; }
+.weigh-txt > * { margin: 0; }
+.weigh h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; }
+.weigh-list { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+.weigh-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); opacity: .32; transition: opacity .3s ease; }
+.weigh-list li.on { opacity: 1; }
+.weigh-sum { display: flex; justify-content: space-between; align-items: baseline; }
+.weigh-sum b { font-family: var(--f-display); font-weight: 600; font-size: 2.6rem; line-height: 1; }
+.weigh-3d { display: block; width: 100%; height: min(72svh, 560px); }
+@media (max-width: 760px) {
+  .weigh-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; align-content: center; padding: 8px 0 14px; }
+  .weigh-3d { grid-row: 1; height: 100%; min-height: 0; }
+  .weigh-txt { gap: 8px; }
+  .weigh-txt > .muted { font-size: .86rem; line-height: 1.4; }
+  .weigh-list li { padding: 4px 0; font-size: .88rem; }
+  .weigh-sum { justify-content: flex-start; gap: 14px; } /* the help button sits on the right */
+  .weigh-sum b { font-size: 2rem; }
+}
+.weigh.still, .weigh.still .weigh-stage { height: auto; position: static; }
+.weigh.still .weigh-stage { grid-template-columns: minmax(0, 1fr); }
+.weigh.still .weigh-3d { display: none; }
+@media (prefers-reduced-motion: reduce) { .weigh, .weigh-stage { height: auto; position: static; } .weigh-3d { height: 380px; } }
