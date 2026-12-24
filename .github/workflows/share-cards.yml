@@ -1,0 +1,37 @@
+name: Share cards
+# Tries the deploy step that draws the share cards, on pull requests that touch it, with a few live scores.
+on:
+  pull_request:
+    paths: ["src/share*.js", "src/go.js", "src/scale3d.js", "scripts/build-share.mjs", "scripts/share-lib.mjs", ".github/workflows/share-cards.yml"]
+permissions:
+  contents: read
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Draw a few cards
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CARDS: bitcoin,ethereum,uniswap,AAPL,VOO,GLD
+        run: |
+          mkdir _site && cp -r *.html styles.css sw.js src fonts icons _site/
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html _site/src/*.js _site/sw.js
+          for f in markets.json defi.json; do curl -fsS -o _site/$f https://zygos-app.vercel.app/$f; done
+          npm i --no-save --no-package-lock playwright-core@1.49.1
+          time node scripts/build-share.mjs _site https://zygos-app.vercel.app
+          cat _site/s/index.json; ls -l _site/s/el
+          test "$(node -p "Object.keys(require('./_site/s/index.json').scores).length")" = 18
+      - name: Can X read the live site's link previews?
+        run: |
+          for u in "crypto.html?coin=bitcoin&profile=longterm&lang=el" icons/og.png; do
+            curl -sS -o /tmp/x -w "%{http_code} %{content_type} %{size_download}\n" -A "Twitterbot/1.0" "https://zygos-app.vercel.app/$u"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: share-cards
+          path: _site/s

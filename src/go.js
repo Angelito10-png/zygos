@@ -1,0 +1,3 @@
+/** On a card's page (s/<lang>/<card>.html): take the visitor to the score. Link previews don't run scripts, so they stay and read the picture. */
+import { target } from "./share-cards.js?v=__V__";
+location.replace(target(location.pathname) || "/");

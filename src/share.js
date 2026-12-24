@@ -3,9 +3,10 @@
  * the phone's share sheet, a post on X, a download and a copy of the link.
  * Everything runs in the browser; nothing is uploaded. A website cannot post to Instagram itself: the phone's sheet opens it with the picture ready.
  */
-import { t } from "./i18n.js?v=__V__";
+import { t, getLang } from "./i18n.js?v=__V__";
 import "./i18n-insights.js?v=__V__";
 import { barClass, locale } from "./ui.js?v=__V__";
+import { cardLink } from "./share-cards.js?v=__V__";
 
 /** Sizes in pixels; safe = the height at the top and bottom that Instagram covers with its own buttons in a story. */
 export const FORMATS = {
@@ -153,8 +154,8 @@ const toBlob = (cv) => new Promise((res) => cv.toBlob(res, "image/png"));
 const fileName = (d, format) => `zygos-${String(d.symbol || d.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${d.score.toFixed(1)}-${format}.png`;
 /** What the post says; the link goes beside it. */
 export const postText = (d) => `${d.name}: ${d.score.toFixed(1)}/10. ${t("fitFor", d.verdict, d.profile)}.`;
-/** X's own "write a post" page with the words and the link filled in. It takes no picture: that is pasted from the clipboard. */
-export const xUrl = (d) => "https://x.com/intent/tweet?" + new URLSearchParams({ text: postText(d), url: d.url });
+/** X's own "write a post" page with the words and the link filled in. When the link brings the picture, the picture says the score. */
+export const xUrl = (d, pictured) => "https://x.com/intent/tweet?" + new URLSearchParams({ text: pictured ? t("share_text", d.name, d.profile) : postText(d), url: d.url });
 
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -163,10 +164,19 @@ function el(tag, attrs, ...kids) {
   return n;
 }
 
-/** Open the share dialog for the score in d (see drawCard), plus url: the link back to the same view. */
+/** The ready cards of this release (see share-cards.js), or null when there are none. */
+let ready = null;
+const readyCards = () => (ready = ready || fetch(new URL("../s/index.json", import.meta.url), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+
+/**
+ * Open the share dialog for the score in d (see drawCard), plus url: the link back to the same view, and card: the name of its ready card, if any.
+ * With a ready card, the link shows the picture by itself wherever it is posted. Without one, on X the picture has to be pasted.
+ */
 export async function openShare(d) {
   const phone = matchMedia("(pointer: coarse)").matches;
   const theme = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const index = await readyCards(), link = cardLink(index, d.card, d.score, getLang(), new URL("../", import.meta.url));
+  if (link) d = { ...d, url: link };
   let format = phone ? "story" : "wide", dark = theme === "dark", blob = null, file = null, url = null, turn = 0;
   const alt = t("share_alt", d.name, d.score.toFixed(1), d.verdict);
   const img = el("img", { alt });
@@ -189,23 +199,38 @@ export async function openShare(d) {
     try { await navigator.share({ files: [file], title: `${d.name} · Zygos`, text: `${postText(d)} ${d.url}` }); } catch { /* cancelled */ }
     if (await copied) msg.textContent = t("share_storyLink");
   };
-  const toX = async () => {
-    let copied = false;
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { /* not allowed here: the picture can be downloaded */ }
-    msg.textContent = t(copied ? "share_xPaste" : "share_xAttach");
-    const w = window.open(xUrl(d), "_blank");
-    if (w) w.opener = null; else location.href = xUrl(d);
-  };
   const download = () => { const a = el("a", { href: url, download: fileName(d, format) }); document.body.append(a); a.click(); a.remove(); };
+  const openX = () => { const w = window.open(xUrl(d, !!link), "_blank"); if (w) w.opener = null; else location.href = xUrl(d, !!link); };
+  /** Without a ready card, X takes the picture only by pasting, so the dialog says so first and opens X from a second button: a note left behind in this tab was missed. */
+  const toX = async () => {
+    if (link) { openX(); return; }
+    let copied = false;
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { download(); } // no clipboard here: the picture is saved instead
+    const open = btn(t("share_xOpen"), "primary", openX);
+    const paste = /Mac/.test(navigator.platform) ? "⌘V" : "Ctrl+V";
+    msg.textContent = "";
+    dlg.querySelector(".share-x")?.remove();
+    actions.before(el("div", { class: "share-x", role: "status" },
+      el("ol", {}, (copied ? [t("share_xCopied"), t("share_xPaste", paste)] : [t("share_xSaved"), t("share_xAttach")]).map((line) => el("li", {}, line))), open));
+    actions.hidden = true;
+    open.focus();
+  };
 
   const choice = (name, label, options, value, pick) => el("div", { class: "seg seg-auto", role: "radiogroup", "aria-label": label }, options.map(([key, text]) => {
     const input = el("input", { type: "radio", name, value: key }); input.checked = key === value;
-    input.addEventListener("change", () => { pick(key); redraw(); });
+    input.addEventListener("change", () => { pick(key); dlg.querySelector(".share-x")?.remove(); actions.hidden = false; redraw(); });
     return el("label", {}, input, el("span", {}, text));
   }));
   await redraw();
   const canFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
   const sheet = canFiles ? btn(t(phone ? "share_native" : "share_other"), phone ? "primary" : "ghost", native) : null;
+  const actions = el("div", { class: "share-actions" },
+    phone ? sheet : null,
+    phone && canFiles ? null : btn(t("share_x"), "primary", toX), // the phone's sheet has X in it, and passes the picture along
+    btn(t("share_download"), "ghost", download),
+    btn(t("share_copy"), "ghost", async () => { msg.textContent = (await copy()) ? t("share_copied") : d.url; }),
+    phone ? null : sheet,
+    btn(t("share_close"), "ghost", () => dlg.close()));
   const dlg = el("dialog", { class: "share-dlg", "aria-labelledby": "shareTitle" });
   dlg.addEventListener("close", () => { turn++; URL.revokeObjectURL(url); dlg.remove(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
@@ -216,13 +241,8 @@ export async function openShare(d) {
       choice("shareTheme", t("share_look"), [["light", t("share_light")], ["dark", t("share_dark")]], dark ? "dark" : "light", (v) => { dark = v === "dark"; })),
     img,
     msg,
-    el("div", { class: "share-actions" },
-      phone ? sheet : null,
-      btn(t("share_x"), phone && canFiles ? "ghost" : "primary", toX),
-      btn(t("share_download"), "ghost", download),
-      btn(t("share_copy"), "ghost", async () => { msg.textContent = (await copy()) ? t("share_copied") : d.url; }),
-      phone ? null : sheet,
-      btn(t("share_close"), "ghost", () => dlg.close()))));
+    actions));
+  if (link) msg.textContent = t("share_auto", new Date(index.made).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", hour12: false }));
   document.body.append(dlg);
   dlg.showModal();
 }

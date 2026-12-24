@@ -86,6 +86,14 @@ jobs:
         run: |
           curl -fsS -o prev-backtest.json $SITE_URL/backtest.json || curl -fsS -o prev-backtest.json $OLD_SITE_URL/backtest.json || rm -f prev-backtest.json
           timeout 20m node scripts/fetch-backtest.mjs _site/backtest.json prev-backtest.json || cp prev-backtest.json _site/backtest.json || echo "No backtest this run"
+      - name: Draw the share cards (link previews for X, LinkedIn and messages)
+        # s/<lang>/<card>.html and .jpg for the popular coins, stocks and ETFs, drawn in Chrome by the site's own code.
+        # It never fails the deploy: without it, shared links show the general preview picture.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm i --no-save --no-package-lock playwright-core@1.49.1
+          timeout 12m node scripts/build-share.mjs _site "$SITE_URL" || echo "Some or all share cards are missing this run"
       - name: Publish the built site to the "site" branch (Vercel deploys it)
         # One fresh commit each time, so the branch never grows. Only the built files go there.
         env:

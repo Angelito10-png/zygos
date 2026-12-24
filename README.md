@@ -140,7 +140,7 @@ Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assist
 12. **Watchlist.** Star any coin to keep it in a list saved in your browser. The star at the top right opens the list in a side panel, which shows each coin's price, daily change and score for your current profile (or custom weights), best first, and refreshes all prices with a single API call.
 13. **Categories menu.** Layer 1, Layer 2, DeFi, RWA, AI, Meme, Gaming, DePIN, Oracles, Privacy and Stablecoins. Each opens the top 50 coins of that CoinGecko category with price, daily change and a quick score for your profile (market data only, one API call per category), sortable by market cap or score. Click a coin for its full analysis.
 14. **Contract safety check** for tokens on EVM chains (GoPlus Security): honeypot, taxes, published code, owner powers and holder concentration. A honeypot or a sell tax of 50% or more caps the score at 2.0; other serious findings cap it at 4.5.
-15. **Share** button: draws a card of the score on the 3D balance, in three sizes and two colour themes. Phones open their share sheet (Instagram, X and the rest) with the picture ready; on a computer, X opens with the text and link written and the picture on the clipboard. Download and copy link work everywhere.
+15. **Share** button: draws a card of the score on the 3D balance, in three sizes and two colour themes. Phones open their share sheet (Instagram, X and the rest) with the picture ready; popular coins, stocks and ETFs also have a ready card at `/s/…`, redrawn at every deploy, so their link shows the picture by itself on X, LinkedIn and in messages. For the rest, on a computer, the dialog copies the picture, says to paste it, and opens X with the text and link written. Download and copy link work everywhere.
 16. **Latest news** for the selected coin: recent headlines from CryptoPanic and major crypto news sites, refreshed every 3 hours.
 
 **Two investments on one balance.** `compare.html` puts two coins side by side: the scores sit in the pans of a balance, every factor is drawn towards the side it favours, and one sentence says which one fits the chosen profile more closely and why. Stocks and funds open there too once the visitor adds their own free price key. Popular pairs have their own page in English and Greek (`compare/bitcoin-vs-ethereum.html`), built by `scripts/build-compare.mjs` with dated figures and listed in `sitemap.xml`.
@@ -368,6 +368,7 @@ src/risk-panel.js, src/i18n-risk.js   the Monte Carlo section, its fan chart and
 src/universe.js     the stock and ETF lists, sectors, ETF facts
 src/markets-api.js  snapshot loading, visitor's price key, local price cache
 src/markets-app.js, src/portfolio-app.js   the stocks & ETFs and portfolio pages
+src/share.js, src/share-cards.js, src/go.js, scripts/build-share.mjs   the share card and its dialog; the list of ready cards, the way from a card's page to the score, and the deploy step that draws them
 src/ui.js           shared page parts: theme, language, dial, radar
 src/sidebar.js      side columns: market overview and the "at a glance" card
 src/i18n-markets.js English and Greek text for the two new sections
