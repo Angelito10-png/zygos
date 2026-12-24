@@ -50,13 +50,13 @@ try {
         const stock = U.stockByTicker(id), kind = stock ? "stock" : U.isCommodity(id) ? "commodity" : "etf";
         const entry = stock ? { t: id, name: stock[1], sector: stock[2], ...snap.stocks[id] } : { t: id, name: U.etfByTicker(id).name, ...snap.etfs[id] };
         this.now = { c: M.normalizeAsset(entry, kind) }; // without prices, as for a visitor with no price key
-        return !stock || !!entry.fin;
+        return M.score(this.now.c, "longterm").coverage > 0; // no data is not a score of 1
       },
       async draw(type, profile, lang) {
         I.setLang(lang);
         const { c, logo } = this.now, X = type === "coin" ? E : M, r = X.score(c, profile), [verdict, vKey] = X.verdict(r.total);
         const label = r.profile.label, name = c.name;
-        const cv = await S.drawCard({ name, symbol: type === "coin" ? c.symbol : c.t, kind: type === "coin" ? I.t("nav_crypto") : I.t("m_kind_" + c.kind), score: r.total, vKey, verdict, profile: label, capped: r.caps.length > 0, factors: r.factors, logo }, "wide", false);
+        const cv = await S.drawCard({ name, symbol: type === "coin" ? c.symbol : c.t, kind: type === "coin" ? I.t("nav_crypto") : I.t("m_kind_" + c.kind), score: r.total, vKey, verdict, profile: label, capped: r.caps.length > 0, coverage: r.coverage, factors: r.factors, logo }, "wide", false);
         return { score: r.total, title: `${name}: ${r.total.toFixed(1)}/10 · Zygos`, text: `${I.t("fitFor", verdict, label)}. ${I.t("share_foot")}`, w: cv.width, h: cv.height, jpg: cv.toDataURL("image/jpeg", 0.88).split(",")[1] };
       },
     };
