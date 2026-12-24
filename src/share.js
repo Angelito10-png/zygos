@@ -242,7 +242,7 @@ export async function openShare(d) {
     img,
     msg,
     actions));
-  if (link) msg.textContent = t("share_auto", new Date(index.made).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }));
+  if (link) msg.textContent = t("share_auto", new Date(index.made).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", hour12: false }));
   document.body.append(dlg);
   dlg.showModal();
 }
