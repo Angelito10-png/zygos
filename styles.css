@@ -1010,3 +1010,19 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
 .weigh.still .weigh-stage { grid-template-columns: minmax(0, 1fr); }
 .weigh.still .weigh-3d { display: none; }
 @media (prefers-reduced-motion: reduce) { .weigh, .weigh-stage { height: auto; position: static; } .weigh-3d { height: 380px; } }
+
+/* ---------- from page to page: the masthead stays, its line slides, the content fades (see src/arrive.js) ---------- */
+.sections a { position: relative; }
+.sections a[aria-current] { border-bottom-color: transparent; }
+.nav-here { position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .topbar { view-transition-name: masthead; }
+  .nav-here { view-transition-name: nav-here; }
+  .hb-fab { view-transition-name: help; }
+  ::view-transition-group(nav-here) { z-index: 2; animation-duration: .38s; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  ::view-transition-old(root) { animation: page-out .16s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .36s cubic-bezier(.2, .7, .2, 1) .1s both; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }

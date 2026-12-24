@@ -2,7 +2,7 @@ import * as E from "./engine.js?v=__V__";
 import { topCoins, searchCoins, newsFeed, marketsFor, categoryCoins, ApiError } from "./api.js?v=__V__";
 import { loadCoin as fetchCoin } from "./coin-data.js?v=__V__";
 import { shareButton } from "./share.js?v=__V__";
-import { coinLogo } from "./ui.js?v=__V__";
+import { coinLogo, syncNavLang } from "./ui.js?v=__V__";
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__"; // section names for the top navigation
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
@@ -588,6 +588,7 @@ function applyStatic() {
   document.querySelectorAll("[data-i18n-ph]").forEach((n) => { n.placeholder = t(n.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-aria]").forEach((n) => { n.setAttribute("aria-label", t(n.dataset.i18nAria)); });
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === getLang())));
+  syncNavLang();
 }
 function applyLang(lang, save) {
   setLang(lang);

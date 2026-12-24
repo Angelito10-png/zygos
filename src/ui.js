@@ -68,7 +68,7 @@ export function initChrome(onChange, pageLang) {
   syncNavLang();
 }
 /** Section links carry the language so switching pages keeps it. */
-function syncNavLang() {
+export function syncNavLang() {
   document.querySelectorAll("a[data-nav]").forEach((a) => { a.href = a.dataset.nav + (getLang() !== "en" ? "?lang=" + getLang() : ""); });
 }
 

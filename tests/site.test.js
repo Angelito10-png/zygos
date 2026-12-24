@@ -143,3 +143,12 @@ test("3D balance: level at the middle of the scale, leaning evenly both ways", a
   const tube = lathe([[1, 0], [1, 1]], 0, 0, 0, 8);
   assert.equal(tube.length, 8 * 6 * 6); assert.ok(tube.every(Number.isFinite)); close(tube[3], 1); // the side faces outwards
 });
+
+test("page changes: every page prepares its own script before the first paint", async () => {
+  const { renderIndex } = await import("../scripts/articles-lib.mjs");
+  const pages = ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built"].map((p) => [p, readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8")]);
+  for (const [name, html] of [...pages, ["articles", renderIndex([])]]) {
+    const app = html.match(/<script type="module" src="[^"]*src\/([\w-]+\.js)/)[1], head = html.slice(0, html.indexOf("</head>"));
+    assert.ok(new RegExp(`<script src="[^"]*src/arrive\\.js\\?v=__V__" data-app="${app}"></script>`).test(head), name);
+  }
+});

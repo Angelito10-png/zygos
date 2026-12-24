@@ -244,6 +244,7 @@ function shell({ root, path, title, description, image, ogType = "website", json
 <link rel="preload" href="${root}fonts/literata-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}fonts/commissioner-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}styles.css?v=__V__">
+<script src="${root}src/arrive.js?v=__V__" data-app="articles-app.js"></script>
 <script>try{var th=localStorage.getItem("cs-theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th;}catch(e){}</script>${jsonLd ? `\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body>
