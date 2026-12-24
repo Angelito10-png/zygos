@@ -129,3 +129,10 @@ test("every page's own script loads the text of every label on the page", () => 
     for (const [, key] of html.matchAll(/data-i18n(?:-\w+)?="(\w+)"/g)) assert.match(texts, new RegExp(`\\b${key}:`), `${page}.html: ${key}`);
   }
 });
+
+test("motion: loads without a page, and the home headline shows even if its script never runs", async () => {
+  await import("../src/effects.js?v=__V__");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\) \{ \.home-front h1:not\(\.ready\) \{ animation: title-wait [\d.]+s steps\(1\) forwards; \} \}/);
+  assert.match(css, /@keyframes title-wait \{ from \{ visibility: hidden; \} to \{ visibility: visible; \} \}/);
+});

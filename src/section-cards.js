@@ -29,6 +29,9 @@ function icon(k) {
   return s;
 }
 
+/** The arrow after a link; it moves a little when the link is pointed at. */
+export const arrow = () => el("span", { class: "go-arrow", "aria-hidden": "true" }, "→");
+
 /** One card per key; each key is also its page's name (crypto → crypto.html). */
 export const sectionCards = (keys, heading = "h3") => keys.map((k) => el("a", { class: "card panel", href: href(k + ".html") },
-  icon(k), el(heading, {}, t("h_c_" + k)), el("p", { class: "muted" }, t("h_c_" + k + "Txt")), el("span", { class: "card-go" }, t("h_open") + " →")));
+  icon(k), el(heading, {}, t("h_c_" + k)), el("p", { class: "muted" }, t("h_c_" + k + "Txt")), el("span", { class: "card-go" }, t("h_open") + " ", arrow())));

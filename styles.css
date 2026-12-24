@@ -149,7 +149,6 @@ table.w th, table.w td { padding: 6px 12px 6px 0; text-align: left; border-botto
 table.w td.num, table.w th.num { text-align: right; }
 .foot { font-size: 0.8rem; color: var(--muted); }
 .skeleton { color: var(--muted); padding: 40px 20px; text-align: center; }
-@media (prefers-reduced-motion: no-preference) { .bar10 i, .track > i { transition: width .5s ease; } .dial circle.arc { transition: stroke-dashoffset .7s ease; } }
 .logo { width: 40px; height: 40px; border-radius: 50%; }
 a { color: var(--accent); }
 body { margin: 0; }
@@ -937,3 +936,26 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
   .tool .status i { flex: none; }
 }
 .glance .pill { white-space: normal; }
+
+/* ---------- motion (the parts that need script are in src/effects.js) ---------- */
+.steps li { position: relative; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 30px; height: calc(100% - 16px); width: 1px; background: var(--ink); transform-origin: top; }
+.sec-h::after { transform-origin: left; }
+.go-arrow { display: inline-block; }
+.eyebrow.live::before { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.tw-rest { visibility: hidden; }
+.tw-caret { display: inline-block; width: 0; height: .95em; vertical-align: -.12em; box-shadow: .06em 0 0 .035em var(--accent); }
+.sections a:not([aria-current]), .sections a:not([aria-current]):hover { border-bottom-color: transparent; background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 2px no-repeat border-box; }
+.sections a:not([aria-current]):hover, .sections a:not([aria-current]):focus-visible { background-size: 100% 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sections a:not([aria-current]) { transition: background-size .3s cubic-bezier(.6, 0, .2, 1), color .15s ease; }
+  .go-arrow { transition: transform .2s ease; }
+  a:hover > .go-arrow, a.card:hover .go-arrow, a:focus-visible .go-arrow { transform: translateX(4px); }
+  .eyebrow.live::before { animation: live-dot 2s ease-in-out 2; }
+  .tw-caret.idle { animation: caret 1s steps(1) 2 forwards; }
+}
+/* The home headline waits a moment for the script that types it, then shows by itself. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .home-front h1:not(.ready) { animation: title-wait 1.5s steps(1) forwards; } }
+@keyframes title-wait { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes live-dot { 50% { opacity: .25; } }
+@keyframes caret { 50%, 100% { opacity: 0; } }
