@@ -75,24 +75,19 @@ function initSearch() {
 let live = null, dated = false;
 
 /** The 3D balance beside the headline: the example's factors drop on it as weights. Loaded after the page is ready to use. */
-let scale = null, leanFor = null, weighed = "";
+let scale = null, weights = null, weighed = "";
 async function loadScale() {
   const canvas = $("scale3d");
-  try { const mod = await import("./scale3d.js?v=__V__"); scale = mod.mountScale(canvas); leanFor = mod.lean; } catch { /* the page works without it */ }
+  try { const mod = await import("./scale3d.js?v=__V__"); scale = mod.mountScale(canvas); weights = mod.weights; } catch { /* the page works without it */ }
   if (!scale) { canvas.hidden = true; return; }
   if (live || dated) weigh(exampleScore());
 }
-/** Strong factors go on the left pan, weak ones on the right, thicker the more they count; the beam follows the score so far. */
 function weigh(r) {
-  const used = r.factors.filter((f) => f.score !== null && f.effWeight > 0), key = used.map((f) => f.score.toFixed(1) + ":" + Math.round(f.effWeight)).join();
-  if (!scale || key === weighed) return; // the same score drawn again, as after a language change
+  if (!scale) return;
+  const discs = weights(r), key = r.total + JSON.stringify(discs);
+  if (key === weighed) return; // the same score drawn again, as after a language change
   weighed = key;
-  let sum = 0, weight = 0;
-  scale.load(used.map((f, i) => {
-    sum += f.score * f.effWeight; weight += f.effWeight;
-    const soFar = i === used.length - 1 ? r.total : 1 + (sum / weight) * 0.9; // the last step is the score itself, limits included
-    return { left: f.score >= 5.5, height: 0.075 + f.effWeight * 0.0035, tone: barClass(f.score).slice(2), lean: leanFor(soFar) };
-  }));
+  scale.load(discs);
 }
 
 /** The same shape from both sources: total and factors for the chosen profile. */

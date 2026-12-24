@@ -246,7 +246,7 @@ function render() {
   const badge = coinLogo(meta.logo, c.symbol);
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, badge, el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, c.symbol + (c.rank ? " · " + t("rank", c.rank) : "")))),
-    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.symbol, kind: t("nav_crypto"), score: r.total, vKey, verdict: vText, profile: fitTo, factors: r.factors, logo: meta.logo, url: location.href }))),
+    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.symbol, kind: t("nav_crypto"), score: r.total, vKey, verdict: vText, profile: fitTo, capped: r.caps.length > 0, factors: r.factors, logo: meta.logoLarge, url: location.href }))),
     dial(r.total, vKey),
     el("span", { class: "pill v-" + vKey }, t("fitFor", vText, fitTo)),
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,

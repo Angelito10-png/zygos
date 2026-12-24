@@ -30,6 +30,6 @@ export async function loadCoin(id, { row, onStep } = {}) {
   const defiRec = defi && defi.coins ? defi.coins[info.id] || null : null;
   return {
     c: E.normalize(info, row && row(), gh, { defi: defiRec, defiLoaded: !!defi, security: sec.report || null }),
-    meta: { loadedAt: new Date(), ghStatus, sec, defiUpdated: defi ? defi.updated : null, logo: safeUrl((info.image || {}).small), cgUrl: `https://www.coingecko.com/en/coins/${encodeURIComponent(info.id)}`, ghUrl: gh ? safeUrl(gh.url) : null, llamaUrl: defiRec && defiRec.kind === "protocol" && defiRec.slug ? `https://defillama.com/protocol/${encodeURIComponent(defiRec.slug)}` : defiRec ? `https://defillama.com/chain/${encodeURIComponent(defiRec.slug || defiRec.name)}` : null },
+    meta: { loadedAt: new Date(), ghStatus, sec, defiUpdated: defi ? defi.updated : null, logo: safeUrl((info.image || {}).small), logoLarge: safeUrl((info.image || {}).large), cgUrl: `https://www.coingecko.com/en/coins/${encodeURIComponent(info.id)}`, ghUrl: gh ? safeUrl(gh.url) : null, llamaUrl: defiRec && defiRec.kind === "protocol" && defiRec.slug ? `https://defillama.com/protocol/${encodeURIComponent(defiRec.slug)}` : defiRec ? `https://defillama.com/chain/${encodeURIComponent(defiRec.slug || defiRec.name)}` : null },
   };
 }

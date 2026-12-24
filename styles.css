@@ -640,7 +640,11 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .share-dlg::backdrop { background: rgba(20, 18, 14, .55); }
 .share-card { display: grid; gap: 14px; padding: 18px 20px; }
 .share-card h2 { margin: 0; }
-.share-card img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-s); }
+.share-card img { display: block; max-width: 100%; width: auto; height: auto; max-height: min(48dvh, 560px); margin: 0 auto; border: 1px solid var(--line); border-radius: var(--r-s); }
+.share-picks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.share-msg { margin: 0; font-size: .9rem; }
+.share-msg:empty { display: none; }
+@media (max-width: 480px) { .share-card img { max-height: 42dvh; } .share-picks { gap: 8px; } .share-picks .seg-auto span { padding-inline: 8px; } .share-actions button { flex: 1 1 auto; } }
 .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .share-actions button.ghost { padding: 10px 16px; font-size: .9rem; }
 .flags .ok { background: var(--good-soft); } .flags .ok::before { background: var(--good); }
