@@ -282,8 +282,9 @@ function decodeWeights(str) {
   return Object.fromEntries(FACTORS.slice(0, parts.length).map((F, i) => [F.key, parts[i]]));
 }
 
-/** [label, key] for a total score. The key is stable across languages. */
+/** [label, key] for a total score. The key is stable across languages. No score (null) gets its own label. */
 const verdict = (total) => {
+  if (total === null) return [t("verdict_none"), "none"];
   const key = total >= 8 ? "strong" : total >= 6.5 ? "good" : total >= 5 ? "mixed" : total >= 3.5 ? "weak" : "poor";
   return [t("verdict_" + key), key];
 };

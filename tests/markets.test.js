@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 // Same "?v=__V__" query as the app, so these share one module instance with what the app modules import.
-import { flowSeries, fundamentals, recentFilings } from "../scripts/markets-lib.mjs";
+import { flowSeries, fundamentals, mergeFacts, PREDECESSORS, recentFilings } from "../scripts/markets-lib.mjs";
 import * as P from "../src/prices.js?v=__V__";
 import * as M from "../src/markets-engine.js?v=__V__";
 import { analyze, exposures, encodeHoldings, decodeHoldings, LIMITS } from "../src/analyst.js?v=__V__";
@@ -271,4 +271,32 @@ test("commodities: precious metals count as a cushion, other commodities have th
   // the cheaper alternative for a gold fund is another gold fund
   const b = analyze([e("VTI", 50), e("GLD", 50)], "longterm");
   assert.ok(b.fixes.some((f) => f.key === "fee" && /GLDM/.test(f.text)), JSON.stringify(b.fixes));
+});
+
+/* ---------------------------------------------------------------- stocks without data */
+
+const usd = (list) => ({ units: { USD: list } });
+test("fundamentals: a company under a new SEC number keeps the results it filed under the old one", () => {
+  const before = { entityName: "Old", facts: { "us-gaap": { Revenues: usd(revenueFacts.slice(0, 4)), StockholdersEquity: usd([{ end: "2025-12-28", val: 50, form: "10-K", filed: "2026-02-01" }]) } } };
+  const now = { entityName: "Holdings", facts: { "us-gaap": { Revenues: usd(revenueFacts.slice(4)), StockholdersEquity: usd([{ end: "2026-09-27", val: 60, form: "10-Q", filed: "2026-11-01" }]) } } };
+  assert.equal(fundamentals(now).revenue, null, "the new number alone has no fiscal year");
+  const f = fundamentals(mergeFacts(now, before));
+  assert.equal(f.entity, "Holdings");
+  assert.equal(f.revenue, 94 + 75 - 70);
+  assert.equal(f.equity, 60);
+  assert.equal(before.facts["us-gaap"].Revenues.units.USD.length, 4, "inputs stay as they were");
+  for (const [a, b] of Object.entries(PREDECESSORS)) assert.match(a + b, /^\d{20}$/);
+});
+
+test("markets engine: no data means no score, not a 1.0", () => {
+  const c = M.normalizeAsset({ t: "XOM", name: "Exxon Mobil", sector: "energy", fin: null, px: null }, "stock");
+  for (const k of M.PROFILE_KEYS) {
+    const r = M.score(c, k);
+    assert.equal(r.coverage, 0);
+    assert.equal(r.total, null);
+    assert.equal(M.verdict(r.total)[1], "none");
+    assert.ok(M.recommend(c, r).length >= 1, "still says what is missing");
+  }
+  // weights only on a factor without data: same
+  assert.equal(M.score(stock("AAPL"), "longterm", Object.fromEntries(M.KINDS.stock.factors.map((F) => [F.key, F.key === "risk" ? 10 : 0]))).total, null);
 });

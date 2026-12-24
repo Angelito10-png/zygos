@@ -198,10 +198,11 @@ function render() {
     el("div", { class: "coin-id" }, el("div", { class: "mono-badge" }, c.t.slice(0, 4)), el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, `${c.t} · ${t("m_kind_" + c.kind)} · ${groupLabel(c)}`))),
     el("div", { class: "card-actions" }, watchButton(c), r.coverage === 0 ? null : shareButton(() => ({ card: customWeights ? null : cardKey("asset", c.t, pk), name: c.name, symbol: c.t, kind: t("m_kind_" + c.kind), score: r.total, vKey, verdict: vText, profile: fitTo, capped: r.caps.length > 0, coverage: r.coverage, factors: r.factors, url: location.href }))),
     dial(r.total, vKey),
-    el("span", { class: "pill v-" + vKey }, t("fitFor", vText, fitTo)),
+    el("span", { class: "pill v-" + vKey }, r.total === null ? vText : t("fitFor", vText, fitTo)),
+    r.total === null ? el("p", { class: "muted", style: "margin:0;font-size:.85rem" }, t("m_noScore")) : null,
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,
     el("div", { class: "cmp" }, el("div", { class: "eyebrow" }, t("m_otherProfiles")),
-      ...all.map(([k, tot, label]) => el("div", { class: "cmp-row" + (k === (customWeights ? "custom" : pk) ? " on" : "") }, el("span", {}, label), el("div", { class: "track" }, el("i", { style: `width:${((tot - 1) / 9) * 100}%` })), el("span", { class: "num", style: "text-align:right" }, tot.toFixed(1))))),
+      ...all.map(([k, tot, label]) => el("div", { class: "cmp-row" + (k === (customWeights ? "custom" : pk) ? " on" : "") }, el("span", {}, label), el("div", { class: "track" }, el("i", { style: `width:${tot === null ? 0 : ((tot - 1) / 9) * 100}%` })), el("span", { class: "num", style: "text-align:right" }, tot === null ? "–" : tot.toFixed(1))))),
     el("div", { class: "muted", style: "font-size:.78rem" }, t("coverage", r.coverage)),
   );
   const pxNote = pricesNote();
@@ -209,7 +210,7 @@ function render() {
     metrics(c),
     pxNote,
     el("div", { class: "panel", style: "padding:16px" }, el("div", { class: "eyebrow", style: "margin-bottom:8px" }, t("riskFlags")),
-      r.flags.length ? el("ul", { class: "flags" }, ...r.flags.map(([k, txt]) => el("li", { class: k }, el("span", {}, txt)))) : el("p", { class: "muted", style: "margin:0" }, t("noFlags"))),
+      r.flags.length ? el("ul", { class: "flags" }, ...r.flags.map(([k, txt]) => el("li", { class: k }, el("span", {}, txt)))) : el("p", { class: "muted", style: "margin:0" }, t(r.total === null ? "noDataShort" : "noFlags"))),
   );
   const ledger = el("div", { class: "ledger" },
     el("div", { class: "frow head" }, el("div", {}, t("col_factor")), el("div", {}, t("col_score")), el("div", {}, t("col_weight")), el("div", {}, t("col_why"))),
@@ -310,8 +311,8 @@ function comparePanel(r) {
   const scored = entries.map((e) => ({ ...e, r: e.main ? r : M.score(e.c, pk, customWeights) }));
   const extra = kind === "stock" ? [["pe", t("mi_pe"), (x) => x.c.pe, (v) => fx(v, 1)], ["yield", t("mi_yield"), (x) => x.c.yield, (v) => fx(v, 2, "%")]] : [["er", t("mi_er"), (x) => x.c.er, (v) => fx(v, 2, "%")], ["yield", t("mi_yield"), (x) => x.c.yield, (v) => fx(v, 2, "%")]];
   const rowsDef = [
-    ["score", t("score"), (x) => x.r.total, (v) => v.toFixed(1), true, true],
-    ...PROFILE_KEYS.filter((k) => customWeights || k !== pk).map((k) => [k, M.KINDS[kind].profiles[k].label, (x) => M.score(x.c, k).total, (v) => v.toFixed(1), false, true]),
+    ["score", t("score"), (x) => x.r.total, (v) => (v === null ? "–" : v.toFixed(1)), true, true],
+    ...PROFILE_KEYS.filter((k) => customWeights || k !== pk).map((k) => [k, M.KINDS[kind].profiles[k].label, (x) => M.score(x.c, k).total, (v) => (v === null ? "–" : v.toFixed(1)), false, true]),
     ...M.KINDS[kind].factors.map((F) => [F.key, F.name, (x) => x.r.factors.find((f) => f.key === F.key).score, (v) => (v === null ? "–" : v.toFixed(1)), false, true]),
     ...extra.map(([k, l, g, f]) => [k, l, g, f, false, false]),
   ];
@@ -411,7 +412,7 @@ function assetRow(tk, onOpen, extra) {
   return { r, li: el("li", { class: "w-row" + (current && current.t === tk ? " on" : "") }, open,
     el("span", { class: "w-price num" }, priceFmt(c.price)),
     el("span", { class: "w-ch num" }, c.r1y === null ? el("span", { class: "muted" }, "–") : pctSpan(c.r1y)),
-    el("span", { class: "w-score" }, el("b", { class: "num", title: t("m_coverageShort", r.coverage) }, (r.coverage < 100 ? "≈" : "") + r.total.toFixed(1)), el("span", { class: "pill sm v-" + vKey }, vText)), extra || null) };
+    el("span", { class: "w-score" }, el("b", { class: "num", title: t("m_coverageShort", r.coverage) }, r.total === null ? "–" : (r.coverage < 100 ? "≈" : "") + r.total.toFixed(1)), el("span", { class: "pill sm v-" + vKey }, vText)), extra || null) };
 }
 function renderWatch() {
   const list = watchList();
@@ -458,9 +459,9 @@ function glance(c, r, vText, vKey, fitTo, pk) {
     : ETFS.filter((e) => e.cat === c.cat).map((e) => e.t);
   const scored = peers.map((tk) => { const a = tk === c.t ? c : assetWith(tk); return a ? { id: tk, score: M.score(a, pk, customWeights).total, label: tk, sub: a.name, onOpen: () => { analyze(tk); window.scrollTo({ top: 0, behavior: "smooth" }); } } : null; });
   renderGlance({
-    title: c.t, sub: c.name, score: r.total, vKey, verdictText: t("fitFor", vText, fitTo),
-    risks: topRisks(r.flags),
-    similarTitle: t("sb_similar", groupLabel(c)), similar: pickSimilar({ id: c.t, score: r.total }, scored),
+    title: c.t, sub: c.name, score: r.total, vKey, verdictText: r.total === null ? vText : t("fitFor", vText, fitTo),
+    risks: topRisks(r.flags), noRisks: r.total === null ? t("noDataShort") : undefined,
+    similarTitle: t("sb_similar", groupLabel(c)), similar: r.total === null ? undefined : pickSimilar({ id: c.t, score: r.total }, scored),
     similarEmpty: t("sb_similarNone"), note: t("sb_sameNote"),
   });
 }

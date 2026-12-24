@@ -17,7 +17,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { STOCKS, ETFS } from "../src/universe.js";
-import { fundamentals, recentFilings } from "./markets-lib.mjs";
+import { fundamentals, mergeFacts, PREDECESSORS, recentFilings } from "./markets-lib.mjs";
 import { parseRss } from "./news-lib.mjs";
 import { parseAlphaWeekly, packBars } from "../src/prices.js";
 
@@ -76,7 +76,13 @@ async function main() {
     const cik = ciks[t] || ciks[t.replace("-", ".")];
     const entry = { t, name, sector, cik: cik || null, fin: null, filings: [], news: [] };
     if (cik) {
-      try { entry.fin = fundamentals(await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`)); } catch (e) { console.warn(`  facts ${t}: ${e.message}`); }
+      const facts = (id) => get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json`);
+      try {
+        const own = await facts(cik), old = PREDECESSORS[cik];
+        const before = old && (await facts(old).catch((e) => console.warn(`  earlier facts ${t}: ${e.message}`)));
+        entry.fin = fundamentals(before ? mergeFacts(own, before) : own);
+        if (entry.fin && entry.fin.revenue === null && entry.fin.netIncome === null) console.warn(`  ${t}: no yearly results under CIK ${cik}; moved to a new holding company? See PREDECESSORS`);
+      } catch (e) { console.warn(`  facts ${t}: ${e.message}`); }
       await sleep(120); // SEC's fair-access limit is 10 requests a second; stay well below it
       try { entry.filings = recentFilings(await get(`https://data.sec.gov/submissions/CIK${cik}.json`)); } catch (e) { console.warn(`  filings ${t}: ${e.message}`); }
       await sleep(120);

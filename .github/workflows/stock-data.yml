@@ -1,0 +1,26 @@
+name: Stock data
+# Reads a few companies from the SEC for real, on pull requests that touch how it is read.
+on:
+  pull_request:
+    paths: ["scripts/fetch-markets.mjs", "scripts/markets-lib.mjs", ".github/workflows/stock-data.yml"]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read them (the SEC refuses clients without a contact; same secret as the deploy)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: node scripts/fetch-markets.mjs /tmp/markets.json XOM,AAPL,JPM
+      - name: Every one has yearly results
+        run: |
+          node -e '
+            const { stocks } = JSON.parse(require("fs").readFileSync("/tmp/markets.json"));
+            for (const s of Object.values(stocks)) console.log(s.t, s.fin);
+            if (!Object.values(stocks).every((s) => s.fin && s.fin.revenue > 0 && s.fin.netIncome !== null && s.fin.revGrowth !== null)) process.exit(1);'

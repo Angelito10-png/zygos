@@ -85,6 +85,7 @@ button.ghost { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radi
 .v-strong, .v-good { background: var(--good-soft); color: var(--good); }
 .v-mixed { background: var(--mid-soft); color: var(--mid); }
 .v-weak, .v-poor { background: var(--bad-soft); color: var(--bad); }
+.v-none { background: var(--sunk); color: var(--muted); }
 .cmp { justify-self: stretch; display: grid; gap: 6px; text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
 .cmp-row { display: grid; grid-template-columns: 124px minmax(0,1fr) 36px; align-items: center; gap: 8px; font-size: 0.84rem; }
 .cmp-row.on { font-weight: 600; }

@@ -15,7 +15,7 @@ export const profilesOf = (kind) => (kind === "coin" ? E.PROFILES : M.KINDS[kind
 
 /** Below this difference the two totals are treated as level: smaller gaps come and go with a day's prices. */
 export const LEVEL = 0.3;
-export const leader = (ra, rb) => { const d = Math.round((ra.total - rb.total) * 10) / 10; return Math.abs(d) < LEVEL ? null : d > 0 ? 0 : 1; };
+export const leader = (ra, rb) => { if (ra.total === null || rb.total === null) return null; const d = Math.round((ra.total - rb.total) * 10) / 10; return Math.abs(d) < LEVEL ? null : d > 0 ? 0 : 1; };
 
 /** The factors of two assets of the same kind side by side, heaviest for the profile first. */
 export function factorPairs(ra, rb) {

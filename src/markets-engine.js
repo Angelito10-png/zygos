@@ -308,7 +308,8 @@ export function score(c, profileKey, customWeights) {
     if (profileKey === "longterm" && c.er !== null && c.er >= 0.5) cap(6, t("mcap_ltFee", c.er.toFixed(2)));
     if (profileKey === "defensive" && c.vol !== null && c.vol > 35) cap(5, t("mcap_defVol", c.vol.toFixed(0)));
   }
-  total = Math.round(clamp(total, 1, 10) * 10) / 10;
+  // Without a single number behind it there is no score: 1.0 would read as a bad stock, not as missing data.
+  total = used.length ? Math.round(clamp(total, 1, 10) * 10) / 10 : null;
   const weighted = factors.filter((f) => f.weight > 0);
   const missing = weighted.filter((f) => f.score === null).map((f) => f.name);
   const coverage = weighted.length ? Math.round((used.length / weighted.length) * 100) : 0;
@@ -321,6 +322,7 @@ export function recommend(c, r) {
   const weak = sorted.filter((f) => f.score < 5).slice(0, 2);
   const strong = r.factors.filter((f) => f.score !== null && f.weight > 0 && f.score >= 7).sort((a, b) => b.contrib - a.contrib).slice(0, 2);
   const [hi, mid] = { aggressive: [7, 5], defensive: [7.5, 5.5], longterm: [7.5, 5.5] }[k];
+  if (total === null) return [[t("r_gaps"), t("m_noScore")]];
   const out = [[t("r_role"), t(`mrole_${c.kind}_${k}_${total >= hi ? "hi" : total >= mid ? "mid" : "lo"}`)]];
   if (strong.length) out.push([t("r_supports"), strong.map((f) => `${f.name} (${f.score.toFixed(1)}/10): ${f.notes[0]}`).join(" ")]);
   weak.forEach((f) => out.push([t("r_watch", f.name), t("mchk_" + f.key)]));
