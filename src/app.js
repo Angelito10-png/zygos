@@ -5,7 +5,8 @@ import { shareButton } from "./share.js?v=__V__";
 import { coinLogo, syncNavLang } from "./ui.js?v=__V__";
 import { typeTitle } from "./effects.js?v=__V__";
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
-import "./i18n-markets.js?v=__V__"; // section names for the top navigation
+import "./i18n-compare.js?v=__V__"; // with the section names for the top navigation
+import { href } from "./section-cards.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { CATEGORIES, categoryByKey, rankRows, categoryOf } from "./categories.js?v=__V__";
 import { mountRails, loadMarket, renderMarket, renderGlance, pickSimilar, topRisks } from "./sidebar.js?v=__V__";
@@ -389,6 +390,7 @@ function comparePanel(r) {
     el("p", { class: "muted", id: "cmpMsg", style: "margin:0 0 8px;font-size:.8rem;min-height:1.2em", "aria-live": "polite" }, compareMsg || (compare.length ? "" : t("compareHint"))),
     el("div", { class: "ctable-wrap" }, el("table", { class: "ctable" }, el("thead", {}, head), el("tbody", {}, ...body))),
     scored.length > 1 ? el("p", { class: "muted", style: "margin:8px 0 0;font-size:.78rem" }, t("boldBest")) : null,
+    el("a", { class: "cp-open", href: href("compare.html", { a: current.id, ...(compare.length ? { b: compare[0].c.id } : {}), profile: pk }) }, t("cp_open") + " →"),
   );
 }
 

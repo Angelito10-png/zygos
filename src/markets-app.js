@@ -11,7 +11,8 @@ import { priceStats } from "./prices.js?v=__V__";
 import { showQuote, watchTheme } from "./live-quote.js?v=__V__";
 import { fairValue, zone } from "./fairvalue.js?v=__V__";
 import { shareButton } from "./share.js?v=__V__";
-import "./i18n-insights.js?v=__V__";
+import "./i18n-compare.js?v=__V__";
+import { href } from "./section-cards.js?v=__V__";
 import { fmtBig, fmtPct } from "./engine.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance, pickSimilar, topRisks } from "./sidebar.js?v=__V__";
@@ -341,7 +342,8 @@ function comparePanel(r) {
     el("div", { class: "section-head" }, el("h2", {}, t({ stock: "m_compareStocks", etf: "m_compareEtfs", commodity: "m_compareCmd" }[kind])), el("span", { class: "muted", style: "font-size:.82rem" }, customWeights ? t("scoredCustom") : t("scoredFor", M.KINDS[kind].profiles[pk].label))),
     el("div", { class: "cmp-add" }, input, add), msg,
     el("div", { class: "ctable-wrap" }, el("table", { class: "ctable" }, el("thead", {}, head), el("tbody", {}, ...body))),
-    scored.length > 1 ? el("p", { class: "muted", style: "margin:8px 0 0;font-size:.78rem" }, t("boldBest")) : null);
+    scored.length > 1 ? el("p", { class: "muted", style: "margin:8px 0 0;font-size:.78rem" }, t("boldBest")) : null,
+    !getKey() ? null : el("a", { class: "cp-open", href: href("compare.html", { a: current.t, ...(compare.length ? { b: compare[0].t } : {}), profile: pk }) }, t("cp_open") + " →"));
 }
 
 function feedPanel() {

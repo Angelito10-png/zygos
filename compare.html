@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zygos · Compare</title>
+<meta name="description" content="Put two cryptocurrencies side by side: a 1 to 10 score for your investor profile, factor by factor, with the figures and risks behind it.">
+<link rel="canonical" href="__SITE__/compare.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%228%22 fill=%22%231a1814%22/%3E%3Cg fill=%22none%22 stroke=%22%23f2ede3%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M32 14v32M23 48h18M12 20h40%22/%3E%3Cpath d=%22M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13%22 stroke-width=%222.2%22/%3E%3C/g%3E%3Cpath fill=%22%232a3d9e%22 d=%22M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z%22/%3E%3Ccircle cx=%2232%22 cy=%2213%22 r=%223.4%22 fill=%22%232a3d9e%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2ede3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zygos">
+<meta property="og:title" content="Zygos · Compare">
+<meta property="og:description" content="Put two cryptocurrencies side by side: a 1 to 10 score for your investor profile, factor by factor, with the figures and risks behind it.">
+<meta property="og:url" content="__SITE__/compare.html">
+<meta property="og:image" content="__SITE__/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zygos: a 1 to 10 score for crypto, stocks and ETFs, explained factor by factor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zygos · Compare">
+<meta name="twitter:description" content="Put two cryptocurrencies side by side: a 1 to 10 score for your investor profile, factor by factor, with the figures and risks behind it.">
+<meta name="twitter:image" content="__SITE__/icons/og.png">
+<meta name="twitter:image:alt" content="Zygos: a 1 to 10 score for crypto, stocks and ETFs, explained factor by factor">
+<link rel="preload" href="fonts/commissioner-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/literata-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/commissioner-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=__V__">
+<script src="src/arrive.js?v=__V__" data-app="compare-app.js"></script>
+<script>try{var th=localStorage.getItem("cs-theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th;}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+<div class="wrap">
+  <nav class="sections" data-i18n-aria="navAria" aria-label="Sections">
+    <a data-nav="crypto.html" href="crypto.html" data-i18n="nav_crypto">Crypto</a>
+    <a data-nav="markets.html" href="markets.html"><span class="nav-l" data-i18n="nav_markets">Stocks &amp; ETFs</span><span class="nav-s" data-i18n="nav_marketsS">Stocks</span></a>
+    <a data-nav="portfolio.html" href="portfolio.html" data-i18n="nav_portfolio">Portfolio</a>
+    <a data-nav="tax.html" href="tax.html"><span class="nav-l" data-i18n="nav_tax">Crypto tax</span><span class="nav-s" data-i18n="nav_taxS">Tax</span></a>
+    <a data-nav="learn.html" href="learn.html" data-i18n="nav_learn">Learn</a>
+  </nav>
+  <details class="prefs" id="prefs">
+    <summary data-i18n-aria="prefs_aria" aria-label="Settings, EN"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h6M11.5 4.5h3M1.5 11.5h3M8.5 11.5h6"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="6.5" cy="11.5" r="2"/></svg><span class="prefs-lang" aria-hidden="true"></span></summary>
+    <div class="prefs-pop toggles">
+      <span class="l" data-i18n="language">Language</span>
+      <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+      </div>
+      <span class="l" data-i18n="theme">Theme</span>
+      <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+        <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+        <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
+      </div>
+    </div>
+  </details>
+  <header class="top" id="content" tabindex="-1">
+    <div>
+      <div class="eyebrow" data-i18n="cp_eyebrow">Two investments on the same scale</div>
+      <h1 id="cpH1">Compare</h1>
+      <p data-i18n="cp_lede">Pick two cryptocurrencies and see which one fits your investor profile more closely, and why.</p>
+    </div>
+  </header>
+
+  <section class="panel cp-pick" aria-label="Choose two investments and a profile" data-i18n-aria="cp_pickAria">
+    <div>
+      <label class="l" for="pick0" data-i18n="cp_first">First</label>
+      <div class="cp-find"><input type="text" id="pick0" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list0" autocomplete="off" spellcheck="false" placeholder="Bitcoin, Solana, XRP…" data-i18n-ph="cp_ph"><ul class="find-list" id="list0" role="listbox" aria-label="First" data-i18n-aria="cp_first" hidden></ul></div>
+    </div>
+    <div>
+      <label class="l" for="pick1" data-i18n="cp_second">Second</label>
+      <div class="cp-find"><input type="text" id="pick1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list1" autocomplete="off" spellcheck="false" placeholder="Bitcoin, Solana, XRP…" data-i18n-ph="cp_ph"><ul class="find-list" id="list1" role="listbox" aria-label="Second" data-i18n-aria="cp_second" hidden></ul></div>
+    </div>
+    <div>
+      <span class="l" id="profLabel" data-i18n="investorProfile">Investor profile</span>
+      <div class="seg" role="radiogroup" aria-labelledby="profLabel">
+        <label><input type="radio" name="profile" id="p-aggressive" value="aggressive"><span data-i18n="profile_aggressive">Aggressive</span></label>
+        <label><input type="radio" name="profile" id="p-defensive" value="defensive"><span data-i18n="profile_defensive">Defensive</span></label>
+        <label><input type="radio" name="profile" id="p-longterm" value="longterm" checked><span data-i18n="profile_longterm">Long-term</span></label>
+      </div>
+      <div class="seg-note" id="cpNote"></div>
+    </div>
+    <p class="find-msg muted" id="cpMsg" aria-live="polite"></p>
+  </section>
+
+  <div id="result" class="cp-result"></div>
+  <section class="panel cp-about" id="about" hidden></section>
+  <section class="panel cp-key pxkey" id="keyBox"></section>
+  <section class="cp-pop"><h2 data-i18n="cp_popular">Popular comparisons</h2><div class="cp-links" id="popular"></div></section>
+
+  <p class="foot"><span data-i18n="cp_foot">Scores describe how well an investment fits a profile today. They are not financial advice and do not predict prices. Data: CoinGecko, GitHub, SEC EDGAR and fund issuers.</span> <a data-nav="how-it-was-built.html" href="how-it-was-built.html" data-i18n="howBuilt">How it was built</a> · <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
+</div>
+<script type="module" src="src/compare-app.js?v=__V__"></script>
+<script type="module" src="src/account.js?v=__V__"></script>
+<script type="module" src="src/pwa.js?v=__V__"></script>
+<script type="module" src="src/helpbot.js?v=__V__"></script>
+</body>
+</html>

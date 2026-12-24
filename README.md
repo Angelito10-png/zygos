@@ -143,6 +143,8 @@ Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assist
 15. **Share** button: draws a card of the score on the 3D balance, in three sizes and two colour themes. Phones open their share sheet (Instagram, X and the rest) with the picture ready; on a computer, X opens with the text and link written and the picture on the clipboard. Download and copy link work everywhere.
 16. **Latest news** for the selected coin: recent headlines from CryptoPanic and major crypto news sites, refreshed every 3 hours.
 
+**Two investments on one balance.** `compare.html` puts two coins side by side: the scores sit in the pans of a balance, every factor is drawn towards the side it favours, and one sentence says which one fits the chosen profile more closely and why. Stocks and funds open there too once the visitor adds their own free price key. Popular pairs have their own page in English and Greek (`compare/bitcoin-vs-ethereum.html`), built by `scripts/build-compare.mjs` with dated figures and listed in `sitemap.xml`.
+
 Results are shareable: the URL carries the coin, profile, custom weights and compared coins, for example `?coin=ethereum&profile=defensive&vs=solana,chainlink&lang=el`.
 
 ## Side columns

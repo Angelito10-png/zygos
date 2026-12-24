@@ -139,6 +139,7 @@ async function video(browser, storageState) {
   await p.click(".hb-panel .xbtn").catch(() => {});
 
   await caption(p, "In English and Greek, light and dark, on desktop and phone");
+  await p.click("#prefs summary"); await sleep(400); // language and theme live in the settings menu
   await p.click('[data-lang="el"]'); await sleep(1500);
   await p.click('[data-theme-btn="dark"]'); await sleep(2500);
   await caption(p, "Zygos · free data, open source, educational, not financial advice");
