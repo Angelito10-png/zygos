@@ -16,6 +16,7 @@ import { fmtBig, fmtPct } from "./engine.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance, pickSimilar, topRisks } from "./sidebar.js?v=__V__";
 import { $, el, store, safeUrl, locale, priceFmt, barClass, ago, initChrome, applyStatic, dial, radar, backdropClose, closeBtn } from "./ui.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 
 const QUICK = ["AAPL", "MSFT", "NVDA", "KO", "JPM", "VOO", "QQQ", "SCHD", "GLD", "SLV"];
 const MAX_COMPARE = 2, WATCH_KEY = "ms-watchlist", WATCH_MAX = 30;
@@ -500,6 +501,7 @@ function relabel() {
 }
 async function init() {
   initChrome(relabel);
+  typeTitle();
   watchTheme();
   mountRails();
   loadMarket({ funds: false });

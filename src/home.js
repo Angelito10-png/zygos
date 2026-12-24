@@ -7,7 +7,7 @@ import { findAssets, coinItems, assetPage } from "./search.js?v=__V__";
 import { topCoins, searchCoins } from "./api.js?v=__V__";
 import { loadCoin } from "./coin-data.js?v=__V__";
 import * as E from "./engine.js?v=__V__";
-import { typeOut } from "./effects.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 import { EXAMPLE, EXAMPLE_DATE } from "./story-data.js?v=__V__";
 
 const PROFILES = Object.keys(E.PROFILES);
@@ -142,6 +142,6 @@ function render() {
 initChrome(render);
 initSearch();
 render();
-typeOut([{ node: document.querySelector(".home-front h1"), letter: 80, rest: 140 }, { node: document.querySelector(".home-front .hero-lede"), letter: 30, rest: 45 }]);
+typeTitle();
 loadExample();
 loadScale();

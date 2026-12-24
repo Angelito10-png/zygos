@@ -2,6 +2,7 @@
 import { t } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__";
 import { $, initChrome } from "./ui.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 import { sectionCards } from "./section-cards.js?v=__V__";
 
 function render() {
@@ -11,3 +12,4 @@ function render() {
 
 initChrome(render);
 render();
+typeTitle();

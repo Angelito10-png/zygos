@@ -121,16 +121,19 @@ function withLineEnds(h) {
 }
 
 /**
- * Writes texts out letter by letter, one after the other, once per visit: [{ node, letter, rest }], in ms per letter and per space.
- * Every text keeps its place from the start, so nothing moves. A click or a key shows the rest at once.
+ * Writes the page's headline out letter by letter and then, a bit faster, the text under it (class "typed"). Once per page and visit.
+ * Both keep their place from the start, so nothing moves. A click or a key shows the rest at once.
  */
-export async function typeOut(texts) {
+export async function typeTitle() {
+  const all = [...document.querySelectorAll(".typed")];
   if (on) await Promise.race([document.fonts.ready, new Promise((go) => setTimeout(go, 800))]); // lines are measured in the real font
-  const fresh = on && texts.every(({ node }) => getComputedStyle(node).visibility === "hidden"); // styles.css hides them for a moment; if that has run out, they stay as they are
+  const texts = all.filter((node) => node.offsetParent).map((node) => ({ node, ...(node.matches("h1") ? { letter: 80, rest: 140 } : { letter: 30, rest: 45 }) })); // ms per letter and per space; phones leave some texts out
+  const fresh = on && texts.length > 0 && texts.every(({ node }) => getComputedStyle(node).visibility === "hidden"); // styles.css hides them for a moment; if that has run out, they stay as they are
   let seen = true;
-  try { seen = !!sessionStorage.getItem("fx-title"); sessionStorage.setItem("fx-title", "1"); } catch { /* blocked: no typing */ }
+  const key = "fx-title:" + location.pathname;
+  try { seen = !!sessionStorage.getItem(key); sessionStorage.setItem(key, "1"); } catch { /* blocked: no typing */ }
   const lines = fresh && !seen ? texts.map(({ node }) => withLineEnds(node)) : [];
-  texts.forEach(({ node }) => node.classList.add("ready"));
+  all.forEach((node) => node.classList.add("ready"));
   if (!lines.length) return;
 
   const part = (cls, s, hide = true) => { const n = document.createElement("span"); n.className = cls; if (hide) n.setAttribute("aria-hidden", "true"); n.textContent = s; return n; };
@@ -147,6 +150,8 @@ export async function typeOut(texts) {
   let skip = false;
   const hurry = () => { skip = true; };
   addEventListener("pointerdown", hurry, { once: true }); addEventListener("keydown", hurry, { once: true });
+  const width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width) hurry(); }); // the lines were measured for the old width
   const start = performance.now();
   let k = 0;
   const step = (now) => {
