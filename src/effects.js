@@ -164,7 +164,25 @@ export async function typeOut(texts) {
   requestAnimationFrame(step);
 }
 
+/* ---------- depth: a card leans towards the mouse, its logo and dial stand a little forward ---------- */
+const TILT = ".scorecard, .front-ex, a.card, .art-card";
+let card = null, rest = 0;
+function level() { if (card) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); } }
+function leanCard(e) {
+  if (e.pointerType !== "mouse") return;
+  const now = e.target.closest ? e.target.closest(TILT) : null;
+  if (now !== card) { level(); card?.classList.remove("fx-tilt"); card = now; card?.classList.add("fx-tilt"); }
+  clearTimeout(rest);
+  if (!card) return;
+  const box = card.getBoundingClientRect(), max = Math.min(5, 1400 / Math.max(box.width, box.height)); // big cards lean less
+  card.style.setProperty("--ry", ((e.clientX - box.left) / box.width - 0.5) * 2 * max + "deg");
+  card.style.setProperty("--rx", (0.5 - (e.clientY - box.top) / box.height) * 2 * max + "deg");
+  rest = setTimeout(level, 700); // the mouse has stopped: face the reader, so the numbers are sharp
+}
+
 if (on) {
+  addEventListener("pointermove", leanCard, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { clearTimeout(rest); level(); card?.classList.remove("fx-tilt"); card = null; });
   scan();
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); // runs before the new parts are painted
   addEventListener("beforeprint", () => { for (const node of [...waiting.keys()]) begin(node); document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); });
