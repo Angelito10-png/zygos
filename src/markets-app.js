@@ -17,6 +17,7 @@ import { fmtBig, fmtPct } from "./engine.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance, pickSimilar, topRisks } from "./sidebar.js?v=__V__";
 import { $, el, store, safeUrl, locale, priceFmt, barClass, ago, initChrome, applyStatic, dial, radar, backdropClose, closeBtn } from "./ui.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 
 const QUICK = ["AAPL", "MSFT", "NVDA", "KO", "JPM", "VOO", "QQQ", "SCHD", "GLD", "SLV"];
 const MAX_COMPARE = 2, WATCH_KEY = "ms-watchlist", WATCH_MAX = 30;
@@ -194,7 +195,7 @@ function render() {
   if (customWeights) all.push(["custom", r.total, t("profile_custom")]);
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, el("div", { class: "mono-badge" }, c.t.slice(0, 4)), el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, `${c.t} · ${t("m_kind_" + c.kind)} · ${groupLabel(c)}`))),
-    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.t, kind: t("m_kind_" + c.kind), score: r.total, vKey, verdict: vText, profile: fitTo, factors: r.factors, url: location.href }))),
+    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.t, kind: t("m_kind_" + c.kind), score: r.total, vKey, verdict: vText, profile: fitTo, capped: r.caps.length > 0, factors: r.factors, url: location.href }))),
     dial(r.total, vKey),
     el("span", { class: "pill v-" + vKey }, t("fitFor", vText, fitTo)),
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,
@@ -502,6 +503,7 @@ function relabel() {
 }
 async function init() {
   initChrome(relabel);
+  typeTitle();
   watchTheme();
   mountRails();
   loadMarket({ funds: false });

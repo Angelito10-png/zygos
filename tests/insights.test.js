@@ -169,3 +169,14 @@ test("every new text exists in English and Greek", async () => {
   const { INSIGHT_KEYS } = await import("../src/i18n-insights.js");
   assert.deepEqual(Object.keys(INSIGHT_KEYS.el).sort(), Object.keys(INSIGHT_KEYS.en).sort());
 });
+
+test("share: factors go to the same side in the list and on the balance, and X gets the text and the link", async () => {
+  const { sides, xUrl } = await import("../src/share.js?v=__V__"), { weights, isStrong, lean } = await import("../src/scale3d.js?v=__V__");
+  const factors = [{ name: "a", score: 5.4, effWeight: 10 }, { name: "b", score: 5.5, effWeight: 20 }, { name: "c", score: 9, effWeight: 30 }, { name: "d", score: null, effWeight: 0 }];
+  const [strong, weak] = sides(factors, isStrong), discs = weights({ factors, total: 4.5 });
+  assert.deepEqual([strong.map((f) => f.name), weak.map((f) => f.name)], [["c", "b"], ["a"]]);
+  assert.deepEqual(discs.map((x) => x.left), [false, true, true]);
+  assert.equal(discs.at(-1).lean, lean(4.5)); // a limited score decides where the beam ends, not the pile
+  const q = new URL(xUrl({ name: "AT&T #1", score: 7, verdict: "Good fit", profile: "Defensive", url: "https://zygos-app.vercel.app/markets.html?t=T&profile=defensive" })).searchParams;
+  assert.equal(q.get("text"), "AT&T #1: 7.0/10. Good fit for a defensive profile."); assert.equal(q.get("url"), "https://zygos-app.vercel.app/markets.html?t=T&profile=defensive");
+});

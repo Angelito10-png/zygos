@@ -287,6 +287,9 @@ export function mountAccount() {
   // the logo is the way home; like the section links, it carries the language
   const brandHref = () => { brand.href = brand.dataset.nav + (getLang() !== "en" ? "?lang=" + getLang() : ""); };
   brandHref();
+  // the line under the open section; it slides when the page changes
+  const here = h("i", { class: "nav-here", "aria-hidden": "true" }), markHere = () => nav.querySelector("[aria-current]")?.append(here);
+  markHere();
   const prefs = document.getElementById("prefs");
   bar.append(brand, nav, ...(prefs ? [prefs] : []), btn);
   if (prefs) {
@@ -299,7 +302,7 @@ export function mountAccount() {
   btn.addEventListener("click", () => openAccount("login"));
   document.querySelectorAll("[data-account]").forEach((b) => b.addEventListener("click", () => openAccount(b.dataset.account || "signup")));
   // the language toggle re-renders labels
-  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setTimeout(() => { brandHref(); renderPanel(); })));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setTimeout(() => { brandHref(); markHere(); renderPanel(); })));
   renderButton();
   if (!accountsEnabled()) return;
   hookStorage();

@@ -13,6 +13,7 @@ import { topCoins, marketsFor, coinChart } from "./api.js?v=__V__";
 import { priceStats, weeklySeries } from "./prices.js?v=__V__";
 import { fmtBig } from "./engine.js?v=__V__";
 import { $, el, store, initChrome, applyStatic, dial, locale } from "./ui.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance } from "./sidebar.js?v=__V__";
 import "./i18n-backtest.js?v=__V__";
 import { portfolioHistory } from "./backtest.js?v=__V__";
@@ -307,6 +308,7 @@ function renderExamples() {
 }
 async function init() {
   initChrome(relabel);
+  typeTitle();
   mountRails();
   loadMarket({ funds: false });
   const openKey = () => { if (location.hash === "#keyPanel" && !$("keyPanel").hidden) { $("keyPanel").open = true; $("keyPanel").scrollIntoView({ block: "start" }); } };

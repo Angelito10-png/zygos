@@ -201,7 +201,7 @@ test("the verdict describes fit to a profile, in both languages, and never sound
   try {
     assert.equal(t("fitFor", E.verdict(7)[0], E.PROFILES.longterm.label), "Ταιριάζει καλά σε μακροπρόθεσμο προφίλ");
     assert.equal(t("fitFor", E.verdict(2)[0], null), "Δεν ταιριάζει με τα δικά σου βάρη");
-    assert.equal(t("share_for", E.PROFILES.defensive.label), "σε αμυντικό προφίλ");
+    assert.equal(t("fitFor", E.verdict(7)[0], E.PROFILES.defensive.label), "Ταιριάζει καλά σε αμυντικό προφίλ");
     for (const s of [9, 7, 5.5, 4, 2]) assert.doesNotMatch(E.verdict(s)[0], /επιλογή|αγορ/i);
   } finally { setLang("en"); }
 });
