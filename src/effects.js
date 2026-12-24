@@ -107,25 +107,43 @@ function scan() {
   dials(); bars(); drawings();
 }
 
+/** The headline's text with its own line ends written in, so they can't move while it is typed. */
+function withLineEnds(h) {
+  const node = h.firstChild, range = document.createRange();
+  let out = "", top = null;
+  for (let i = 0; i < node.length; i++) {
+    range.setStart(node, i); range.setEnd(node, i + 1);
+    const ch = node.data[i], y = range.getBoundingClientRect().top;
+    if (ch !== " ") { if (top !== null && y - top > 5) out = out.trimEnd() + "\n"; top = y; }
+    out += ch;
+  }
+  return out;
+}
+
 /** Writes a headline out letter by letter, once per visit. The whole text keeps its place, so nothing below it moves. */
-export function typeTitle(h) {
+export async function typeTitle(h) {
+  if (on) await Promise.race([document.fonts.ready, new Promise((go) => setTimeout(go, 800))]); // lines are measured in the real font
   const fresh = on && getComputedStyle(h).visibility === "hidden"; // styles.css hides it for a moment; if that has run out, it stays as it is
   let seen = true;
   try { seen = !!sessionStorage.getItem("fx-title"); sessionStorage.setItem("fx-title", "1"); } catch { /* blocked: no typing */ }
   h.classList.add("ready");
   if (!fresh || seen) return;
-  const text = h.textContent, part = (cls, s) => { const n = document.createElement("span"); n.className = cls; n.setAttribute("aria-hidden", "true"); n.textContent = s; return n; };
+  const text = withLineEnds(h), plain = h.textContent, part = (cls, s) => { const n = document.createElement("span"); n.className = cls; n.setAttribute("aria-hidden", "true"); n.textContent = s; return n; };
   const done = part("tw-done", ""), caret = part("tw-caret", ""), rest = part("tw-rest", text);
-  h.setAttribute("aria-label", text);
+  h.setAttribute("aria-label", plain);
   h.replaceChildren(done, caret, rest);
-  const start = performance.now(), DUR = Math.min(1500, text.length * 32);
+  // an unhurried hand: the cursor blinks first, then a letter at a time with a short rest between words
+  const LEAD = 700, LETTER = 80, REST = 140;
+  let at = LEAD;
+  const due = [...text].map((ch) => (at += ch === " " || ch === "\n" ? REST : LETTER)); // when each letter appears
+  const start = performance.now();
   const step = (now) => {
     if (!rest.isConnected) { h.removeAttribute("aria-label"); return; } // the language changed meanwhile
-    const n = Math.min(text.length, Math.max(0, Math.floor(((now - start) / DUR) * text.length)));
+    const next = due.findIndex((ms) => ms > now - start), n = next < 0 ? text.length : next;
     done.textContent = text.slice(0, n); rest.textContent = text.slice(n);
     if (n < text.length) { requestAnimationFrame(step); return; }
     caret.classList.add("idle");
-    setTimeout(() => { if (rest.isConnected) h.replaceChildren(text); h.removeAttribute("aria-label"); }, 2200);
+    setTimeout(() => { if (rest.isConnected) h.replaceChildren(plain); h.removeAttribute("aria-label"); }, 2200);
   };
   requestAnimationFrame(step);
 }
