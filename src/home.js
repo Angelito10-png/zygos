@@ -7,7 +7,7 @@ import { findAssets, coinItems, assetPage } from "./search.js?v=__V__";
 import { topCoins, searchCoins } from "./api.js?v=__V__";
 import { loadCoin } from "./coin-data.js?v=__V__";
 import * as E from "./engine.js?v=__V__";
-import { typeTitle } from "./effects.js?v=__V__";
+import { typeOut } from "./effects.js?v=__V__";
 import { EXAMPLE, EXAMPLE_DATE } from "./story-data.js?v=__V__";
 
 const PROFILES = Object.keys(E.PROFILES);
@@ -74,6 +74,15 @@ function initSearch() {
 /* ---------- example: Ethereum's score, live, or the dated snapshot when the free APIs don't answer ---------- */
 let live = null, dated = false;
 
+/** The 3D balance beside the headline leans with the example's score. Loaded after the page is ready to use. */
+let scale = null;
+async function loadScale() {
+  const canvas = $("scale3d");
+  try { scale = (await import("./scale3d.js?v=__V__")).mountScale(canvas); } catch { /* the page works without it */ }
+  if (!scale) { canvas.hidden = true; return; }
+  if (live || dated) scale.weigh(exampleScore().total);
+}
+
 /** The same shape from both sources: total and factors for the chosen profile. */
 function exampleScore() {
   if (live) return E.score(live.c, profile);
@@ -85,6 +94,7 @@ function drawExample() {
   const box = $("homeExample");
   if (!live && !dated) { box.replaceChildren(el("p", { class: "muted ex-wait" }, t("h_exLoading"))); return; }
   const r = exampleScore(), [text, vKey] = E.verdict(r.total);
+  if (scale) scale.weigh(r.total);
   const top = r.factors.filter((f) => f.score !== null && f.effWeight > 0).sort((a, b) => b.effWeight - a.effWeight).slice(0, 4);
   const ch = live ? live.c.ch24 : null, focused = box.contains(document.activeElement) ? document.activeElement.id : null;
   const seg = el("div", { class: "seg", role: "radiogroup", "aria-label": t("investorProfile") }, ...PROFILES.map((k) => {
@@ -125,5 +135,6 @@ function render() {
 initChrome(render);
 initSearch();
 render();
-typeTitle(document.querySelector(".home-front h1"));
+typeOut([{ node: document.querySelector(".home-front h1"), letter: 80, rest: 140 }, { node: document.querySelector(".home-front .hero-lede"), letter: 30, rest: 45 }]);
 loadExample();
+loadScale();

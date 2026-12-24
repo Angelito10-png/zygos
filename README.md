@@ -43,7 +43,7 @@ How it was built, in one page: [the problem, the decisions and the limits](https
 - **Contract safety for tokens.** Tokens on Ethereum, BNB Chain, Base, Arbitrum, Polygon and other EVM chains are checked live with GoPlus Security for honeypots, trading taxes, unpublished code and owner powers. Serious findings become red flags and cap the score.
 - **Real use for DeFi.** A DefiLlama snapshot, rebuilt on every deploy, adds deposits (TVL), fees, revenue and the deposit trend to the score of DeFi protocols. Blockchains show the same figures without a score, and coins it doesn't apply to aren't penalised.
 - **Installable and shareable.** A web app manifest and a service worker make Zygos installable on phones and desktops and let visited pages open offline. Every score has a Share button that draws a 1200×630 image card in the browser for LinkedIn or X, and every page has a link preview image.
-- **Motion with a purpose.** Scores count up, bars and chart lines draw themselves as they come into view, and a changed profile moves the score from the old value to the new one. One small file (`src/effects.js`), no library, and nothing moves for visitors who prefer reduced motion.
+- **Motion with a purpose.** Scores count up, bars and chart lines draw themselves as they come into view, and a changed profile moves the score from the old value to the new one. The logo's balance stands on the home page in 3D, in plain WebGL (`src/scale3d.js`), and leans with the example's score. No library, and nothing moves for visitors who prefer reduced motion.
 - **Built to be shared.** Every view is a URL (`?coin=ethereum&profile=defensive&vs=solana`), works in English and Greek, and in light and dark themes.
 
 ## Articles

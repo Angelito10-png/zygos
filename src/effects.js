@@ -120,30 +120,46 @@ function withLineEnds(h) {
   return out;
 }
 
-/** Writes a headline out letter by letter, once per visit. The whole text keeps its place, so nothing below it moves. */
-export async function typeTitle(h) {
+/**
+ * Writes texts out letter by letter, one after the other, once per visit: [{ node, letter, rest }], in ms per letter and per space.
+ * Every text keeps its place from the start, so nothing moves. A click or a key shows the rest at once.
+ */
+export async function typeOut(texts) {
   if (on) await Promise.race([document.fonts.ready, new Promise((go) => setTimeout(go, 800))]); // lines are measured in the real font
-  const fresh = on && getComputedStyle(h).visibility === "hidden"; // styles.css hides it for a moment; if that has run out, it stays as it is
+  const fresh = on && texts.every(({ node }) => getComputedStyle(node).visibility === "hidden"); // styles.css hides them for a moment; if that has run out, they stay as they are
   let seen = true;
   try { seen = !!sessionStorage.getItem("fx-title"); sessionStorage.setItem("fx-title", "1"); } catch { /* blocked: no typing */ }
-  h.classList.add("ready");
-  if (!fresh || seen) return;
-  const text = withLineEnds(h), plain = h.textContent, part = (cls, s) => { const n = document.createElement("span"); n.className = cls; n.setAttribute("aria-hidden", "true"); n.textContent = s; return n; };
-  const done = part("tw-done", ""), caret = part("tw-caret", ""), rest = part("tw-rest", text);
-  h.setAttribute("aria-label", plain);
-  h.replaceChildren(done, caret, rest);
-  // an unhurried hand: the cursor blinks first, then a letter at a time with a short rest between words
-  const LEAD = 700, LETTER = 80, REST = 140;
-  let at = LEAD;
-  const due = [...text].map((ch) => (at += ch === " " || ch === "\n" ? REST : LETTER)); // when each letter appears
+  const lines = fresh && !seen ? texts.map(({ node }) => withLineEnds(node)) : [];
+  texts.forEach(({ node }) => node.classList.add("ready"));
+  if (!lines.length) return;
+
+  const part = (cls, s, hide = true) => { const n = document.createElement("span"); n.className = cls; if (hide) n.setAttribute("aria-hidden", "true"); n.textContent = s; return n; };
+  let at = 700; // the cursor blinks first
+  const jobs = texts.map(({ node, letter, rest: space }, i) => {
+    const text = lines[i], plain = node.textContent, done = part("tw-done", ""), caret = part("tw-caret", ""), rest = part("tw-rest", text);
+    caret.hidden = i > 0;
+    node.replaceChildren(part("tw-full", plain, false), done, caret, rest); // screen readers get the whole text
+    const due = [...text].map((ch) => (at += /\s/.test(ch) ? space : letter)); // when each letter appears
+    at += 350;
+    return { node, text, plain, done, caret, rest, due };
+  });
+  const finish = (job) => { if (job.rest.isConnected) job.node.replaceChildren(job.plain); };
+  let skip = false;
+  const hurry = () => { skip = true; };
+  addEventListener("pointerdown", hurry, { once: true }); addEventListener("keydown", hurry, { once: true });
   const start = performance.now();
+  let k = 0;
   const step = (now) => {
-    if (!rest.isConnected) { h.removeAttribute("aria-label"); return; } // the language changed meanwhile
-    const next = due.findIndex((ms) => ms > now - start), n = next < 0 ? text.length : next;
-    done.textContent = text.slice(0, n); rest.textContent = text.slice(n);
-    if (n < text.length) { requestAnimationFrame(step); return; }
-    caret.classList.add("idle");
-    setTimeout(() => { if (rest.isConnected) h.replaceChildren(plain); h.removeAttribute("aria-label"); }, 2200);
+    if (skip) { jobs.forEach(finish); return; }
+    const job = jobs[k];
+    if (!job.rest.isConnected) { jobs.forEach(finish); return; } // the language changed meanwhile
+    const next = job.due.findIndex((ms) => ms > now - start), n = next < 0 ? job.text.length : next;
+    if (n !== job.done.textContent.length) { job.done.textContent = job.text.slice(0, n); job.rest.textContent = job.text.slice(n); }
+    if (n === job.text.length) {
+      if (k === jobs.length - 1) { job.caret.classList.add("idle"); setTimeout(() => finish(job), 2200); return; }
+      if (now - start > jobs[k + 1].due[0] - 200) { finish(job); jobs[++k].caret.hidden = false; }
+    }
+    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }

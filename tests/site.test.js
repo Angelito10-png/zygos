@@ -133,6 +133,13 @@ test("every page's own script loads the text of every label on the page", () => 
 test("motion: loads without a page, and the home headline shows even if its script never runs", async () => {
   await import("../src/effects.js?v=__V__");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\) \{ \.home-front h1:not\(\.ready\) \{ animation: title-wait [\d.]+s steps\(1\) forwards; \} \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\) \{ \.home-front :is\(h1, \.hero-lede\):not\(\.ready\) \{ animation: title-wait [\d.]+s steps\(1\) forwards; \} \}/);
   assert.match(css, /@keyframes title-wait \{ from \{ visibility: hidden; \} to \{ visibility: visible; \} \}/);
+});
+
+test("3D balance: level at the middle of the scale, leaning evenly both ways", async () => {
+  const { lean, lathe } = await import("../src/scale3d.js?v=__V__");
+  assert.equal(lean(5.5), 0); close(lean(10), -lean(1)); assert.ok(lean(8) > lean(6)); assert.equal(lean(99), lean(10));
+  const tube = lathe([[1, 0], [1, 1]], 0, 0, 0, 8);
+  assert.equal(tube.length, 8 * 6 * 6); assert.ok(tube.every(Number.isFinite)); close(tube[3], 1); // the side faces outwards
 });

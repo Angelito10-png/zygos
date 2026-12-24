@@ -861,7 +861,7 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
 .home-front { grid-template-columns: minmax(0, 1fr) 370px; gap: 32px 48px; align-items: center; padding: 28px 0 32px; }
 .home-front:focus { outline: none; }
 .front-txt { display: grid; gap: 16px; min-width: 0; }
-.home-front h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); }
+.home-front h1 { font-size: clamp(2.2rem, 4.2vw, 3.15rem); }
 .front-find { margin-top: 8px; max-width: 560px; }
 .front-find input[type="text"] { font-size: 1.05rem; padding: 13px 14px; border-color: var(--ink); }
 .find-list { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px; list-style: none; max-height: 330px; overflow-y: auto; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--r-s); box-shadow: 0 12px 32px rgba(0,0,0,.18); }
@@ -945,6 +945,7 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
 .eyebrow.live::before { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
 .tw-done, .tw-rest { white-space: pre-line; }
 .tw-rest { visibility: hidden; }
+.tw-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The cursor takes no room in the line (an inline-block would let words break around it and jump between lines). */
 .tw-caret { position: relative; }
 .tw-caret::after { content: ""; position: absolute; left: .04em; bottom: .02em; width: .06em; height: 1em; background: var(--accent); }
@@ -958,8 +959,14 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
   .tw-done:empty + .tw-caret { animation: caret .7s steps(1); }
   .tw-caret.idle { animation: caret 1s steps(1) 2 forwards; }
 }
-/* The home headline waits a moment for the script that types it, then shows by itself. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .home-front h1:not(.ready) { animation: title-wait 1.5s steps(1) forwards; } }
+/* The home headline and the text under it wait a moment for the script that types them, then show by themselves. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .home-front :is(h1, .hero-lede):not(.ready) { animation: title-wait 2s steps(1) forwards; } }
 @keyframes title-wait { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes live-dot { 50% { opacity: .25; } }
 @keyframes caret { 50%, 100% { opacity: 0; } }
+
+/* the 3D balance beside the home headline (src/scale3d.js) */
+.front-title { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 4px; align-items: center; }
+.scale3d { display: block; width: 100%; height: 240px; }
+@media (max-width: 1020px) and (min-width: 901px) { .front-title { grid-template-columns: minmax(0, 1fr) 190px; } .scale3d { height: 180px; } }
+@media (max-width: 560px) { .front-title { grid-template-columns: minmax(0, 1fr) 116px; gap: 0; } .scale3d { height: 124px; } }
