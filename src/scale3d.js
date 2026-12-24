@@ -1,6 +1,6 @@
 /**
  * The Zygos balance in 3D, on the home page. Plain WebGL, no library.
- * It weighs the example on the same page: the higher the score, the lower the pan with the coins.
+ * It weighs the example on the same page: each factor of the score falls on a pan, and the higher the score, the lower the left one.
  * It turns a little with the pointer and with scrolling, and stops drawing when nothing moves or it is off screen.
  */
 
@@ -51,11 +51,8 @@ function parts() {
   const hub = [...ball(0.1, 0, 0.13, 0.0), ...ball(0.13, 0, 0.36 - 0.04, 0)];
   const bowl = lathe([[0, -0.17], [0.12, -0.165], [0.24, -0.142], [0.35, -0.103], [0.44, -0.05], [RIM, 0.012], [RIM + 0.018, 0.022], [RIM, 0.032], [0.43, -0.026], [0.34, -0.078], [0.23, -0.116], [0.12, -0.137], [0, -0.142]], 0, -DROP, 0, 56);
   const strings = [90, 210, 330].flatMap((d) => { const a = (d * Math.PI) / 180; return bar([[0, 0, 0], [RIM * Math.cos(a), -DROP + 0.025, RIM * Math.sin(a)]], () => 0.0095, 8); });
-  const coin = (x, y, z) => lathe([[0, 0], [0.165, 0], [0.175, 0.008], [0.175, 0.04], [0.165, 0.048], [0.14, 0.048], [0.135, 0.042], [0, 0.042]], x, -DROP - 0.135 + y, z, 36);
-  const coins = [[0, 0, 0], [0.012, 0.05, 0.008], [-0.01, 0.1, 0.004], [0.008, 0.15, -0.01], [-0.004, 0.2, 0.006]].flatMap((c) => coin(c[0] - 0.08, c[1] + 0.012, c[2] - 0.02)).concat([[0, 0.045, 0]].flatMap((c) => coin(c[0] + 0.21, c[1], c[2] + 0.1)));
-  const weight = lathe([[0, 0], [0.17, 0], [0.185, 0.015], [0.165, 0.2], [0.15, 0.22], [0.05, 0.235], [0.045, 0.27], [0.075, 0.3], [0.08, 0.325], [0.06, 0.355], [0, 0.365]], 0, -DROP - 0.135, 0, 36);
   const disc = lathe([[0, 0], [0.225, 0], [0.24, 0.12], [0.24, 0.88], [0.225, 1], [0.12, 1], [0.11, 0.94], [0, 0.94]], 0, 0, 0, 40);
-  return { disc: [disc, "ink"], stand: [stand, "ink"], beam: [beam, "ink"], hub: [hub, "blue"], left: [bowl, "blue"], leftS: [strings, "ink"], coins: [coins, "gold"], weight: [weight, "ink"] };
+  return { disc: [disc, "ink"], stand: [stand, "ink"], beam: [beam, "ink"], hub: [hub, "blue"], left: [bowl, "blue"], leftS: [strings, "ink"] };
 }
 
 /* ---------- shaders ---------- */
@@ -75,18 +72,17 @@ const SHADOW_VERT = "attribute vec2 p; uniform mat4 view, proj; varying vec2 q; 
 const SHADOW_FRAG = "precision mediump float; varying vec2 q; uniform float dark; void main(){ float a = smoothstep(1., .25, length(q)); gl_FragColor = vec4(0., 0., 0., a * a * dark); }";
 
 const linear = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
-const LIGHT = { hi: linear("#2a8a4d"), md: linear("#c07a10"), lo: linear("#bb3a31"), ink: linear("#26231d"), blue: linear("#2f45b5"), gold: linear("#c2913f"), shine: 0.8, dark: 0.26 };
-const DARK = { hi: linear("#5fc086"), md: linear("#e2ac55"), lo: linear("#ea7563"), ink: linear("#d9d1c0"), blue: linear("#5a6ee0"), gold: linear("#d5a24c"), shine: 0.55, dark: 0.6 };
+const LIGHT = { hi: linear("#2a8a4d"), md: linear("#c07a10"), lo: linear("#bb3a31"), ink: linear("#26231d"), blue: linear("#2f45b5"), shine: 0.8, dark: 0.26 };
+const DARK = { hi: linear("#5fc086"), md: linear("#e2ac55"), lo: linear("#ea7563"), ink: linear("#d9d1c0"), blue: linear("#5a6ee0"), shine: 0.55, dark: 0.6 };
 
 /** How far the beam leans for a score from 1 to 10; 5.5 is level. */
 export const lean = (score) => ((Math.min(10, Math.max(1, score)) - 5.5) / 4.5) * 0.27;
 
 /**
- * Draws into the canvas; returns null when the browser has no WebGL, else
- * { weigh(score) } for the balance with coins, and { load(discs), drop(n) } when stacked: the first n discs
- * ({ left, height, tone, lean }) have landed, and a fraction is one on its way down.
+ * Draws into the canvas; returns null when the browser has no WebGL, else { load(discs) }: the discs
+ * ({ left, height, tone, lean }) fall on the pans one after the other and the beam leans as each one lands.
  */
-export function mountScale(canvas, stacked = false) {
+export function mountScale(canvas) {
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return null;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -108,8 +104,8 @@ export function mountScale(canvas, stacked = false) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   // what moves: the beam (a spring), the pans swinging under it, and the view turning
-  const s = { a: stacked ? 0 : -0.2, va: 0, goal: 0, w: 0, vw: 0, yaw: stacked ? -0.05 : -0.9, pitch: 0.24, px: 0, py: 0 };
-  let discs = [], dropped = 0, look = LIGHT, frame = 0, last = 0, onScreen = false;
+  const s = { a: 0, va: 0, goal: 0, w: 0, vw: 0, yaw: -0.9, pitch: 0.24, px: 0, py: 0 };
+  let discs = [], dropped = 0, landed = 0, wait = 0, pace = 0.55, first = true, look = LIGHT, frame = 0, last = 0, onScreen = false;
 
   /** The discs on the pans: the ones that have landed, and the next one falling. */
   function pile(L, R) {
@@ -137,7 +133,7 @@ export function mountScale(canvas, stacked = false) {
     gl.uniformMatrix4fv(U.view, false, view); gl.uniformMatrix4fv(U.proj, false, proj); gl.uniform1f(U.shine, look.shine);
     const beam = mul(move(0, TOP, 0), rotZ(s.a)), pan = (side) => mul(move(side * ARM * Math.cos(s.a), TOP + side * ARM * Math.sin(s.a), 0), rotZ(s.w));
     const L = pan(-1), R = pan(1);
-    for (const [k, m, tone] of [["stand", move(0, 0, 0)], ["beam", beam], ["hub", beam], ["left", L], ["left", R], ["leftS", L], ["leftS", R], ...(stacked ? pile(L, R) : [["coins", L], ["weight", R]])]) {
+    for (const [k, m, tone] of [["stand", move(0, 0, 0)], ["beam", beam], ["hub", beam], ["left", L], ["left", R], ["leftS", L], ["leftS", R], ...pile(L, R)]) {
       const g = mesh[k];
       gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); gl.enableVertexAttribArray(P); gl.enableVertexAttribArray(N);
       gl.vertexAttribPointer(P, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(N, 3, gl.FLOAT, false, 24, 12);
@@ -145,10 +141,14 @@ export function mountScale(canvas, stacked = false) {
     }
   }
 
-  const turn = () => stacked ? [-0.05 + s.px * 0.3 + (discs.length ? dropped / discs.length : 0) * 0.42, 0.26 + s.py * 0.08] : [-0.38 + s.px * 0.55 + Math.min(1, scrollY / 700) * 0.7, 0.24 + s.py * 0.16];
+  const turn = () => [-0.38 + s.px * 0.55 + Math.min(1, scrollY / 700) * 0.7, 0.24 + s.py * 0.16];
   function tick(now) {
     frame = 0;
     const dt = Math.min(0.04, (now - last) / 1000 || 0.016); last = now;
+    if (dropped < discs.length) {
+      if (wait > 0) wait -= dt; else dropped = Math.min(discs.length, dropped + dt / pace);
+      if (Math.floor(dropped) > landed) { landed = Math.floor(dropped); s.goal = discs[landed - 1].lean; s.va += discs[landed - 1].left ? 0.12 : -0.12; } // each landing gives a small knock
+    }
     const [yaw, pitch] = turn(), ease = 1 - Math.exp(-dt * 4);
     s.yaw += (yaw - s.yaw) * ease; s.pitch += (pitch - s.pitch) * ease;
     for (let i = 0; i < 4; i++) { // small steps keep the springs steady
@@ -157,11 +157,11 @@ export function mountScale(canvas, stacked = false) {
       s.vw += (-16 * s.w - 1.6 * s.vw + 0.5 * push) * h; s.w += s.vw * h;
     }
     draw();
-    const busy = Math.abs(s.va) + Math.abs(s.vw) + Math.abs(s.goal - s.a) + Math.abs(s.w) > 0.002 || Math.abs(yaw - s.yaw) + Math.abs(pitch - s.pitch) > 0.002;
+    const busy = dropped < discs.length || Math.abs(s.va) + Math.abs(s.vw) + Math.abs(s.goal - s.a) + Math.abs(s.w) > 0.002 || Math.abs(yaw - s.yaw) + Math.abs(pitch - s.pitch) > 0.002;
     if (busy) wake();
   }
   function wake() {
-    if (still.matches) { s.a = s.goal; s.w = 0; [s.yaw, s.pitch] = [-0.38, 0.24]; draw(); return; }
+    if (still.matches) { dropped = landed = discs.length; if (landed) s.goal = discs[landed - 1].lean; s.a = s.goal; s.w = 0; [s.yaw, s.pitch] = [-0.38, 0.24]; draw(); return; }
     if (onScreen && !frame) { if (performance.now() - last > 100) last = performance.now(); frame = requestAnimationFrame(tick); }
   }
   const theme = () => { const own = document.documentElement.dataset.theme; look = (own || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? DARK : LIGHT; draw(); };
@@ -176,13 +176,6 @@ export function mountScale(canvas, stacked = false) {
   canvas.addEventListener("webglcontextlost", () => { canvas.hidden = true; });
   theme();
   return {
-    weigh(score) { s.goal = lean(score); wake(); },
-    load(list) { discs = list; this.drop(dropped); },
-    drop(n) {
-      dropped = Math.min(discs.length, Math.max(0, n));
-      const landed = Math.floor(dropped + 0.04);
-      s.goal = landed ? discs[landed - 1].lean : 0;
-      wake();
-    },
+    load(list) { discs = list; dropped = 0; landed = 0; s.goal = 0; wait = first ? 0.5 : 0.25; pace = first ? 0.55 : 0.32; first = false; wake(); },
   };
 }
