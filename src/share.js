@@ -189,23 +189,36 @@ export async function openShare(d) {
     try { await navigator.share({ files: [file], title: `${d.name} · Zygos`, text: `${postText(d)} ${d.url}` }); } catch { /* cancelled */ }
     if (await copied) msg.textContent = t("share_storyLink");
   };
+  const download = () => { const a = el("a", { href: url, download: fileName(d, format) }); document.body.append(a); a.click(); a.remove(); };
+  /** X takes the picture only by pasting, so the dialog says so first and opens X from a second button: a note left behind in this tab was missed. */
   const toX = async () => {
     let copied = false;
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { /* not allowed here: the picture can be downloaded */ }
-    msg.textContent = t(copied ? "share_xPaste" : "share_xAttach");
-    const w = window.open(xUrl(d), "_blank");
-    if (w) w.opener = null; else location.href = xUrl(d);
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { download(); } // no clipboard here: the picture is saved instead
+    const open = btn(t("share_xOpen"), "primary", () => { const w = window.open(xUrl(d), "_blank"); if (w) w.opener = null; else location.href = xUrl(d); });
+    const paste = /Mac/.test(navigator.platform) ? "⌘V" : "Ctrl+V";
+    msg.textContent = "";
+    dlg.querySelector(".share-x")?.remove();
+    actions.before(el("div", { class: "share-x", role: "status" },
+      el("ol", {}, (copied ? [t("share_xCopied"), t("share_xPaste", paste)] : [t("share_xSaved"), t("share_xAttach")]).map((line) => el("li", {}, line))), open));
+    actions.hidden = true;
+    open.focus();
   };
-  const download = () => { const a = el("a", { href: url, download: fileName(d, format) }); document.body.append(a); a.click(); a.remove(); };
 
   const choice = (name, label, options, value, pick) => el("div", { class: "seg seg-auto", role: "radiogroup", "aria-label": label }, options.map(([key, text]) => {
     const input = el("input", { type: "radio", name, value: key }); input.checked = key === value;
-    input.addEventListener("change", () => { pick(key); redraw(); });
+    input.addEventListener("change", () => { pick(key); dlg.querySelector(".share-x")?.remove(); actions.hidden = false; redraw(); });
     return el("label", {}, input, el("span", {}, text));
   }));
   await redraw();
   const canFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
   const sheet = canFiles ? btn(t(phone ? "share_native" : "share_other"), phone ? "primary" : "ghost", native) : null;
+  const actions = el("div", { class: "share-actions" },
+    phone ? sheet : null,
+    phone && canFiles ? null : btn(t("share_x"), "primary", toX), // the phone's sheet has X in it, and passes the picture along
+    btn(t("share_download"), "ghost", download),
+    btn(t("share_copy"), "ghost", async () => { msg.textContent = (await copy()) ? t("share_copied") : d.url; }),
+    phone ? null : sheet,
+    btn(t("share_close"), "ghost", () => dlg.close()));
   const dlg = el("dialog", { class: "share-dlg", "aria-labelledby": "shareTitle" });
   dlg.addEventListener("close", () => { turn++; URL.revokeObjectURL(url); dlg.remove(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
@@ -216,13 +229,7 @@ export async function openShare(d) {
       choice("shareTheme", t("share_look"), [["light", t("share_light")], ["dark", t("share_dark")]], dark ? "dark" : "light", (v) => { dark = v === "dark"; })),
     img,
     msg,
-    el("div", { class: "share-actions" },
-      phone ? sheet : null,
-      btn(t("share_x"), phone && canFiles ? "ghost" : "primary", toX),
-      btn(t("share_download"), "ghost", download),
-      btn(t("share_copy"), "ghost", async () => { msg.textContent = (await copy()) ? t("share_copied") : d.url; }),
-      phone ? null : sheet,
-      btn(t("share_close"), "ghost", () => dlg.close()))));
+    actions));
   document.body.append(dlg);
   dlg.showModal();
 }

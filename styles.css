@@ -644,6 +644,9 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .share-picks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .share-msg { margin: 0; font-size: .9rem; }
 .share-msg:empty { display: none; }
+.share-actions[hidden] { display: none; }
+.share-x { display: grid; gap: 14px; justify-items: start; }
+.share-x ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font-size: 1.05rem; font-weight: 600; }
 @media (max-width: 480px) { .share-card img { max-height: 42dvh; } .share-picks { gap: 8px; } .share-picks .seg-auto span { padding-inline: 8px; } .share-actions button { flex: 1 1 auto; } }
 .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .share-actions button.ghost { padding: 10px 16px; font-size: .9rem; }
