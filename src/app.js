@@ -3,6 +3,7 @@ import { topCoins, searchCoins, newsFeed, marketsFor, categoryCoins, ApiError } 
 import { loadCoin as fetchCoin } from "./coin-data.js?v=__V__";
 import { shareButton } from "./share.js?v=__V__";
 import { coinLogo, syncNavLang } from "./ui.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__"; // section names for the top navigation
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
@@ -643,6 +644,7 @@ function init() {
   setLang(url.lang || store.get("cs-lang") || nav);
   applyTheme(store.get("cs-theme") || "system", false);
   applyStatic();
+  typeTitle();
   mountRails();
   loadMarket();
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang, true)));

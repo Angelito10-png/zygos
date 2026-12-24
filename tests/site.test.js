@@ -130,10 +130,14 @@ test("every page's own script loads the text of every label on the page", () => 
   }
 });
 
-test("motion: loads without a page, and the home headline shows even if its script never runs", async () => {
+test("motion: loads without a page, and the headlines show even if their script never runs", async () => {
   await import("../src/effects.js?v=__V__");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\) \{ \.home-front :is\(h1, \.hero-lede\):not\(\.ready\) \{ animation: title-wait [\d.]+s steps\(1\) forwards; \} \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\) \{ \.typed:not\(\.ready\) \{ animation: title-wait [\d.]+s steps\(1\) forwards; \} \}/);
+  for (const [page, app] of Object.entries({ index: "home", crypto: "app", markets: "markets-app", portfolio: "portfolio-app", tax: "tax-app", learn: "learn" })) {
+    assert.equal(readFileSync(new URL(`../${page}.html`, import.meta.url), "utf8").match(/class="(?:hero-lede )?typed"/g).length, 2, page);
+    assert.match(readFileSync(new URL(`../src/${app}.js`, import.meta.url), "utf8"), /^\s*typeTitle\(\);$/m, app);
+  }
   assert.match(css, /@keyframes title-wait \{ from \{ visibility: hidden; \} to \{ visibility: visible; \} \}/);
 });
 

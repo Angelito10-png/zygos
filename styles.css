@@ -943,7 +943,7 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
 .sec-h::after { transform-origin: left; }
 .go-arrow { display: inline-block; }
 .eyebrow.live::before { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
-.tw-done, .tw-rest { white-space: pre-line; }
+.tw-done, .tw-rest { white-space: pre; } /* the script has set the line ends; split words are a hair wider and would wrap again */
 .tw-rest { visibility: hidden; }
 .tw-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The cursor takes no room in the line (an inline-block would let words break around it and jump between lines). */
@@ -959,8 +959,8 @@ table.st-ex tfoot td { font-family: var(--f-display); font-size: 1.9rem; line-he
   .tw-done:empty + .tw-caret { animation: caret .7s steps(1); }
   .tw-caret.idle { animation: caret 1s steps(1) 2 forwards; }
 }
-/* The home headline and the text under it wait a moment for the script that types them, then show by themselves. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .home-front :is(h1, .hero-lede):not(.ready) { animation: title-wait 2s steps(1) forwards; } }
+/* A page's headline and the text under it wait a moment for the script that types them, then show by themselves. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .typed:not(.ready) { animation: title-wait 2s steps(1) forwards; } }
 @keyframes title-wait { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes live-dot { 50% { opacity: .25; } }
 @keyframes caret { 50%, 100% { opacity: 0; } }
