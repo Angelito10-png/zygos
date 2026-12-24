@@ -48,7 +48,7 @@ function moveValue(key, node, seenBy, to, zero, frames, delay, tick) {
 
 function dials() {
   document.querySelectorAll(".dial").forEach((box, i) => {
-    if (box.dataset.fx) return;
+    if (box.dataset.fx || !box.querySelector(".arc")) return; // no arc: no score to count up to
     box.dataset.fx = "1";
     const arc = box.querySelector(".arc"), num = box.querySelector(".val b"), text = num.firstChild, to = parseFloat(text.data);
     const len = parseFloat(arc.getAttribute("stroke-dasharray")), off = (v) => len * (1 - (v - 1) / 9), final = text.data;

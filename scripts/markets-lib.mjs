@@ -90,6 +90,24 @@ function pickShares(weighted, dei, bsDate) {
 const REVENUE = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax", "RevenuesNetOfInterestExpense", "SalesRevenueGoodsNet"];
 
 /**
+ * A company that moves under a new holding company files with a new SEC number (CIK), and
+ * its history stays under the old one. New CIK → old CIK, for moves with a 1:1 share exchange.
+ */
+export const PREDECESSORS = {
+  "0002115436": "0000034088", // ExxonMobil Holdings ← Exxon Mobil, 1 July 2026 (8-K12B)
+};
+
+/** Two companyfacts JSONs as one. For a period in both, the latest filing wins, as within one company. */
+export function mergeFacts(now, before) {
+  const facts = structuredClone((before && before.facts) || {});
+  for (const [tax, concepts] of Object.entries((now && now.facts) || {})) for (const [name, node] of Object.entries(concepts)) {
+    const units = ((facts[tax] ??= {})[name] ??= { units: {} }).units;
+    for (const [u, list] of Object.entries(node.units || {})) units[u] = [...(units[u] || []), ...list];
+  }
+  return { ...now, facts };
+}
+
+/**
  * SEC companyfacts JSON → the fundamentals the stock factors read. Flows are
  * trailing twelve months where the filings allow it, otherwise the last fiscal
  * year; growth compares fiscal years. Values the filings don't carry are null.

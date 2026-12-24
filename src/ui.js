@@ -72,9 +72,9 @@ export function syncNavLang() {
   document.querySelectorAll("a[data-nav]").forEach((a) => { a.href = a.dataset.nav + (getLang() !== "en" ? "?lang=" + getLang() : ""); });
 }
 
-/* ---------- score dial ---------- */
+/* ---------- score dial (an empty ring when there is no score) ---------- */
 export function dial(score, vkey) {
-  const r = 80, C = 2 * Math.PI * r, frac = (score - 1) / 9;
+  const r = 80, C = 2 * Math.PI * r, none = score === null, frac = none ? 0 : (score - 1) / 9;
   const color = { strong: "var(--good)", good: "var(--good)", mixed: "var(--mid)", weak: "var(--bad)", poor: "var(--bad)" }[vkey];
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
@@ -83,9 +83,9 @@ export function dial(score, vkey) {
   svg.append(
     circle({ cx: 95, cy: 95, r, fill: "none", stroke: "var(--sunk)", "stroke-width": 14 }),
     circle({ cx: 95, cy: 95, r, fill: "none", stroke: "var(--line)", "stroke-width": 1 }),
-    circle({ class: "arc", cx: 95, cy: 95, r, fill: "none", stroke: color, "stroke-width": 14, "stroke-linecap": "round", "stroke-dasharray": C, "stroke-dashoffset": C * (1 - frac), transform: "rotate(-90 95 95)" }),
+    none ? "" : circle({ class: "arc", cx: 95, cy: 95, r, fill: "none", stroke: color, "stroke-width": 14, "stroke-linecap": "round", "stroke-dasharray": C, "stroke-dashoffset": C * (1 - frac), transform: "rotate(-90 95 95)" }),
   );
-  return el("div", { class: "dial", role: "img", "aria-label": `${score} / 10` }, svg, el("div", { class: "val" }, el("b", {}, score.toFixed(1)), el("small", {}, t("outOf10"))));
+  return el("div", { class: "dial", role: "img", "aria-label": none ? t("verdict_none") : `${score} / 10` }, svg, el("div", { class: "val" }, el("b", {}, none ? "–" : score.toFixed(1)), none ? null : el("small", {}, t("outOf10"))));
 }
 
 /* ---------- radar chart (inline SVG, no library) ---------- */
