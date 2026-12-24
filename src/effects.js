@@ -10,16 +10,16 @@ const LINES = ".kchart path, .kchart .fan80, .kchart .fan50";
 const on = typeof document !== "undefined" && typeof IntersectionObserver === "function" && !!Element.prototype.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- play when seen ---------- */
-const waiting = new Map(); // element → what to start once it is on screen
+const waiting = new Map(); // element → what to start once it is on screen, and how much of it must be there
 const io = on ? new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) begin(e.target);
-}, { rootMargin: "0px 0px -6% 0px" }) : null;
+  for (const e of entries) if (e.isIntersecting && e.intersectionRatio >= (waiting.get(e.target)?.share ?? 0)) begin(e.target);
+}, { rootMargin: "0px 0px -6% 0px", threshold: [0, 0.5] }) : null;
 function begin(node) {
-  const play = waiting.get(node);
+  const play = waiting.get(node)?.play;
   waiting.delete(node); io.unobserve(node);
   if (play) play();
 }
-function whenSeen(node, play) { waiting.set(node, play); io.observe(node); }
+function whenSeen(node, play, share = 0) { waiting.set(node, { play, share }); io.observe(node); }
 
 /** Held on its first frame until played; removed when done, so the page's own styles take over again. */
 function held(node, frames, { duration, delay = 0, easing = EASE, pseudoElement }) {
@@ -75,6 +75,64 @@ function bars() {
   });
 }
 
+/* ---------- factor profile: the web opens, then each factor pulls its corner out; another coin bends the shape into its own ---------- */
+const shapes = new Map(); // colour of a shape → where its corners are on screen now
+const moving = new Map(); // chart → puts its real values back at once
+const spring = (x) => 1 + 2.1 * (x - 1) ** 3 + 1.1 * (x - 1) ** 2; // goes a little too far and settles
+function radars() {
+  for (const svg of moving.keys()) if (!svg.isConnected) moving.delete(svg);
+  document.querySelectorAll("svg.radar").forEach((svg) => {
+    if (svg.dataset.fx) return;
+    svg.dataset.fx = "1";
+    const spokes = [...svg.querySelectorAll("line")], n = spokes.length, dots = [...svg.querySelectorAll(".rpt")];
+    const mid = [+spokes[0].getAttribute("x1"), +spokes[0].getAttribute("y1")], fresh = !shapes.size;
+    const all = [...svg.querySelectorAll('polygon:not([fill="none"])')].map((node, i) => {
+      const to = node.getAttribute("points").split(" ").map((p) => p.split(",").map(Number)), key = node.getAttribute("fill"), was = shapes.get(key);
+      const known = !!was && was.length === n;
+      return { node, key, to, known, from: known ? was.map((p) => [...p]) : to.map(() => mid), dots: dots.slice(i * n, i * n + n), full: +node.getAttribute("fill-opacity") };
+    });
+    for (const key of shapes.keys()) if (!all.some((s) => s.key === key)) shapes.delete(key); // a compared coin was removed
+    const change = all.filter((s) => s.to.some((p, i) => Math.hypot(p[0] - s.from[i][0], p[1] - s.from[i][1]) > 0.3));
+    if (!change.length) return;
+
+    /** Puts a shape where it is `ms` after the start; true once it has arrived. */
+    const place = (s, ms) => {
+      let end = true;
+      const now = s.to.map((p, i) => {
+        const x = Math.min(1, Math.max(0, s.known ? ms / 600 : (ms - i * 95) / 700)), k = s.known ? 1 - (1 - x) ** 3 : x && spring(x);
+        if (x < 1) end = false;
+        s.dots[i].style.opacity = s.known || x > 0 ? "" : "0";
+        const at = [s.from[i][0] + (p[0] - s.from[i][0]) * k, s.from[i][1] + (p[1] - s.from[i][1]) * k];
+        s.dots[i].setAttribute("transform", `translate(${at[0] - p[0]} ${at[1] - p[1]})`);
+        return at;
+      });
+      s.node.setAttribute("points", now.map((p) => p.join(",")).join(" "));
+      s.node.setAttribute("fill-opacity", s.known ? s.full : s.full * Math.min(1, Math.max(0, ms / (n * 95 + 700))));
+      if (end) s.dots.forEach((d) => d.removeAttribute("transform"));
+      return { now, end };
+    };
+    change.forEach((s) => place(s, 0));
+    const web = fresh ? [...svg.querySelectorAll('polygon[fill="none"]'), ...spokes].map((node, i) => {
+      node.style.transformOrigin = `${mid[0]}px ${mid[1]}px`;
+      return held(node, [{ transform: "scale(0)" }, { transform: "none" }], { duration: 650, delay: i < 4 ? i * 90 : 0, easing: DRAW });
+    }).concat([...svg.querySelectorAll("text")].map((node) => held(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 450 }))) : [];
+
+    whenSeen(svg, () => {
+      web.forEach((a) => a.play());
+      const start = performance.now() + (fresh ? 500 : 0);
+      const settle = () => { moving.delete(svg); change.forEach((s) => { place(s, 1e6); shapes.set(s.key, s.to); }); };
+      moving.set(svg, settle);
+      const step = (now) => {
+        if (!moving.has(svg)) return; // redrawn or settled for print
+        let end = true;
+        for (const s of change) { const at = place(s, now - start); shapes.set(s.key, at.now); end &&= at.end; }
+        if (end) settle(); else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 0.5);
+  });
+}
+
 /* ---------- drawings: once each, not again when the page redraws ---------- */
 const drawn = new Set();
 function once(node, key, make) {
@@ -104,7 +162,7 @@ function drawings() {
 
 function scan() {
   for (const node of waiting.keys()) if (!node.isConnected) { waiting.delete(node); io.unobserve(node); }
-  dials(); bars(); drawings();
+  dials(); bars(); radars(); drawings();
 }
 
 /** The headline's text with its own line ends written in, so they can't move while it is typed. */
@@ -190,5 +248,5 @@ if (on) {
   document.documentElement.addEventListener("pointerleave", () => { clearTimeout(rest); level(); card?.classList.remove("fx-tilt"); card = null; });
   scan();
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); // runs before the new parts are painted
-  addEventListener("beforeprint", () => { for (const node of [...waiting.keys()]) begin(node); document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); });
+  addEventListener("beforeprint", () => { for (const node of [...waiting.keys()]) begin(node); moving.forEach((settle) => settle()); document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); });
 }
