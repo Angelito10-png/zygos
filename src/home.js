@@ -2,11 +2,12 @@
 import { t, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__";
 import { $, el, store, dial, coinLogo, barClass, priceFmt, locale, initChrome } from "./ui.js?v=__V__";
-import { sectionCards, href } from "./section-cards.js?v=__V__";
+import { sectionCards, href, arrow } from "./section-cards.js?v=__V__";
 import { findAssets, coinItems, assetPage } from "./search.js?v=__V__";
 import { topCoins, searchCoins } from "./api.js?v=__V__";
 import { loadCoin } from "./coin-data.js?v=__V__";
 import * as E from "./engine.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 import { EXAMPLE, EXAMPLE_DATE } from "./story-data.js?v=__V__";
 
 const PROFILES = Object.keys(E.PROFILES);
@@ -73,6 +74,27 @@ function initSearch() {
 /* ---------- example: Ethereum's score, live, or the dated snapshot when the free APIs don't answer ---------- */
 let live = null, dated = false;
 
+/** The 3D balance beside the headline: the example's factors drop on it as weights. Loaded after the page is ready to use. */
+let scale = null, leanFor = null, weighed = "";
+async function loadScale() {
+  const canvas = $("scale3d");
+  try { const mod = await import("./scale3d.js?v=__V__"); scale = mod.mountScale(canvas); leanFor = mod.lean; } catch { /* the page works without it */ }
+  if (!scale) { canvas.hidden = true; return; }
+  if (live || dated) weigh(exampleScore());
+}
+/** Strong factors go on the left pan, weak ones on the right, thicker the more they count; the beam follows the score so far. */
+function weigh(r) {
+  const used = r.factors.filter((f) => f.score !== null && f.effWeight > 0), key = used.map((f) => f.score.toFixed(1) + ":" + Math.round(f.effWeight)).join();
+  if (!scale || key === weighed) return; // the same score drawn again, as after a language change
+  weighed = key;
+  let sum = 0, weight = 0;
+  scale.load(used.map((f, i) => {
+    sum += f.score * f.effWeight; weight += f.effWeight;
+    const soFar = i === used.length - 1 ? r.total : 1 + (sum / weight) * 0.9; // the last step is the score itself, limits included
+    return { left: f.score >= 5.5, height: 0.075 + f.effWeight * 0.0035, tone: barClass(f.score).slice(2), lean: leanFor(soFar) };
+  }));
+}
+
 /** The same shape from both sources: total and factors for the chosen profile. */
 function exampleScore() {
   if (live) return E.score(live.c, profile);
@@ -84,6 +106,7 @@ function drawExample() {
   const box = $("homeExample");
   if (!live && !dated) { box.replaceChildren(el("p", { class: "muted ex-wait" }, t("h_exLoading"))); return; }
   const r = exampleScore(), [text, vKey] = E.verdict(r.total);
+  weigh(r);
   const top = r.factors.filter((f) => f.score !== null && f.effWeight > 0).sort((a, b) => b.effWeight - a.effWeight).slice(0, 4);
   const ch = live ? live.c.ch24 : null, focused = box.contains(document.activeElement) ? document.activeElement.id : null;
   const seg = el("div", { class: "seg", role: "radiogroup", "aria-label": t("investorProfile") }, ...PROFILES.map((k) => {
@@ -92,7 +115,7 @@ function drawExample() {
     return el("label", {}, input, el("span", {}, E.PROFILES[k].label));
   }));
   box.replaceChildren(
-    el("div", { class: "eyebrow" }, live ? t("h_exLive") : t("h_exDated", new Date(EXAMPLE_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }))),
+    el("div", { class: "eyebrow" + (live ? " live" : "") }, live ? t("h_exLive") : t("h_exDated", new Date(EXAMPLE_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }))),
     el("div", { class: "ex-head" },
       coinLogo(live && live.meta.logo, "ETH"),
       el("h2", {}, "Ethereum"),
@@ -100,7 +123,7 @@ function drawExample() {
     seg,
     el("div", { class: "ex-score", "aria-live": "polite" }, dial(r.total, vKey), el("span", { class: "pill v-" + vKey }, t("fitFor", text, E.PROFILES[profile].label))),
     el("div", { class: "ex-why" }, el("h3", {}, t("h_exWhy")), ...top.map((f) => el("div", { class: "ex-row" }, el("span", {}, f.name), el("div", { class: "bar10" }, el("i", { class: barClass(f.score), style: `width:${f.score * 10}%` })), el("span", { class: "num" }, f.score.toFixed(1))))),
-    el("a", { class: "card-go", href: pageFor({ type: "coin", id: EXAMPLE.coin }) }, t("h_exFull") + " →"));
+    el("a", { class: "card-go", href: pageFor({ type: "coin", id: EXAMPLE.coin }) }, t("h_exFull") + " ", arrow()));
   if (focused && $(focused)) $(focused).focus(); // redrawing must not lose the keyboard's place
 }
 
@@ -124,4 +147,6 @@ function render() {
 initChrome(render);
 initSearch();
 render();
+typeTitle();
 loadExample();
+loadScale();

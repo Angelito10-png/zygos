@@ -3,6 +3,7 @@ import { t } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__";
 import "./i18n-tax.js?v=__V__";
 import { $, el, store, initChrome, locale } from "./ui.js?v=__V__";
+import { typeTitle } from "./effects.js?v=__V__";
 import { TYPES, RULES, parseAmount, quickTax, ledger, txError, cliffEnd, cents, coinKey } from "./tax.js?v=__V__";
 import { SOURCES } from "./tax-import.js?v=__V__";
 import { importer, issueList } from "./tax-files.js?v=__V__";
@@ -306,4 +307,5 @@ function render() {
 }
 
 initChrome(render, "el"); // the page is about Greek tax, so Greek unless the visitor chose otherwise
+typeTitle();
 render();

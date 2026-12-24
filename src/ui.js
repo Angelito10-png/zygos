@@ -4,6 +4,7 @@
  * (The crypto page keeps its own copies in app.js.)
  */
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
+import "./effects.js?v=__V__"; // motion, on every page
 
 export const $ = (id) => document.getElementById(id);
 
@@ -67,7 +68,7 @@ export function initChrome(onChange, pageLang) {
   syncNavLang();
 }
 /** Section links carry the language so switching pages keeps it. */
-function syncNavLang() {
+export function syncNavLang() {
   document.querySelectorAll("a[data-nav]").forEach((a) => { a.href = a.dataset.nav + (getLang() !== "en" ? "?lang=" + getLang() : ""); });
 }
 

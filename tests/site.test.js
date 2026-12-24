@@ -129,3 +129,38 @@ test("every page's own script loads the text of every label on the page", () => 
     for (const [, key] of html.matchAll(/data-i18n(?:-\w+)?="(\w+)"/g)) assert.match(texts, new RegExp(`\\b${key}:`), `${page}.html: ${key}`);
   }
 });
+
+test("motion: loads without a page, and the headlines show even if their script never runs", async () => {
+  await import("../src/effects.js?v=__V__");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\) \{ \.typed:not\(\.ready\) \{ animation: title-wait [\d.]+s steps\(1\) forwards; \} \}/);
+  for (const [page, app] of Object.entries({ index: "home", crypto: "app", markets: "markets-app", portfolio: "portfolio-app", tax: "tax-app", learn: "learn" })) {
+    assert.equal(readFileSync(new URL(`../${page}.html`, import.meta.url), "utf8").match(/class="(?:hero-lede )?typed"/g).length, 2, page);
+    assert.match(readFileSync(new URL(`../src/${app}.js`, import.meta.url), "utf8"), /^\s*typeTitle\(\);$/m, app);
+  }
+  assert.match(css, /@keyframes title-wait \{ from \{ visibility: hidden; \} to \{ visibility: visible; \} \}/);
+});
+
+test("3D balance: level at the middle of the scale, leaning evenly both ways", async () => {
+  const { lean, lathe } = await import("../src/scale3d.js?v=__V__");
+  assert.equal(lean(5.5), 0); close(lean(10), -lean(1)); assert.ok(lean(8) > lean(6)); assert.equal(lean(99), lean(10));
+  const tube = lathe([[1, 0], [1, 1]], 0, 0, 0, 8);
+  assert.equal(tube.length, 8 * 6 * 6); assert.ok(tube.every(Number.isFinite)); close(tube[3], 1); // the side faces outwards
+});
+
+test("menu icons: the stylesheet's drawings are the ones on the cards", async () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8"), cards = readFileSync(new URL("../src/section-cards.js", import.meta.url), "utf8");
+  for (const k of ["crypto", "markets", "portfolio", "tax", "learn"]) {
+    const uri = css.match(new RegExp(`data-nav\\$="${k}\\.html"\\] \\{ --ic: url\\('data:image/svg\\+xml,([^']+)'\\)`))[1];
+    assert.ok(decodeURIComponent(uri).includes(cards.match(new RegExp(`\\b${k}: '([^']+)'`))[1]), k);
+  }
+});
+
+test("page changes: every page prepares its own script before the first paint", async () => {
+  const { renderIndex } = await import("../scripts/articles-lib.mjs");
+  const pages = ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built"].map((p) => [p, readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8")]);
+  for (const [name, html] of [...pages, ["articles", renderIndex([])]]) {
+    const app = html.match(/<script type="module" src="[^"]*src\/([\w-]+\.js)/)[1], head = html.slice(0, html.indexOf("</head>"));
+    assert.ok(new RegExp(`<script src="[^"]*src/arrive\\.js\\?v=__V__" data-app="${app}"></script>`).test(head), name);
+  }
+});

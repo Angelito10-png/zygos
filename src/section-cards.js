@@ -2,10 +2,11 @@
 import { t, getLang } from "./i18n.js?v=__V__";
 import { el } from "./ui.js?v=__V__";
 
-const ICONS = {
+/** Line icons by page. The first five are also in the menu (styles.css, "menu icons"). */
+export const ICONS = {
   crypto: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4m0 0h4.5a2 2 0 0 1 0 4H9.5m0-8v8m1.5-9.5v1.5m0 8v1.5"/>',
   markets: '<path d="M4 19V5m0 14h16"/><path d="M7 15l4-4 3 3 5-6"/>',
-  portfolio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>',
+  portfolio: '<rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M8.5 7.5V5.8a1.3 1.3 0 0 1 1.3-1.3h4.4a1.3 1.3 0 0 1 1.3 1.3v1.7M3.5 12.5h17M12 11.5v2.5"/>',
   tax: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9.5 14.5l5-6"/><circle cx="9.8" cy="9" r="1"/><circle cx="14.2" cy="14" r="1"/>',
   learn: '<path d="M12 6.5C10 5 7 4.5 4 4.8v13.4c3-.3 6 .2 8 1.8 2-1.6 5-2.1 8-1.8V4.8c-3-.3-6 .2-8 1.7zM12 6.5V20"/>',
   invest: '<path d="M4 19h16"/><rect x="5.5" y="13" width="3" height="6"/><rect x="10.5" y="9" width="3" height="10"/><rect x="15.5" y="5" width="3" height="14"/>',
@@ -29,6 +30,9 @@ function icon(k) {
   return s;
 }
 
+/** The arrow after a link; it moves a little when the link is pointed at. */
+export const arrow = () => el("span", { class: "go-arrow", "aria-hidden": "true" }, "→");
+
 /** One card per key; each key is also its page's name (crypto → crypto.html). */
 export const sectionCards = (keys, heading = "h3") => keys.map((k) => el("a", { class: "card panel", href: href(k + ".html") },
-  icon(k), el(heading, {}, t("h_c_" + k)), el("p", { class: "muted" }, t("h_c_" + k + "Txt")), el("span", { class: "card-go" }, t("h_open") + " →")));
+  icon(k), el(heading, {}, t("h_c_" + k)), el("p", { class: "muted" }, t("h_c_" + k + "Txt")), el("span", { class: "card-go" }, t("h_open") + " ", arrow())));
