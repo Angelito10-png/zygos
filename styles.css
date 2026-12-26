@@ -1139,3 +1139,4 @@ table.rk-table th[scope="row"] { color: var(--ink); }
   .rk-wide { display: none; } table.rk-table :is(th, td) { padding-inline: 4px; } .rk-pos { width: 1.8em; } .rk-place { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rk-score b { display: block; } .rk-score .pill { padding: 1px 6px; font-size: 0.7rem; white-space: normal; line-height: 1.3; } .rk-ch small { font-size: 0.68rem; } .rk-coin { gap: 7px; } table.rk-table td.rk-score { white-space: normal; } .rk-pick > div:last-child { grid-column: 1 / -1; }
 }
+@media (min-width: 901px) { #learnCards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
