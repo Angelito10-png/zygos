@@ -83,7 +83,7 @@ test("site strings exist in English and Greek with the same parameters", () => {
 
 test("every page has the five section links, the settings button and the account script", () => {
   const main = ["crypto.html", "markets.html", "portfolio.html", "tax.html", "learn.html"], learn = ["invest.html", "library.html", "articles.html", "news.html"];
-  for (const page of ["index.html", "how-it-was-built.html", "privacy.html", "compare.html", ...main, ...learn.filter((f) => f !== "articles.html")]) {
+  for (const page of ["index.html", "how-it-was-built.html", "privacy.html", "compare.html", "ranking.html", ...main, ...learn.filter((f) => f !== "articles.html")]) {
     const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
     const nav = html.match(/<nav class="sections"[\s\S]*?<\/nav>/)[0], sub = (html.match(/<nav class="subnav"[\s\S]*?<\/nav>/) || [""])[0];
     assert.deepEqual([...nav.matchAll(/data-nav="([^"]+)"/g)].map((m) => m[1]), main, page);
@@ -122,7 +122,7 @@ test("every page's own script loads the text of every label on the page", () => 
     for (const [, dep] of read("src/" + file).matchAll(/^import\s(?:[^;]*?from\s)?"\.\/([\w-]+\.js)/gm)) graph(dep, seen);
     return seen;
   };
-  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built", "privacy", "compare"]) {
+  for (const page of ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built", "privacy", "compare", "ranking"]) {
     const html = read(page + ".html");
     const script = html.match(/<script type="module" src="src\/([\w-]+\.js)/)[1];
     const texts = [...graph(script)].filter((f) => f.startsWith("i18n")).map((f) => read("src/" + f)).join("\n");
@@ -158,7 +158,7 @@ test("menu icons: the stylesheet's drawings are the ones on the cards", async ()
 
 test("page changes: every page prepares its own script before the first paint", async () => {
   const { renderIndex } = await import("../scripts/articles-lib.mjs");
-  const pages = ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built", "privacy", "compare"].map((p) => [p, readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8")]);
+  const pages = ["index", "crypto", "markets", "portfolio", "invest", "tax", "learn", "library", "news", "how-it-was-built", "privacy", "compare", "ranking"].map((p) => [p, readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8")]);
   for (const [name, html] of [...pages, ["articles", renderIndex([])]]) {
     const app = html.match(/<script type="module" src="[^"]*src\/([\w-]+\.js)/)[1], head = html.slice(0, html.indexOf("</head>"));
     assert.ok(new RegExp(`<script src="[^"]*src/arrive\\.js\\?v=__V__" data-app="${app}"></script>`).test(head), name);

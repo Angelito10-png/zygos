@@ -194,6 +194,12 @@ const FACTORS = [
   }),
 ];
 
+/**
+ * Version of the scoring method. Raise it whenever a change to the factors, thresholds, weights or limits gives the same
+ * data a different score: the weekly score history (score-history.js) never compares across two versions.
+ */
+const METHOD = 1;
+
 /* Weights per profile. Labels and blurbs follow the current language. */
 const profile = (key, weights) => ({ key, get label() { return t("profile_" + key); }, get blurb() { return t("blurb_" + key); }, weights });
 const PROFILES = {
@@ -303,4 +309,4 @@ function recommend(c, r) {
   return out;
 }
 
-export { normalize, score, quickScore, sanitizeWeights, encodeWeights, decodeWeights, recommend, verdict, flags, FACTORS, PROFILES, fmtBig, fmtPct, fmtNum, lin, clamp };
+export { normalize, score, quickScore, sanitizeWeights, encodeWeights, decodeWeights, recommend, verdict, flags, FACTORS, PROFILES, METHOD, fmtBig, fmtPct, fmtNum, lin, clamp };

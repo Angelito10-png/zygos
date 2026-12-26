@@ -3,3 +3,5 @@ _site/
 .DS_Store
 markets.json
 news.json
+ranking.json
+history/

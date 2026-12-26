@@ -28,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SKIP = /^(usdt|usdc|usdg|usdy|eursafo|dai|fdusd|tusd|usde|usds|susds|susde|pyusd|busd|usdd|frax|usd0|rlusd|usd1|usdtb|bsc-usd|usdf|gho|crvusd|lusd|eurc|wbtc|weth|steth|wsteth|weeth|cbbtc|reth|wbeth|meth|ezeth|rseth|jitosol|msol|jupsol|bnsol|lbtc|solvbtc|clbtc|tbtc|xaut|paxg|figr_heloc|buidl|ousg|usyc)$/i;
 /** A price that stayed within ±10% all year is a peg (stablecoins, tokenised cash or bonds), not a risk asset. */
 export const pegged = (m) => { const ps = [...m.values()].map((o) => o.p); return ps.length > 30 && Math.max(...ps) / Math.min(...ps) < 1.2; };
-const skipCoin = (c) => SKIP.test(c.symbol || "") || /wrapped|staked|bridged|restaked|liquid staking|\busd\b|tether|stable/i.test(c.name || "");
+export const skipCoin = (c) => SKIP.test(c.symbol || "") || /wrapped|staked|bridged|restaked|liquid staking|\busd\b|tether|stable/i.test(c.name || "");
 
 async function get(url) {
   for (let i = 0; i < 4; i++) {

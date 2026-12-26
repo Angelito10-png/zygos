@@ -118,6 +118,7 @@ npm start    # serves the site at http://localhost:3000
 The crypto section and the investing guide work straight away. Two sections need extra data:
 
 - **Stocks & ETFs and Portfolio** need the SEC snapshot. Build it once with `SEC_USER_AGENT="your-name you@example.com" node scripts/fetch-markets.mjs markets.json`.
+- **The ranking and score history** need `ranking.json` and `history/`. Check out the `data` branch next to the project and run `node scripts/build-scores.mjs <that folder> .`
 - **The score backtest** needs `backtest.json`. Build it with `node scripts/fetch-backtest.mjs backtest.json`, which takes a few minutes.
 
 Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assistant](#help-assistant).
@@ -144,6 +145,10 @@ Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assist
 16. **Latest news** for the selected coin: recent headlines from CryptoPanic and major crypto news sites, refreshed every 3 hours.
 
 **Two investments on one balance.** `compare.html` puts two coins side by side: the scores sit in the pans of a balance, every factor is drawn towards the side it favours, and one sentence says which one fits the chosen profile more closely and why. Stocks and funds open there too once the visitor adds their own free price key. Popular pairs have their own page in English and Greek (`compare/bitcoin-vs-ethereum.html`), built by `scripts/build-compare.mjs` with dated figures and listed in `sitemap.xml`.
+
+**What changed in the score.** The crypto page compares the live score with the weekly measurements and splits the difference by factor, so "7.1 to 6.4" comes with its reasons (for example price momentum −0.4, because the 30-day change went from +12% to −8%). The parts add up to the whole: effects of missing data and of safety limits are listed separately instead of being blamed on a factor. The measurements live in the [`data`](https://github.com/Angelito10-png/zygos/tree/data) branch, one file a week that is written once, so the git log shows what the score said at the time.
+
+**Coin ranking.** `ranking.html` lists the 100 largest coins (no stablecoins or wrapped copies) by their full score for each profile, with filters for category and size, the change since last week and the factor behind it. `.github/workflows/scores.yml` measures them once a day by running the site's own loader and engine in Node; a coin whose sources did not all answer is left out instead of being stored with a gap. If the scoring rules change, `METHOD` in `src/engine.js` goes up and the history never compares across the two.
 
 Results are shareable: the URL carries the coin, profile, custom weights and compared coins, for example `?coin=ethereum&profile=defensive&vs=solana,chainlink&lang=el`.
 
