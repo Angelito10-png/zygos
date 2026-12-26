@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας · Zygos</title>
+<meta name="description" content="Το btc στα 44k, κάτω από το realized price. Τι ισχύει για το quantum, τι έγινε με NSA, OpenAI και Anthropic, και γιατί τα AI agents χρειάζονται crypto.">
+<link rel="canonical" href="https://zygos-app.vercel.app/articles/bitcoin-ai-quantum.html">
+<link rel="alternate" type="application/rss+xml" title="Zygos · Άρθρα" href="https://zygos-app.vercel.app/articles/feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%228%22 fill=%22%231a1814%22/%3E%3Cg fill=%22none%22 stroke=%22%23f2ede3%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M32 14v32M23 48h18M12 20h40%22/%3E%3Cpath d=%22M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13%22 stroke-width=%222.2%22/%3E%3C/g%3E%3Cpath fill=%22%232a3d9e%22 d=%22M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z%22/%3E%3Ccircle cx=%2232%22 cy=%2213%22 r=%223.4%22 fill=%22%232a3d9e%22/%3E%3C/svg%3E">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#f2ede3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Zygos">
+<meta property="og:locale" content="el_GR">
+<meta property="og:title" content="Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας · Zygos">
+<meta property="og:description" content="Το btc στα 44k, κάτω από το realized price. Τι ισχύει για το quantum, τι έγινε με NSA, OpenAI και Anthropic, και γιατί τα AI agents χρειάζονται crypto.">
+<meta property="og:url" content="https://zygos-app.vercel.app/articles/bitcoin-ai-quantum.html">
+<meta property="og:image" content="https://zygos-app.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας · Zygos">
+<meta name="twitter:description" content="Το btc στα 44k, κάτω από το realized price. Τι ισχύει για το quantum, τι έγινε με NSA, OpenAI και Anthropic, και γιατί τα AI agents χρειάζονται crypto.">
+<meta name="twitter:image" content="https://zygos-app.vercel.app/icons/og.png">
+<link rel="preload" href="../fonts/literata-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/commissioner-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=cef3f49">
+<script src="../src/arrive.js?v=cef3f49" data-app="articles-app.js"></script>
+<script>try{var th=localStorage.getItem("cs-theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th;}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας","description":"Το btc στα 44k, κάτω από το realized price. Τι ισχύει για το quantum, τι έγινε με NSA, OpenAI και Anthropic, και γιατί τα AI agents χρειάζονται crypto.","datePublished":"2026-12-18","inLanguage":["el","en"],"author":{"@type":"Organization","name":"Zygos"},"mainEntityOfPage":"https://zygos-app.vercel.app/articles/bitcoin-ai-quantum.html"}</script>
+</head>
+<body>
+<a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+<div class="wrap">
+  <nav class="sections" data-root="../" data-i18n-aria="navAria" aria-label="Sections">
+    <a data-nav="../crypto.html" href="../crypto.html" data-i18n="nav_crypto">Crypto</a>
+    <a data-nav="../markets.html" href="../markets.html"><span class="nav-l" data-i18n="nav_markets">Stocks &amp; ETFs</span><span class="nav-s" data-i18n="nav_marketsS">Stocks</span></a>
+    <a data-nav="../portfolio.html" href="../portfolio.html" data-i18n="nav_portfolio">Portfolio</a>
+    <a data-nav="../tax.html" href="../tax.html"><span class="nav-l" data-i18n="nav_tax">Crypto tax</span><span class="nav-s" data-i18n="nav_taxS">Tax</span></a>
+    <a data-nav="../learn.html" href="../learn.html" aria-current="true" data-i18n="nav_learn">Learn</a>
+  </nav>
+  <details class="prefs" id="prefs">
+    <summary data-i18n-aria="prefs_aria" aria-label="Settings, EN"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h6M11.5 4.5h3M1.5 11.5h3M8.5 11.5h6"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="6.5" cy="11.5" r="2"/></svg><span class="prefs-lang" aria-hidden="true"></span></summary>
+    <div class="prefs-pop toggles">
+      <span class="l" data-i18n="language">Language</span>
+      <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+      </div>
+      <span class="l" data-i18n="theme">Theme</span>
+      <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+        <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+        <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
+      </div>
+    </div>
+  </details>
+  <nav class="subnav" data-i18n-aria="nav_learn" aria-label="Learn">
+    <a data-nav="../invest.html" href="../invest.html" data-i18n="nav_invest">How to invest</a>
+    <a data-nav="../library.html" href="../library.html" data-i18n="nav_library">Library</a>
+    <a data-nav="../articles.html" href="../articles.html" aria-current="page" data-i18n="nav_articles">Articles</a>
+    <a data-nav="../news.html" href="../news.html" data-i18n="nav_news">News</a>
+  </nav>
+  <header class="top art-top" id="content" tabindex="-1">
+    <div>
+      <div class="eyebrow"><a href="../articles.html" data-nav="../articles.html" data-i18n="art_back">All articles</a></div>
+    </div>
+  </header>
+
+  <article class="art" lang="el" data-art-lang="el">
+    <header class="art-head">
+      <h1>Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας</h1>
+      <p class="art-sub-title">Τι λένε οι δείκτες, πόσο πραγματικός είναι ο κίνδυνος του quantum και γιατί το AI μπορεί να είναι σύμμαχος του btc</p>
+      <p class="art-meta muted"><time datetime="2026-12-18">18 Δεκεμβρίου 2026</time> · 6′ ανάγνωση</p>
+    </header>
+    <div class="art-body">
+<p>Οι απόψεις αλλάζουν από μέρα σε μέρα, με κάθε νέο που βγαίνει, και έχει καταντήσει κουραστικό. <strong>Πάρτε τα δεδομένα, συνδέστε τα και αποφασίστε μόνοι σας.</strong></p>
+<p>Το manipulation από τα μεγάλα κεφάλια του οικονομικού και επενδυτικού κόσμου έχει πάει σε άλλο level. Παλιά προσπαθούσαν να περάσουν τις απόψεις τους υποσυνείδητα, με fomo. Τώρα γίνεται μπροστά μας, καθαρά.</p>
+<p>Το AI θα σπάσει τον κώδικα, οι quantum computers έρχονται νωρίτερα απ&#39; ό,τι περιμέναμε, και πάει λέγοντας.</p>
+<h2>Πάμε στα στοιχεία</h2>
+<p>Το btc είναι στα 44k, περίπου 65% κάτω από το ATH των 126k. Όσοι είναι χρόνια στον χώρο ξέρουν ότι δεν είναι η πρώτη φορά που κάνει τέτοια κίνηση.</p>
+<p>Ξέρουμε για τον 4ετή κύκλο και για τη μεταβλητότητα που έχει ένα asset τόσο καινούριο στον χώρο των περιουσιακών στοιχείων. Μπορεί αυτό το μοτίβο να αλλάξει στο μέλλον; Πολύ πιθανό. Μπορούμε να ξέρουμε τι θα κάνει η τιμή σε βάθος τετραετίας; Απολύτως όχι.</p>
+<p>Τι λένε όμως οι δείκτες για το πού είμαστε τώρα; Το btc είναι κάτω από το realized price, δηλαδή τη μέση τιμή που αγόρασαν όλοι οι holders, η οποία είναι γύρω στα 52-53k. Με απλά λόγια, ο μέσος holder αυτή τη στιγμή είναι σε ζημιά. Αυτό έχει συμβεί ελάχιστες φορές στην ιστορία: 2015, τέλη 2018, για λίγες μέρες το 2020 με τον covid και 2022 μετά το FTX. Κάθε φορά ήταν κοντά στον πάτο του κύκλου.</p>
+<p>Επίσης η τιμή είναι πάνω από 30% κάτω από τον μέσο όρο 200 εβδομάδων (περίπου 68k), μια απόσταση που σχεδόν δεν έχει ξαναδεί. <strong>Τα on-chain δεδομένα δεν φωνάζουν &quot;τέλος&quot;, φωνάζουν &quot;φόβος&quot;.</strong> Προσοχή όμως: το 2018 η τιμή έπεσε μέχρι και 31% κάτω από το realized price και το 2022 μέχρι 25%. Δηλαδή μπορεί να έχει κι άλλο κάτω.</p>
+<h2>Ναι, το quantum είναι πραγματικό. Αλλά...</h2>
+<p>Σε κάθε bear market το btc &quot;πεθαίνει&quot;. Θα συμφωνήσω όμως ότι αυτή τη φορά, για πρώτη φορά, υπάρχει ένα πραγματικό πρόβλημα που απειλεί την ίδια την τεχνολογία του.</p>
+<p>Το btc προστατεύεται με κρυπτογραφία ελλειπτικών καμπυλών, και ένας αρκετά δυνατός κβαντικός υπολογιστής θα μπορούσε να βρει το private key αν ξέρει το public key. Η Google υπολόγισε φέτος ότι αρκούν κάτω από 500.000 qubits για να γίνει αυτό σε λίγα λεπτά, 20 φορές λιγότερα απ&#39; ό,τι πιστεύαμε.</p>
+<p>Τέτοιο μηχάνημα δεν υπάρχει ακόμα, αλλά το ότι η ίδια η Google θέλει να έχει περάσει σε post-quantum κρυπτογραφία μέχρι το 2029 λέει πολλά.</p>
+<p>Και δεν κινδυνεύουν όλα τα coins το ίδιο. Κινδυνεύουν όσα έχουν ήδη δείξει το public key τους στο blockchain, δηλαδή οι πολύ παλιές διευθύνσεις (εκεί είναι και το ~1M btc του Satoshi), όσες έχουν ξαναχρησιμοποιηθεί και οι taproot. Μιλάμε για πάνω από το 1/3 του supply.</p>
+<p>Εδώ όμως υπάρχει ένα μεγάλο ΑΛΛΑ. <strong>Η τεχνολογία για να επιβιώσει υπάρχει ήδη.</strong> Το NIST έχει βγάλει από το 2024 επίσημα standards για αλγόριθμους που αντέχουν σε quantum (ML-DSA, FN-DSA, SLH-DSA).</p>
+<p>Στο btc υπάρχει το BIP-360, ένας νέος τύπος διεύθυνσης που κρύβει το public key. Και αυτή την εβδομάδα ο Pieter Wuille, ένας από τους πιο σημαντικούς devs στην ιστορία του btc, έφερε το Waystone, πρόταση που χτίζει πάνω του με hash-based υπογραφές. Ομάδα devs το έχει κάνει νούμερο 1 προτεραιότητα, με στόχο ολοκληρωμένες προτάσεις μέχρι τέλος Γενάρη.</p>
+<p>Δεν είναι δωρεάν βέβαια. Μια υπογραφή btc σήμερα είναι 64 bytes, μια post-quantum από 700 bytes μέχρι και 8 KB, άρα λιγότερες συναλλαγές ανά block και ακριβότερα fees.</p>
+<p>Και μένει το δύσκολο ερώτημα: τι κάνουμε με τα coins που δεν θα κουνηθούν ποτέ, όπως του Satoshi; Τα παγώνουμε ή τα αφήνουμε σε όποιον φτιάξει πρώτος quantum;</p>
+<p>Μέχρι να λυθούν αυτά, το μόνο που χρειάζεται να κάνεις εσύ είναι να μην ξαναχρησιμοποιείς διευθύνσεις, να μεταφέρεις τα coins σου όταν ενεργοποιηθούν οι νέες, και να προσέχεις τα &quot;quantum-safe wallets&quot; που σίγουρα θα βγουν σαν scam.</p>
+<p>Ο κόσμος που μπορεί να προστατέψει το btc υπάρχει και είναι απόλυτα ικανός. Το έχει δείξει και στο παρελθόν: τα μεγαλύτερα μυαλά του προγραμματισμού ήταν εκεί για να βοηθήσουν, και εταιρείες που το πιστεύουν χρηματοδότησαν την προσπάθεια.</p>
+<h2>Ποιος κερδίζει από τον φόβο;</h2>
+<p>Όσο για το «AI θα σπάσει τον κώδικα». Στις 30 Νοεμβρίου η Anthropic δημοσίευσε έρευνα όπου τα μοντέλα της βρήκαν θεωρητική επίθεση σε κρυπτογραφία lattice, την ίδια που υποτίθεται ότι θα μας προστατέψει από το quantum.</p>
+<p>Στις 2 Δεκεμβρίου η NSA ζήτησε να επιταχυνθεί η μετάβαση σε νέα κρυπτογραφία, λόγω ευρημάτων από AI labs, και λίγες μέρες μετά OpenAI και Anthropic παραδέχτηκαν μαζί ότι τα ευρήματα ήταν δικά τους. Η αγορά βούτηξε.</p>
+<p>Τι δεν έγραψαν όμως τα headlines; Ότι η ίδια η NSA είπε πως δεν υπάρχει άμεση απειλή, ότι οι δύο εταιρείες είπαν το ίδιο, και ότι τίποτα από όλα αυτά δεν αφορούσε την κρυπτογραφία του btc. <strong>Το AI δεν έσπασε τίποτα, απλά έκανε όλους να βιαστούν.</strong></p>
+<p>Και εδώ αξίζει να αναρωτηθούμε ποιος κερδίζει από αυτό το αφήγημα. Δύο εταιρείες που αντλούν δισεκατομμύρια από επενδυτές έχουν κάθε λόγο να δείχνουν ότι τα μοντέλα τους είναι τόσο δυνατά που απειλούν ακόμα και την κρυπτογραφία.</p>
+<p>Κάντε μια έρευνα για τους CEO τους, τον Sam Altman της OpenAI και τον Dario Amodei της Anthropic: τι δηλώνουν δημόσια, πόσα λεφτά μαζεύουν, τι άλλες δουλειές έχουν. Και βγάλτε μόνοι σας τα συμπεράσματά σας.</p>
+<h2>Το AI σαν σύμμαχος</h2>
+<p>Όλοι μιλάνε για το AI σαν τον κακό της ιστορίας, αλλά εγώ το βλέπω και σαν τον μεγαλύτερο σύμμαχο των crypto.</p>
+<p>Τα AI agents δεν είναι chatbots. Είναι προγράμματα που κάνουν δουλειές μόνα τους, αγοράζουν data, νοικιάζουν compute, κάνουν trades, και για όλα αυτά πρέπει να πληρώνουν.</p>
+<p>Ένα bot όμως δεν μπορεί να ανοίξει λογαριασμό σε τράπεζα, δεν περνάει KYC. Και οι πληρωμές του είναι μικροσκοπικές, συνήθως 1 με 10 cents, όταν οι κάρτες έχουν ελάχιστη χρέωση γύρω στα 30 cents. Το παραδοσιακό σύστημα απλά δεν βγαίνει. Ένα crypto wallet ανοίγει σε δευτερόλεπτα, δεν θέλει άδεια από κανέναν και δουλεύει 24/7.</p>
+<p>Και αυτό δεν είναι θεωρία. Το x402 της Coinbase, που αφήνει agents να πληρώνουν αυτόματα σε stablecoins, ξεπέρασε τα 160 εκατ. πληρωμές μέσα σε έναν χρόνο, και πλέον βρίσκεται στο Linux Foundation με μέλη τη Visa, τη Stripe, τη Google και τη Microsoft. Όταν τέτοια ονόματα χτίζουν πάνω σε crypto rails, κάτι λέει.</p>
+<p>Για να είμαι ειλικρινής, σήμερα τις περισσότερες από αυτές τις πληρωμές τις κάνουν τα stablecoins, όχι το btc. Ένας agent που πληρώνει για data θέλει σταθερή τιμή.</p>
+<p>Αλλά όταν μια οικονομία μηχανών αρχίσει να βγάζει κέρδη, κάπου θα πρέπει να τα κρατάει, και ένα asset με σταθερό supply που δεν μπορεί να το τυπώσει ή να το παγώσει κανείς βγάζει νόημα σαν αποθεματικό.</p>
+<p>Ήδη πολλοί miners νοικιάζουν ρεύμα και υποδομή σε AI data centers, οπότε το AI όχι μόνο δεν ανταγωνίζεται το mining, το χρηματοδοτεί κιόλας. <strong>Δηλαδή το ίδιο AI που μας λένε ότι θα σκοτώσει το btc, μπορεί τελικά να είναι αυτό που θα το χρειαστεί περισσότερο από όλους.</strong></p>
+<h2>Τι κάνω εγώ</h2>
+<p>Με γνώμονα όλα τα παραπάνω, η άποψή μου είναι μία: τα σημαντικά νέα να τα διαβάζουμε δύο και τρεις φορές και να προσπαθούμε να καταλάβουμε τι κρύβεται από πίσω. Όχι FOMO, καθαρό μυαλό.</p>
+<p>DCA σε αυτές τις ελκυστικές τιμές. Το btc το βλέπω μακροπρόθεσμα. Τα alts είναι άλλη κουβέντα, θα γράψω γι&#39; αυτά σε επόμενο άρθρο. Εκεί κοιτάω μεσοπρόθεσμα και κυρίως κερδοσκοπικά, και ό,τι κέρδος βγαίνει πάει πίσω στο btc. Btc is the king, not cash.</p>
+<p><strong>BITCOIN IS DEAD... AGAIN.</strong></p>
+<p>Και μια ερώτηση για εσάς. Αν αύριο γινόταν ψηφοφορία για τα coins του Satoshi, τι θα ψηφίζατε; Τα παγώνουμε για να μην τα πάρει κάποιος με quantum, ή τα αφήνουμε όπως είναι γιατί το btc δεν παγώνει κανέναν; Πείτε την άποψή σας στα comments.</p>
+<hr>
+<p><em>Το κείμενο εκφράζει προσωπική άποψη, έχει ενημερωτικό χαρακτήρα και δεν αποτελεί επενδυτική συμβουλή.</em></p>
+    </div>
+  </article>
+  <article class="art" lang="en" data-art-lang="en" hidden>
+    <header class="art-head">
+      <h1>Bitcoin, AI and quantum: take the data and decide for yourself</h1>
+      <p class="art-sub-title">What the indicators say, how real the quantum risk is, and why AI may turn out to be Bitcoin&#39;s ally</p>
+      <p class="art-meta muted"><time datetime="2026-12-18">18 December 2026</time> · 6 min read</p>
+    </header>
+    <div class="art-body">
+<p>Opinions change from day to day, with every new headline, and it has become exhausting. <strong>Take the data, connect the dots and decide for yourself.</strong></p>
+<p>Manipulation by the big names of finance and investing has gone to another level. They used to push their views subconsciously, through FOMO. Now it happens right in front of us, openly.</p>
+<p>AI will break the code, quantum computers are coming sooner than we expected, and so on.</p>
+<h2>Let&#39;s look at the data</h2>
+<p>BTC is at 44k, about 65% below its all-time high of 126k. Anyone who has been around for a few years knows this is not the first time it has made a move like this.</p>
+<p>We know about the 4-year cycle and the volatility of an asset this new among asset classes. Could that pattern change in the future? Quite possibly. Can we know what the price will do over four years? Absolutely not.</p>
+<p>But what do the indicators say about where we are now? BTC is below the realized price, the average price at which all holders bought, which is around 52-53k. In plain words, the average holder is at a loss right now. That has happened only a handful of times: 2015, late 2018, for a few days in 2020 with Covid, and 2022 after FTX. Each time it was close to the bottom of the cycle.</p>
+<p>The price is also more than 30% below the 200-week moving average (about 68k), a gap it has almost never seen before. <strong>On-chain data are not shouting &quot;the end&quot;, they are shouting &quot;fear&quot;.</strong> But careful: in 2018 the price fell as much as 31% below the realized price, and in 2022 up to 25%. So there may be further to fall.</p>
+<h2>Yes, quantum is real. But...</h2>
+<p>In every bear market Bitcoin &quot;dies&quot;. I will agree, though, that this time, for the first time, there is a real problem that threatens the technology itself.</p>
+<p>Bitcoin is protected by elliptic-curve cryptography, and a powerful enough quantum computer could work out the private key if it knows the public key. Google estimated this year that fewer than 500,000 qubits would be enough to do this in a few minutes, 20 times fewer than we thought.</p>
+<p>No such machine exists yet, but the fact that Google itself wants to have moved to post-quantum cryptography by 2029 says a lot.</p>
+<p>And not all coins are equally at risk. The ones at risk are those whose public key is already visible on the blockchain: very old addresses (where Satoshi&#39;s ~1M BTC sits), reused addresses, and taproot addresses. That is more than a third of the supply.</p>
+<p>But here comes a big BUT. <strong>The technology to survive already exists.</strong> Since 2024, NIST has published official standards for quantum-resistant algorithms (ML-DSA, FN-DSA, SLH-DSA).</p>
+<p>Bitcoin has BIP-360, a new address type that hides the public key. And this week Pieter Wuille, one of the most important developers in Bitcoin&#39;s history, brought Waystone, a proposal that builds on it with hash-based signatures. A group of developers has made it their number one priority, aiming for complete proposals by the end of January.</p>
+<p>It is not free, of course. A Bitcoin signature today is 64 bytes; a post-quantum one is anywhere from 700 bytes to 8 KB, which means fewer transactions per block and higher fees.</p>
+<p>And the hard question remains: what do we do with the coins that will never move, like Satoshi&#39;s? Do we freeze them, or leave them to whoever builds a quantum computer first?</p>
+<p>Until that is settled, all you need to do is not reuse addresses, move your coins once the new address types are live, and watch out for the &quot;quantum-safe wallets&quot; that will certainly appear as scams.</p>
+<p>The people who can protect Bitcoin exist and are fully capable. They have shown it before: the best minds in programming were there to help, and companies that believe in it funded the effort.</p>
+<h2>Who profits from the fear?</h2>
+<p>As for &quot;AI will break the code&quot;. On 30 November, Anthropic published research in which its models found a theoretical attack on lattice cryptography, the very kind that is supposed to protect us from quantum.</p>
+<p>On 2 December, the NSA called for a faster move to new cryptography because of findings from AI labs, and a few days later OpenAI and Anthropic jointly admitted the findings were theirs. The market dived.</p>
+<p>What did the headlines leave out? That the NSA itself said there is no immediate threat, that both companies said the same, and that none of it concerned Bitcoin&#39;s cryptography. <strong>AI did not break anything; it just made everyone hurry.</strong></p>
+<p>And it is worth asking who profits from this story. Two companies raising billions from investors have every reason to show that their models are so powerful they threaten even cryptography.</p>
+<p>Do some research on their CEOs, Sam Altman of OpenAI and Dario Amodei of Anthropic: what they say in public, how much money they raise, what other businesses they have. And draw your own conclusions.</p>
+<h2>AI as an ally</h2>
+<p>Everyone talks about AI as the villain of the story, but I also see it as crypto&#39;s biggest ally.</p>
+<p>AI agents are not chatbots. They are programs that do work on their own: they buy data, rent compute, make trades, and for all of that they have to pay.</p>
+<p>But a bot cannot open a bank account; it cannot pass KYC. And its payments are tiny, usually 1 to 10 cents, while cards have a minimum fee of around 30 cents. The traditional system simply does not add up. A crypto wallet opens in seconds, needs nobody&#39;s permission and works 24/7.</p>
+<p>And this is not theory. Coinbase&#39;s x402, which lets agents pay automatically in stablecoins, passed 160 million payments within a year, and it now sits at the Linux Foundation with Visa, Stripe, Google and Microsoft as members. When names like these build on crypto rails, that tells you something.</p>
+<p>To be honest, today most of these payments are made in stablecoins, not BTC. An agent paying for data wants a stable price.</p>
+<p>But when a machine economy starts making profits, it will need to keep them somewhere, and an asset with a fixed supply that nobody can print or freeze makes sense as a reserve.</p>
+<p>Many miners already rent power and infrastructure to AI data centers, so AI is not only not competing with mining, it is funding it. <strong>So the same AI we are told will kill Bitcoin may end up being the thing that needs it most.</strong></p>
+<h2>What I do</h2>
+<p>With all of the above in mind, my view is simple: read important news two or three times and try to understand what is behind it. No FOMO, a clear head.</p>
+<p>DCA at these attractive prices. I see BTC as long-term. Altcoins are another story, and I will write about them in a future article. There I look medium-term and mostly speculatively, and whatever profit comes out goes back into BTC. BTC is the king, not cash.</p>
+<p><strong>BITCOIN IS DEAD... AGAIN.</strong></p>
+<p>And a question for you. If there were a vote tomorrow on Satoshi&#39;s coins, how would you vote? Do we freeze them so nobody takes them with a quantum computer, or leave them as they are because Bitcoin freezes nobody? Tell me what you think in the comments.</p>
+<hr>
+<p><em>This article is a personal opinion, for information only, and is not investment advice.</em></p>
+    </div>
+  </article>
+  <aside class="panel art-sub"><p data-i18n="art_subTxt">Get every new article by email. It is free.</p><a class="btn primary" href="https://gava10.substack.com" target="_blank" rel="noopener" data-i18n="art_subBtn">Sign up free</a></aside>
+  <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a data-nav="../how-it-was-built.html" href="../how-it-was-built.html" data-i18n="howBuilt">How it was built</a> · <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a> · <a data-nav="../privacy.html" href="../privacy.html" data-i18n="privacy">Privacy</a></p>
+</div>
+<script type="application/json" id="art-titles">{"el":"Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας · Zygos","en":"Bitcoin, AI and quantum: take the data and decide for yourself · Zygos"}</script>
+<script type="module" src="../src/articles-app.js?v=cef3f49"></script>
+<script type="module" src="../src/account.js?v=cef3f49"></script>
+<script type="module" src="../src/visits.js?v=cef3f49"></script>
+<script type="module" src="../src/helpbot.js?v=cef3f49"></script>
+</body>
+</html>
