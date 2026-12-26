@@ -258,10 +258,11 @@ ${NAV.map((n) => navLink(root, n, n[0] === "learn.html" ? "true" : "")).join("\n
 ${LEARN.map((n) => navLink(root, n, n[0] === "articles.html" ? "page" : "")).join("\n")}
   </nav>
 ${main}
-  <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a data-nav="${root}how-it-was-built.html" href="${root}how-it-was-built.html" data-i18n="howBuilt">How it was built</a> · <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
+  <p class="foot"><span data-i18n="art_foot">Articles are for information only; they are not financial or tax advice.</span> <a data-nav="${root}how-it-was-built.html" href="${root}how-it-was-built.html" data-i18n="howBuilt">How it was built</a> · <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a> · <a data-nav="${root}privacy.html" href="${root}privacy.html" data-i18n="privacy">Privacy</a></p>
 </div>
 ${titles ? `<script type="application/json" id="art-titles">${JSON.stringify(titles).replace(/</g, "\\u003c")}</script>\n` : ""}<script type="module" src="${root}src/articles-app.js?v=__V__"></script>
 <script type="module" src="${root}src/account.js?v=__V__"></script>
+<script type="module" src="${root}src/visits.js?v=__V__"></script>
 <script type="module" src="${root}src/helpbot.js?v=__V__"></script>
 </body>
 </html>

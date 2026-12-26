@@ -123,7 +123,7 @@ const h = (tag, attrs, ...kids) => {
   return n;
 };
 
-let btn = null, dlg = null, view = "login", msg = null;
+let siteRoot = "", btn = null, dlg = null, view = "login", msg = null;
 
 function renderButton() {
   if (!btn) return;
@@ -174,7 +174,7 @@ function renderPanel() {
       h("p", { class: "muted" }, t("ac_why")),
       field("acEmail", t("ac_email"), "email", { autocomplete: "email" }),
       field("acPw", t("ac_password"), "password", { autocomplete: up ? "new-password" : "current-password", minlength: 8 }),
-      up ? h("p", { class: "muted ac-hint" }, t("ac_pwHint")) : null, note,
+      up ? h("p", { class: "muted ac-hint" }, t("ac_pwHint"), " ", h("a", { href: privacyHref() }, t("ac_privacy"))) : null, note,
       h("button", { class: "primary", type: "submit" }, up ? t("ac_signup") : t("ac_login")),
       up ? switchLink(t("ac_haveYes"), t("ac_login"), "login") : switchLink(t("ac_haveNo"), t("ac_signup"), "signup"),
       up ? null : switchLink("", t("ac_forgot"), "reset"));
@@ -189,6 +189,8 @@ function renderPanel() {
   const first = card.querySelector("input");
   if (first && !card.contains(document.activeElement)) first.focus();
 }
+
+const privacyHref = () => siteRoot + "privacy.html" + (getLang() !== "en" ? "?lang=" + getLang() : "");
 
 function closeX() {
   const b = h("button", { type: "button", class: "xbtn quiz-x", "aria-label": t("ac_close") }, "×");
@@ -281,7 +283,7 @@ export function mountAccount() {
   const bar = h("div", { class: "topbar" });
   nav.replaceWith(bar);
   btn = h("button", { type: "button", id: "acctBtn", class: "acct-btn", "aria-haspopup": "dialog" });
-  const root = nav.dataset.root || "";
+  const root = siteRoot = nav.dataset.root || "";
   const brand = h("a", { class: "brand", "data-nav": root + "./", ...(document.querySelector(".home") ? { "aria-current": "page" } : {}) }, h("span", { class: "brand-name" }, BRAND));
   brand.insertAdjacentHTML("afterbegin", MARK_SVG);
   // the logo is the way home; like the section links, it carries the language
