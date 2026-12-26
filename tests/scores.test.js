@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as E from "../src/engine.js?v=__V__";
+import { categoryOf } from "../src/categories.js?v=__V__";
 import { setLang } from "../src/i18n.js?v=__V__";
 import { SCORE_KEYS } from "../src/i18n-scores.js?v=__V__";
 import { PROFILE_KEYS, record, explain, ranges, rankTable, daysBetween } from "../src/score-history.js?v=__V__";
-import { candidates, wanted, notCoin, weekDue } from "../scripts/measure-scores.mjs";
+import { candidates, wanted, notCoin, weekDue, complete } from "../scripts/measure-scores.mjs";
 import { buildScores } from "../scripts/build-scores.mjs";
 
 setLang("en");
@@ -63,6 +64,9 @@ test("measuring: which coins, and when a week is due", () => {
   assert.equal(list.length, 130); assert.ok(!list.includes("tether") && !list.includes("quiet"));
   assert.ok(wanted({ id: "a" }, 99, new Set())); assert.ok(!wanted({ id: "a" }, 100, new Set())); assert.ok(wanted({ id: "a" }, 100, new Set(["a"])));
   assert.ok(notCoin(["Tokenized Treasuries"]) && notCoin(["EUR Stablecoin"])); assert.ok(!notCoin(["Layer 1 (L1)", "Real World Assets (RWA)"]));
+  assert.ok(!notCoin(["Stablecoin Issuer", "Exchange-based Tokens"]), "Aave and Curve issue a stablecoin, they aren't one");
+  assert.equal(categoryOf(["Stablecoin Issuer", "Decentralized Finance (DeFi)"]).key, "defi"); assert.equal(categoryOf(["USD Stablecoin"]).key, "stable");
+  assert.deepEqual(complete({ method: 1, coins: { a: 1 } }, { method: 1, coins: { a: 2, b: 2 } }).coins, { a: 1, b: 2 });
   assert.ok(weekDue([], "2026-01-01")); assert.ok(!weekDue(["2026-01-01"], "2026-01-07")); assert.ok(weekDue(["2026-01-01"], "2026-01-08"));
 });
 
