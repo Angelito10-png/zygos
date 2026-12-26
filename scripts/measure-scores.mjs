@@ -2,7 +2,7 @@
  * Daily job: score the 100 largest coins exactly as the crypto page would, and keep one measurement a week.
  * Runs in GitHub Actions (.github/workflows/scores.yml), which commits the result to the "data" branch:
  *   latest.json            today's scores, for the ranking page
- *   weekly/YYYY-MM-DD.json one measurement a week, written once and never changed, for the score history
+ *   weekly/YYYY-MM-DD.json one measurement a week; what it says about a coin is never changed, for the score history
  *
  * It runs the site's own loader (src/coin-data.js), so a stored score is the one a visitor would have seen.
  * A coin whose sources did not all answer is left out rather than stored with a gap. No prices are kept.
@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { categoryOf } from "../src/categories.js?v=__V__";
-import { METHOD } from "../src/engine.js?v=__V__";
+import { METHOD, isStableCategory } from "../src/engine.js?v=__V__";
 import { isoDay, daysBetween, record } from "../src/score-history.js?v=__V__";
 import { skipCoin } from "./fetch-backtest.mjs";
 
@@ -29,9 +29,11 @@ export const candidates = (rows) => rows.filter((r) => r && r.id && r.market_cap
 /** Whether to measure the next candidate: until there are 100, and after that only coins already followed. */
 export const wanted = (row, taken, followed, size = SIZE) => taken < size || followed.has(row.id);
 /** CoinGecko's categories for things that aren't coins of their own: stablecoins, tokenised cash, bonds, gold or shares. */
-export const notCoin = (categories) => categories.some((x) => /stablecoin|tokenized/i.test(x));
+export const notCoin = (categories) => categories.some((x) => isStableCategory(x) || /tokenized/i.test(x));
 /** A week has passed since the last weekly file (or there is none). */
 export const weekDue = (dates, today) => !dates.length || daysBetween(dates.at(-1), today) >= 7;
+/** The weekly file after another run on its own day: coins the first run missed are added, the ones already there stay as they were. */
+export const complete = (week, latest) => (week.method === latest.method ? { ...week, coins: { ...latest.coins, ...week.coins } } : week);
 export const weeklyDates = (dir) => (existsSync(join(dir, "weekly")) ? readdirSync(join(dir, "weekly")).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).map((f) => f.slice(0, 10)).sort() : []);
 
 async function main() {
@@ -39,6 +41,7 @@ async function main() {
   if (!dir || !defiFile) throw new Error("Usage: node scripts/measure-scores.mjs <data-dir> <defi.json>");
   const defi = readFileSync(defiFile, "utf8"), realFetch = globalThis.fetch;
   if (!(Object.keys(JSON.parse(defi).coins || {}).length > 50)) throw new Error("no DeFi figures: scores would miss a factor");
+  let gone = false; // the coin's GitHub link leads nowhere: that is an answer, not a busy source
   // The page's own code does the loading. Here it reads defi.json from disk, signs its GitHub calls, and waits while GitHub is still counting (202).
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
@@ -48,6 +51,7 @@ async function main() {
     if (process.env.GITHUB_TOKEN) opts.headers = { ...opts.headers, authorization: `Bearer ${process.env.GITHUB_TOKEN}` };
     for (let i = 0; ; i++) {
       const r = await realFetch(url, { ...opts, signal: AbortSignal.timeout(30_000) });
+      if (r.status === 404 || r.status === 422) gone = true;
       if (r.status !== 202 || i >= 5) return r;
       await sleep(3000);
     }
@@ -69,9 +73,10 @@ async function main() {
   const coins = {};
   /** Scores one coin; false when it is not a coin of its own. */
   const measure = async (row) => {
+    gone = false;
     const { c, meta } = await patient(() => loadCoin(row.id, { row: () => row }));
     if (notCoin(c.categories)) { console.log(`  ${c.symbol}: skipped (a stable or tokenised asset)`); return false; }
-    if (meta.ghStatus !== "ok" && meta.ghStatus !== "none") throw new Error("GitHub did not answer");
+    if (meta.ghStatus !== "ok" && meta.ghStatus !== "none" && !gone) throw new Error("GitHub did not answer");
     if (c.ghRepo && c.commits4w === null) throw new Error("GitHub is still counting commits");
     if (meta.sec && meta.sec.state === "error") throw new Error("the contract check did not answer");
     const cat = categoryOf(c.categories);
@@ -97,8 +102,9 @@ async function main() {
   const now = new Date(), today = isoDay(now), out = { v: 1, date: today, at: now.toISOString(), method: METHOD, coins };
   mkdirSync(join(dir, "weekly"), { recursive: true });
   writeFileSync(latestFile, JSON.stringify(out));
-  const due = !trial && weekDue(weeklyDates(dir), today);
-  if (due) writeFileSync(join(dir, "weekly", `${today}.json`), JSON.stringify(out));
+  const dates = weeklyDates(dir), due = !trial && weekDue(dates, today), weekFile = join(dir, "weekly", `${today}.json`);
+  if (due) writeFileSync(weekFile, JSON.stringify(out));
+  else if (!trial && dates.at(-1) === today) writeFileSync(weekFile, JSON.stringify(complete(readJson(weekFile), out)));
   console.log(`Measured ${n} coins${due ? ", kept as this week's measurement" : ""}`);
 }
 

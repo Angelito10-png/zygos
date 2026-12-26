@@ -208,6 +208,9 @@ const PROFILES = {
   longterm: profile("longterm", { size: 15, tokenomics: 20, momentum: 5, stability: 10, development: 20, maturity: 10, community: 5, usage: 15 }),
 };
 
+/** CoinGecko's name for a category of stablecoins. "Stablecoin Issuer" is the opposite: Aave, Curve and others that issue one. */
+const isStableCategory = (name) => /stablecoin(?! (issuer|protocol))/i.test(name);
+
 function flags(c) {
   const f = [];
   const turnover = c.vol24 !== null && c.mcap ? (c.vol24 / c.mcap) * 100 : null;
@@ -220,7 +223,7 @@ function flags(c) {
   if (c.athChange !== null && c.athChange < -85) f.push(["high", t("fl_drawdown", Math.abs(c.athChange).toFixed(0))]);
   if (c.devProvided ? c.commits4w === 0 : !c.repos.length) f.push(["mid", c.devProvided ? t("fl_noActivity") : t("fl_noRepo")]);
   if ((c.categories || []).some((x) => /meme/i.test(x))) f.push(["mid", t("fl_meme")]);
-  if ((c.categories || []).some((x) => /stablecoin/i.test(x))) f.push(["info", t("fl_stable")]);
+  if ((c.categories || []).some(isStableCategory)) f.push(["info", t("fl_stable")]);
   // Contract safety (GoPlus): serious and medium findings become flags too.
   if (c.security) for (const k of c.security.checks) if (k.level === "high" || k.level === "mid") f.push([k.level, t("fl_contract", k.text)]);
   return f;
@@ -309,4 +312,4 @@ function recommend(c, r) {
   return out;
 }
 
-export { normalize, score, quickScore, sanitizeWeights, encodeWeights, decodeWeights, recommend, verdict, flags, FACTORS, PROFILES, METHOD, fmtBig, fmtPct, fmtNum, lin, clamp };
+export { normalize, score, quickScore, sanitizeWeights, encodeWeights, decodeWeights, recommend, verdict, flags, FACTORS, PROFILES, METHOD, isStableCategory, fmtBig, fmtPct, fmtNum, lin, clamp };

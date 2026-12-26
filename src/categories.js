@@ -36,7 +36,7 @@ export function rankRows(rows, profileKey, customWeights, sort = "mcap") {
 
 /** How CoinGecko names our categories on a coin's page, most specific first. */
 const NAME_MATCH = [
-  ["stable", /stablecoin/i], ["meme", /meme/i], ["privacy", /privacy/i], ["oracle", /oracle/i], ["rwa", /real world assets|\brwa\b/i],
+  ["stable", { test: E.isStableCategory }], ["meme", /meme/i], ["privacy", /privacy/i], ["oracle", /oracle/i], ["rwa", /real world assets|\brwa\b/i],
   ["ai", /artificial intelligence|\bai\b/i], ["depin", /depin/i], ["gaming", /gaming|gamefi/i], ["defi", /decentralized finance|\bdefi\b/i],
   ["layer2", /layer 2|\bl2\b/i], ["layer1", /layer 1|\bl1\b/i],
 ];
