@@ -350,6 +350,8 @@ index.html          home page
 crypto.html, markets.html, portfolio.html, invest.html, tax.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
 learn.html, src/learn.js   the Learn page: the way in to invest.html, library.html, articles.html and news.html (each also shows a small menu for the four)
 how-it-was-built.html, src/story-app.js, src/story-data.js, src/i18n-story.js   the case study page: text and its two dated examples (update both by hand)
+privacy.html, src/privacy-app.js, src/i18n-privacy.js   the privacy page (update it whenever the app starts to keep or send something new)
+src/visits.js       visitor statistics: Vercel Web Analytics, without cookies, with addresses cut to the page
 src/home.js, src/search.js, src/section-cards.js   the home page: one search over coins, stocks and ETFs, a live example score, the section cards
 src/coin-data.js    loads everything the crypto score needs for one coin (crypto page and home example)
 src/invest-app.js   the investing guide, calculator and backtest

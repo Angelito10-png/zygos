@@ -7,7 +7,7 @@
  */
 const VERSION = "__V__";
 const CACHE = "zygos-" + VERSION;
-const CORE = ["./", "index.html", "crypto.html", "markets.html", "portfolio.html", "invest.html", "tax.html", "compare.html", "ranking.html", "learn.html", "library.html", "how-it-was-built.html", "styles.css?v=" + VERSION, "manifest.webmanifest", "icons/icon-192.png"];
+const CORE = ["./", "index.html", "crypto.html", "markets.html", "portfolio.html", "invest.html", "tax.html", "compare.html", "ranking.html", "learn.html", "library.html", "how-it-was-built.html", "privacy.html", "styles.css?v=" + VERSION, "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -44,6 +44,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // live third-party data stays live
+  if (url.pathname.startsWith("/_vercel/")) return; // the visit counter (src/visits.js) belongs to the host
   if (req.mode === "navigate" || url.pathname.endsWith(".json") || url.pathname.endsWith(".html")) { e.respondWith(networkFirst(req)); return; }
   if (/\.(js|css|woff2|png|svg|webmanifest)$/.test(url.pathname)) e.respondWith(cacheFirst(req));
 });

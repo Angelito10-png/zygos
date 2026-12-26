@@ -7,6 +7,7 @@ Zygos is a static site (served by Vercel) with optional accounts on Supabase.
 - **AI help:** only signed-in users can ask; 15 questions per user per day and 300 per day for the whole site. The AI key never reaches the browser.
 - **Page safety:** text from outside sources (news, coin data, AI answers) is inserted as plain text, never as HTML, and links must start with `http(s)://`. A Content-Security-Policy (`deploy/vercel-site.json`) lists the only scripts and services a page may use, and other sites cannot show Zygos inside a frame.
 - **Log in code** (`src/vendor/`) is our own copy of Supabase's library, not loaded from an outside server.
+- **Visitor statistics:** Vercel Web Analytics, no cookies. Addresses are cut to the page before they are sent (`src/visits.js`), and `Referrer-Policy: strict-origin` keeps them out of the referrer, because the portfolio page's address holds the holdings.
 - **Tax calculator:** exchange files and amounts are read in the browser and are never uploaded.
 
 ## Reporting a problem
