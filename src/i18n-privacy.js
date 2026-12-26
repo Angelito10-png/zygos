@@ -10,8 +10,7 @@ const en = {
 
   pv_whoTitle: "Who is responsible",
   pv_who: "Zygos is a personal, non-commercial project by Aggelos, in Greece, who decides what data is kept and why.",
-  pv_contact: "For a question or a request about your data, open an issue on GitHub. Issues are public, so don't write your email or anything else private there.",
-  pv_contactLink: "Contact on GitHub",
+  pv_contact: "For a question or a request about your data, such as erasing your account, send an email to:",
 
   pv_browserTitle: "What stays in your browser",
   pv_browser: "Zygos saves these on your own device so that the page works the way you left it. They are not cookies. Clearing the site's data in your browser removes them.",
@@ -22,7 +21,7 @@ const en = {
 
   pv_accTitle: "If you create an account",
   pv_acc1: "Zygos then keeps your email, your password in a form nobody can read, your portfolio, watchlists, investor profile, plan, language and theme. It uses them only to log you in and to show your data on your other devices.",
-  pv_acc2: "They are stored with Supabase, in a database in Ireland, for as long as you have the account. “Delete my saved data” in the account window erases what you saved. To have the account and its email erased too, contact us as described above.",
+  pv_acc2: "They are stored with Supabase, in a database in Ireland, for as long as you have the account. “Delete my saved data” in the account window erases what you saved. To have the account and its email erased too, send an email to the address above.",
 
   pv_aiTitle: "If you ask the AI helper",
   pv_ai1: "AI answers are only for people who are logged in. Your question, the latest messages of the chat and the result on your screen, which can include your portfolio, go to Google Gemini to write the answer. Your email is not sent. Google may keep them, have people review them and use them to improve its products, so don't write personal details.",
@@ -57,8 +56,7 @@ const el = {
 
   pv_whoTitle: "Ποιος είναι υπεύθυνος",
   pv_who: "Το Zygos είναι προσωπικό, μη εμπορικό project του Aggelos, στην Ελλάδα, που αποφασίζει ποια δεδομένα κρατιούνται και γιατί.",
-  pv_contact: "Για ερώτηση ή αίτημα σχετικά με τα δεδομένα σου, άνοιξε ένα issue στο GitHub. Τα issues είναι δημόσια, οπότε μη γράψεις εκεί το email σου ή κάτι άλλο προσωπικό.",
-  pv_contactLink: "Επικοινωνία στο GitHub",
+  pv_contact: "Για ερώτηση ή αίτημα σχετικά με τα δεδομένα σου, όπως η διαγραφή του λογαριασμού σου, στείλε email στο:",
 
   pv_browserTitle: "Τι μένει στον browser σου",
   pv_browser: "Το Zygos τα αποθηκεύει στη δική σου συσκευή, για να βρίσκεις τη σελίδα όπως την άφησες. Δεν είναι cookies. Σβήνονται αν καθαρίσεις τα δεδομένα του site από τον browser.",
@@ -69,7 +67,7 @@ const el = {
 
   pv_accTitle: "Αν φτιάξεις λογαριασμό",
   pv_acc1: "Τότε το Zygos κρατάει το email σου, τον κωδικό σου σε μορφή που δεν διαβάζεται από κανέναν, το χαρτοφυλάκιο, τις λίστες παρακολούθησης, το προφίλ επενδυτή, το πλάνο, τη γλώσσα και το θέμα. Τα χρησιμοποιεί μόνο για να συνδέεσαι και να βρίσκεις τα δεδομένα σου στις άλλες συσκευές σου.",
-  pv_acc2: "Αποθηκεύονται στο Supabase, σε βάση δεδομένων στην Ιρλανδία, για όσο έχεις τον λογαριασμό. Η «Διαγραφή των αποθηκευμένων δεδομένων» στο παράθυρο του λογαριασμού σβήνει όσα έχεις αποθηκεύσει. Για να σβηστεί και ο ίδιος ο λογαριασμός με το email του, επικοινώνησε όπως γράφει πιο πάνω.",
+  pv_acc2: "Αποθηκεύονται στο Supabase, σε βάση δεδομένων στην Ιρλανδία, για όσο έχεις τον λογαριασμό. Η «Διαγραφή των αποθηκευμένων δεδομένων» στο παράθυρο του λογαριασμού σβήνει όσα έχεις αποθηκεύσει. Για να σβηστεί και ο ίδιος ο λογαριασμός με το email του, στείλε email στη διεύθυνση που γράφει πιο πάνω.",
 
   pv_aiTitle: "Αν ρωτήσεις τον βοηθό AI",
   pv_ai1: "Απαντήσεις AI παίρνουν μόνο όσοι έχουν συνδεθεί. Η ερώτησή σου, τα τελευταία μηνύματα της συνομιλίας και το αποτέλεσμα που βλέπεις στην οθόνη, που μπορεί να περιέχει το χαρτοφυλάκιό σου, στέλνονται στο Google Gemini για να γραφτεί η απάντηση. Το email σου δεν στέλνεται. Η Google μπορεί να τα κρατήσει, να τα δουν άνθρωποι και να τα χρησιμοποιήσει για να βελτιώσει τα προϊόντα της, οπότε μη γράφεις προσωπικά στοιχεία.",
