@@ -167,18 +167,16 @@ const en = {
 
   // ---- help assistant ----
   hb_open: "Ask for help", hb_title: "Zygos help", hb_close: "Close help",
-  hb_hello: "Hi! Ask me anything about the app or a term you don't understand, like P/E, FDV, DCA or why a score came out the way it did.",
-  hb_ph: "Type your question…", hb_send: "Send", hb_try: "Try:",
-  hb_thinking: "Thinking…", hb_fromHelp: "From the app's help:", hb_more: "Related:",
-  hb_noMatch: "I couldn't find that in the app's help. Try other words, or one of the suggestions.",
-  hb_loginAi: "Log in to get answers from the AI assistant, written for your exact question and what's on your screen.",
-  hb_loginBtn: "Log in",
-  hb_err_limit: (n) => `You've used today's ${n} AI questions. Here is what the app's help says:`,
-  hb_err_busy: "The AI is busy right now. Here is what the app's help says:",
-  hb_err_off: "The AI assistant isn't available right now. Here is what the app's help says:",
-  hb_err_blocked: "I can't answer that one. I can help with the app and investing terms.",
-  hb_note: "AI answers can be wrong and are not financial advice. Questions go to Google Gemini; don't include personal data.",
-  hb_aiTag: "AI", hb_left: (n) => `${n} AI questions left today`,
+  hb_hello: "Hi! Type a question about the app, investing or a word you don't understand. A few words are enough.",
+  hb_thanks: "You're welcome. Anything else?",
+  hb_ph: "Type your question…", hb_send: "Send", hb_try: "Try:", hb_more: "Related:",
+  hb_topics: "All topics", hb_pickTopic: "Choose a topic:",
+  hb_unsure: "I'm not sure I understood. Did you mean one of these?",
+  hb_noMatch: "I don't have an answer for that. Try one or two simpler words, or look through the topics.",
+  hb_err_load: "The answers couldn't load. Check your connection and try again.",
+  hb_openPage: (p) => `Open: ${p}`, hb_inLibrary: "See it in the Library",
+  hb_p_home: "Home", hb_p_markets: "Stocks & ETFs", hb_p_portfolio: "Portfolio", hb_p_compare: "Compare", hb_p_ranking: "Coin ranking",
+  hb_note: "Ready-made answers, no AI. Your question stays in this browser. Not financial advice.",
 };
 
 const el = {
@@ -336,18 +334,16 @@ const el = {
   b_loading: "Φόρτωση τιμών…",
 
   hb_open: "Βοήθεια", hb_title: "Βοηθός Zygos", hb_close: "Κλείσιμο βοηθού",
-  hb_hello: "Γεια! Ρώτα με ό,τι θες για την εφαρμογή ή για έναν όρο που δεν καταλαβαίνεις, όπως P/E, FDV, DCA ή γιατί βγήκε έτσι ένας βαθμός.",
-  hb_ph: "Γράψε την ερώτησή σου…", hb_send: "Αποστολή", hb_try: "Δοκίμασε:",
-  hb_thinking: "Σκέφτομαι…", hb_fromHelp: "Από τη βοήθεια της εφαρμογής:", hb_more: "Σχετικά:",
-  hb_noMatch: "Δεν το βρήκα στη βοήθεια της εφαρμογής. Δοκίμασε με άλλα λόγια ή μία από τις προτάσεις.",
-  hb_loginAi: "Συνδέσου για να παίρνεις απαντήσεις από τον βοηθό AI, γραμμένες για τη δική σου ερώτηση και ό,τι βλέπεις στην οθόνη.",
-  hb_loginBtn: "Σύνδεση",
-  hb_err_limit: (n) => `Χρησιμοποίησες τις ${n} ερωτήσεις AI για σήμερα. Να τι λέει η βοήθεια της εφαρμογής:`,
-  hb_err_busy: "Το AI είναι απασχολημένο αυτή τη στιγμή. Να τι λέει η βοήθεια της εφαρμογής:",
-  hb_err_off: "Ο βοηθός AI δεν είναι διαθέσιμος αυτή τη στιγμή. Να τι λέει η βοήθεια της εφαρμογής:",
-  hb_err_blocked: "Σε αυτό δεν μπορώ να απαντήσω. Μπορώ να βοηθήσω με την εφαρμογή και τους επενδυτικούς όρους.",
-  hb_note: "Οι απαντήσεις AI μπορεί να έχουν λάθη και δεν είναι επενδυτική συμβουλή. Οι ερωτήσεις πάνε στο Google Gemini· μη γράφεις προσωπικά στοιχεία.",
-  hb_aiTag: "AI", hb_left: (n) => `Απομένουν ${n} ερωτήσεις AI για σήμερα`,
+  hb_hello: "Γεια! Γράψε μια ερώτηση για την εφαρμογή, τις επενδύσεις ή μια λέξη που δεν καταλαβαίνεις. Λίγες λέξεις αρκούν.",
+  hb_thanks: "Παρακαλώ! Κάτι άλλο;",
+  hb_ph: "Γράψε την ερώτησή σου…", hb_send: "Αποστολή", hb_try: "Δοκίμασε:", hb_more: "Σχετικά:",
+  hb_topics: "Όλα τα θέματα", hb_pickTopic: "Διάλεξε θέμα:",
+  hb_unsure: "Δεν είμαι σίγουρος ότι κατάλαβα. Μήπως εννοείς κάτι από αυτά;",
+  hb_noMatch: "Δεν έχω απάντηση για αυτό. Δοκίμασε μία ή δύο πιο απλές λέξεις ή δες τα θέματα.",
+  hb_err_load: "Οι απαντήσεις δεν φόρτωσαν. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
+  hb_openPage: (p) => `Άνοιξε: ${p}`, hb_inLibrary: "Δες το στη Βιβλιοθήκη",
+  hb_p_home: "Αρχική", hb_p_markets: "Μετοχές & ETF", hb_p_portfolio: "Χαρτοφυλάκιο", hb_p_compare: "Σύγκριση", hb_p_ranking: "Κατάταξη νομισμάτων",
+  hb_note: "Έτοιμες απαντήσεις, χωρίς AI. Η ερώτησή σου μένει σε αυτόν τον browser. Δεν είναι επενδυτική συμβουλή.",
 };
 
 Object.assign(LANGS.en, en);

@@ -23,9 +23,9 @@ const en = {
   pv_acc1: "Zygos then keeps your email, your password in a form nobody can read, your portfolio, watchlists, investor profile, plan, language and theme. It uses them only to log you in and to show your data on your other devices.",
   pv_acc2: "They are stored with Supabase, in a database in Ireland, for as long as you have the account. “Delete my saved data” in the account window erases what you saved. To have the account and its email erased too, send an email to the address above.",
 
-  pv_aiTitle: "If you ask the AI helper",
-  pv_ai1: "AI answers are only for people who are logged in. Your question, the latest messages of the chat and the result on your screen, which can include your portfolio, go to Google Gemini to write the answer. Your email is not sent. Google may keep them, have people review them and use them to improve its products, so don't write personal details.",
-  pv_ai2: "Zygos doesn't save the chat. It keeps only how many questions you asked each day, for the daily limit.",
+  pv_aiTitle: "If you use the helper",
+  pv_ai1: "The “?” helper answers from ready-made texts. The search runs in your browser, so your question isn't sent or saved anywhere. No AI is involved.",
+  pv_ai2: "Until 26 December 2026 it also gave AI answers to people who were logged in, written by Google Gemini. From that time Zygos still has only how many questions each account asked per day, and this is erased together with the account.",
 
   pv_statTitle: "Visitor statistics",
   pv_stat1: "Vercel Web Analytics counts visits without cookies. It records the page, the site you came from, the time, your approximate location (country, region, city) and the type of device, browser and system.",
@@ -38,10 +38,10 @@ const en = {
   pv_o2Txt: "give the coin's price, logo, code activity, contract check and market mood.",
   pv_o3Txt: "shows the live price chart on stock pages. It also receives the page's address and the stock. TradingView says its charts set no cookies.",
   pv_o4Txt: "gives stock prices, only if you add your own key.",
-  pv_othUs: "Some of these companies, and Google, are outside the European Union, mostly in the United States, so data may be handled there.",
+  pv_othUs: "Some of these companies are outside the European Union, mostly in the United States, so data may be handled there.",
 
   pv_rightsTitle: "Your rights",
-  pv_rights1: "You can ask to see, correct, receive or erase your data, or object to its use. The account data and AI questions are used to give you the service you asked for. The statistics and technical logs are used because the project has a legitimate interest in knowing whether the site works and is visited.",
+  pv_rights1: "You can ask to see, correct, receive or erase your data, or object to its use. The account data is used to give you the service you asked for. The statistics and technical logs are used because the project has a legitimate interest in knowing whether the site works and is visited.",
   pv_rights2: "If you think your data is not handled properly, you can complain to the Hellenic Data Protection Authority.",
   pv_dpa: "Hellenic Data Protection Authority",
   pv_change: "If ads, cookies or a new service that receives your data are ever added, this page will change first.",
@@ -69,9 +69,9 @@ const el = {
   pv_acc1: "Τότε το Zygos κρατάει το email σου, τον κωδικό σου σε μορφή που δεν διαβάζεται από κανέναν, το χαρτοφυλάκιο, τις λίστες παρακολούθησης, το προφίλ επενδυτή, το πλάνο, τη γλώσσα και το θέμα. Τα χρησιμοποιεί μόνο για να συνδέεσαι και να βρίσκεις τα δεδομένα σου στις άλλες συσκευές σου.",
   pv_acc2: "Αποθηκεύονται στο Supabase, σε βάση δεδομένων στην Ιρλανδία, για όσο έχεις τον λογαριασμό. Η «Διαγραφή των αποθηκευμένων δεδομένων» στο παράθυρο του λογαριασμού σβήνει όσα έχεις αποθηκεύσει. Για να σβηστεί και ο ίδιος ο λογαριασμός με το email του, στείλε email στη διεύθυνση που γράφει πιο πάνω.",
 
-  pv_aiTitle: "Αν ρωτήσεις τον βοηθό AI",
-  pv_ai1: "Απαντήσεις AI παίρνουν μόνο όσοι έχουν συνδεθεί. Η ερώτησή σου, τα τελευταία μηνύματα της συνομιλίας και το αποτέλεσμα που βλέπεις στην οθόνη, που μπορεί να περιέχει το χαρτοφυλάκιό σου, στέλνονται στο Google Gemini για να γραφτεί η απάντηση. Το email σου δεν στέλνεται. Η Google μπορεί να τα κρατήσει, να τα δουν άνθρωποι και να τα χρησιμοποιήσει για να βελτιώσει τα προϊόντα της, οπότε μη γράφεις προσωπικά στοιχεία.",
-  pv_ai2: "Το Zygos δεν αποθηκεύει τη συνομιλία. Κρατάει μόνο πόσες ερωτήσεις έκανες κάθε μέρα, για το ημερήσιο όριο.",
+  pv_aiTitle: "Αν χρησιμοποιήσεις τον βοηθό",
+  pv_ai1: "Ο βοηθός «?» απαντά από έτοιμα κείμενα. Η αναζήτηση γίνεται στον browser σου, οπότε η ερώτησή σου δεν στέλνεται και δεν αποθηκεύεται πουθενά. Δεν υπάρχει AI πίσω του.",
+  pv_ai2: "Έως τις 26 Δεκεμβρίου 2026 έδινε και απαντήσεις AI σε όσους είχαν συνδεθεί, γραμμένες από το Google Gemini. Από τότε το Zygos έχει ακόμα μόνο πόσες ερωτήσεις έκανε κάθε λογαριασμός τη μέρα, και αυτό σβήνεται μαζί με τον λογαριασμό.",
 
   pv_statTitle: "Στατιστικά επισκέψεων",
   pv_stat1: "Το Vercel Web Analytics μετράει τις επισκέψεις χωρίς cookies. Καταγράφει τη σελίδα, το site από το οποίο ήρθες, την ώρα, την τοποθεσία σου κατά προσέγγιση (χώρα, περιφέρεια, πόλη) και το είδος της συσκευής, του browser και του λειτουργικού.",
@@ -84,10 +84,10 @@ const el = {
   pv_o2Txt: "δίνουν την τιμή, το λογότυπο, τη δραστηριότητα στον κώδικα, τον έλεγχο συμβολαίου και το κλίμα της αγοράς για τα νομίσματα.",
   pv_o3Txt: "δείχνει το ζωντανό γράφημα τιμής στις σελίδες των μετοχών. Λαμβάνει και τη διεύθυνση της σελίδας και τη μετοχή. Το TradingView αναφέρει ότι τα γραφήματά του δεν βάζουν cookies.",
   pv_o4Txt: "δίνει τιμές μετοχών, μόνο αν βάλεις δικό σου κλειδί.",
-  pv_othUs: "Κάποιες από αυτές τις εταιρείες, και η Google, βρίσκονται εκτός Ευρωπαϊκής Ένωσης, κυρίως στις ΗΠΑ, οπότε τα δεδομένα μπορεί να υποβάλλονται σε επεξεργασία εκεί.",
+  pv_othUs: "Κάποιες από αυτές τις εταιρείες βρίσκονται εκτός Ευρωπαϊκής Ένωσης, κυρίως στις ΗΠΑ, οπότε τα δεδομένα μπορεί να υποβάλλονται σε επεξεργασία εκεί.",
 
   pv_rightsTitle: "Τα δικαιώματά σου",
-  pv_rights1: "Μπορείς να ζητήσεις να δεις, να διορθώσεις, να πάρεις ή να σβήσεις τα δεδομένα σου, ή να αντιταχθείς στη χρήση τους. Τα στοιχεία του λογαριασμού και οι ερωτήσεις στον βοηθό AI χρησιμοποιούνται για να σου δοθεί η υπηρεσία που ζήτησες. Τα στατιστικά και τα τεχνικά αρχεία καταγραφής χρησιμοποιούνται επειδή το project έχει έννομο συμφέρον να ξέρει αν το site λειτουργεί και αν έχει επισκέψεις.",
+  pv_rights1: "Μπορείς να ζητήσεις να δεις, να διορθώσεις, να πάρεις ή να σβήσεις τα δεδομένα σου, ή να αντιταχθείς στη χρήση τους. Τα στοιχεία του λογαριασμού χρησιμοποιούνται για να σου δοθεί η υπηρεσία που ζήτησες. Τα στατιστικά και τα τεχνικά αρχεία καταγραφής χρησιμοποιούνται επειδή το project έχει έννομο συμφέρον να ξέρει αν το site λειτουργεί και αν έχει επισκέψεις.",
   pv_rights2: "Αν πιστεύεις ότι τα δεδομένα σου δεν αντιμετωπίζονται σωστά, μπορείς να κάνεις καταγγελία στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα.",
   pv_dpa: "Αρχή Προστασίας Δεδομένων",
   pv_change: "Αν κάποτε προστεθούν διαφημίσεις, cookies ή νέα υπηρεσία που λαμβάνει δεδομένα σου, πρώτα θα αλλάξει αυτή η σελίδα.",

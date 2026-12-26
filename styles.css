@@ -513,8 +513,6 @@ a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hb-msg.hb-bot { align-self: flex-start; background: var(--sunk); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
 .hb-msg .hb-lead { color: var(--muted); font-size: 0.84rem; }
 .hb-msg .linkbtn { margin: 0; font-size: inherit; }
-.hb-meta { margin-top: 6px; font-size: 0.74rem; }
-.hb-tag { display: inline-block; padding: 0 6px; border-radius: var(--r-s); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .hb-more, .hb-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 0.8rem; }
 .hb-chips { padding: 0 14px 8px; margin: 0; }
 .hb-chip { font: inherit; font-size: 0.78rem; text-align: left; padding: 4px 10px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
