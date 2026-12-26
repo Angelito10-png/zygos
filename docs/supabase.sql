@@ -32,38 +32,7 @@ alter table public.user_data add constraint user_data_size check (octet_length(d
 -- Make the Data API see the change right away.
 notify pgrst, 'reload schema';
 
--- ---------------------------------------------------------------- help assistant (AI)
--- How many questions each user asked today, so the free AI quota isn't used up by one person.
-create table if not exists public.ai_usage (
-  user_id uuid not null references auth.users (id) on delete cascade,
-  day date not null default current_date,
-  count int not null default 0,
-  primary key (user_id, day)
-);
-alter table public.ai_usage enable row level security; -- no policies: only the function below touches it
-
--- Adds one question for the signed-in user and returns today's total.
--- There is also a site-wide cap of 300 questions a day, so many throwaway accounts can't use up
--- the free AI quota: over it, the function returns a huge number and the "ask" function answers "limit".
-create or replace function public.bump_ai_usage() returns int
-language plpgsql security definer set search_path = public as $$
-declare n int; total int;
-begin
-  if auth.uid() is null then raise exception 'not signed in'; end if;
-  select coalesce(sum(count), 0) into total from public.ai_usage where day = current_date;
-  if total >= 300 then return 2147483647; end if;
-  -- A user at the daily limit (15, as in the "ask" function) is not counted further, so one account
-  -- can't use up the site-wide 300 by calling this again and again.
-  insert into public.ai_usage as u (user_id, day, count) values (auth.uid(), current_date, 1)
-  on conflict (user_id, day) do update set count = u.count + 1 where u.count < 15
-  returning u.count into n;
-  return coalesce(n, 16);
-end $$;
-revoke all on function public.bump_ai_usage() from public, anon;
-grant execute on function public.bump_ai_usage() to authenticated;
-
 -- Visitors and signed-in users never need these; Supabase grants them by default. TRUNCATE ignores row-level security.
-revoke all on public.ai_usage from anon, authenticated;
 revoke truncate, references, trigger on public.user_data from authenticated;
 
 notify pgrst, 'reload schema';

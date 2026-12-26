@@ -1,24 +1,20 @@
 /**
  * Help assistant: a "?" button on every page that opens a small chat.
- * - Signed in (and accounts on): the question, what is on screen and the matching help entries
- *   go to the "ask" Supabase Edge Function, which asks the AI and enforces a daily limit.
- * - Otherwise, or if the AI is unavailable: the best matching entries of the app's own help
- *   (help-kb.js) are shown, so the assistant always answers something useful.
+ * It answers from ready texts only (help-kb.js, help-faq.js and the Library's glossary), found by help-search.js.
+ * There is no AI behind it: the question is searched in the browser and never leaves it.
  */
 import { t, getLang } from "./i18n.js?v=__V__";
 import "./i18n-site.js?v=__V__";
-// The help text (about 40 KB) loads only when the visitor first opens the assistant.
+// The answers and their search load only when the visitor first opens the assistant.
 let kbMod = null;
-const loadKb = () => (kbMod ||= import("./help-kb.js?v=__V__"));
-import { accountsEnabled } from "./config.js?v=__V__";
-import { getClient, signedInUser, openAccount } from "./account.js?v=__V__";
+const loadKb = () => (kbMod ||= import("./help-search.js?v=__V__").catch((e) => { kbMod = null; throw e; }));
 
 /* ---------------------------------------------------------------- pure helpers (unit-tested) */
 
 /** Which section the visitor is on. */
 export function pageKey(path) {
   const f = String(path || "").split("/").pop() || "index.html";
-  return { "": "home", "index.html": "home", "crypto.html": "crypto", "markets.html": "markets", "portfolio.html": "portfolio", "invest.html": "invest", "tax.html": "tax" }[f] || "home";
+  return { "": "home", "index.html": "home", "crypto.html": "crypto", "markets.html": "markets", "portfolio.html": "portfolio", "invest.html": "invest", "tax.html": "tax", "ranking.html": "crypto", "compare.html": "crypto" }[f] || "home";
 }
 
 /**
@@ -42,14 +38,6 @@ export function parseAnswer(text) {
   return blocks.filter(Boolean).map((b) => (b.type === "p" ? { type: "p", items: [b.items.flat()] } : b));
 }
 
-/** What the visitor sees, as short text for the AI (the result panel or calculator output).
- * The tax page is left out on purpose: it promises that its amounts stay in the browser. */
-export function screenText(doc, max = 2200) {
-  const pick = ["#result", "#calcOut", "#btBody"].map((s) => doc.querySelector(s)).filter(Boolean);
-  const text = pick.map((n) => (n.innerText || n.textContent || "")).join("\n").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
-  return text.slice(0, max);
-}
-
 /* ---------------------------------------------------------------- UI */
 
 const h = (tag, attrs, ...kids) => {
@@ -63,8 +51,7 @@ const richText = (text) => parseAnswer(text).map((b) => {
   return b.type === "p" ? h("p", {}, runs(b.items[0])) : h(b.type, {}, ...b.items.map((it) => h("li", {}, runs(it))));
 });
 
-let panel = null, log = null, input = null, sendBtn = null, chips = null, busy = false;
-const history = []; // [{ role: "user" | "model", text }]
+let panel = null, log = null, input = null, chips = null;
 
 function addMsg(who, ...content) {
   const m = h("div", { class: "hb-msg " + who }, ...content);
@@ -73,83 +60,71 @@ function addMsg(who, ...content) {
   return m;
 }
 
-function kbAnswer(matches, lead) {
-  if (!matches.length) return [h("p", {}, t("hb_noMatch"))];
-  const [best, ...rest] = matches;
-  return [
-    lead ? h("p", { class: "hb-lead" }, lead) : null,
+const chip = (label, onClick) => {
+  const b = h("button", { type: "button", class: "hb-chip" }, label);
+  b.addEventListener("click", onClick);
+  return b;
+};
+const topicsChip = () => chip(t("hb_topics"), () => showTopics());
+
+/** One answer: its question, the text, a link to the page it talks about, and related questions. */
+function showAnswer(best, rest = []) {
+  const m = addMsg("hb-bot",
     h("p", {}, h("b", {}, best.q)), ...richText(best.a),
-    rest.length ? h("div", { class: "hb-more" }, h("span", { class: "muted" }, t("hb_more")), ...rest.map((x) => {
-      const b = h("button", { type: "button", class: "hb-chip" }, x.q);
-      b.addEventListener("click", () => ask(x.q));
-      return b;
-    })) : null,
-  ];
+    best.example ? h("p", { class: "hb-lead" }, h("b", {}, t("lib_example") + ": "), best.example) : null,
+    best.to && !isHere(best.to) ? h("p", {}, h("a", { href: root + best.to }, best.kind === "term" ? t("hb_inLibrary") : t("hb_openPage", pageName(best.to)))) : null,
+    h("div", { class: "hb-more" }, rest.length ? h("span", { class: "muted" }, t("hb_more")) : null, ...rest.map((x) => chip(x.q, () => { addMsg("hb-me", x.q); showAnswer(x); })), topicsChip()));
+  toStart(m);
 }
 
-function loginNudge() {
-  const b = h("button", { type: "button", class: "linkbtn" }, t("hb_loginBtn"));
-  b.addEventListener("click", () => openAccount("login"));
-  return h("p", { class: "hb-nudge muted" }, t("hb_loginAi"), " ", b);
+/** A long answer is read from its first line, so the log scrolls to where it starts. */
+function toStart(m) { log.scrollTop = m.offsetTop - log.offsetTop - 12; }
+
+// Pages in subfolders (articles, comparisons) load this file from the site's root, so links start there too.
+const root = typeof document === "undefined" ? "" : new URL("../", import.meta.url).href;
+const PAGE_NAMES = { "index.html": "hb_p_home", "crypto.html": "nav_crypto", "markets.html": "hb_p_markets", "portfolio.html": "hb_p_portfolio", "invest.html": "nav_invest", "tax.html": "nav_tax", "learn.html": "nav_learn", "library.html": "nav_library", "news.html": "nav_news", "compare.html": "hb_p_compare", "ranking.html": "hb_p_ranking", "privacy.html": "privacy", "how-it-was-built.html": "howBuilt" };
+const pageName = (to) => t(PAGE_NAMES[to.split("#")[0]] || "hb_p_home");
+const isHere = (to) => !to.includes("#") && new URL(to, root).pathname === location.pathname;
+
+async function showTopics() {
+  const { TOPICS, answer } = await loadKb();
+  const lang = getLang();
+  const box = h("div", { class: "hb-more" }, h("span", { class: "muted" }, t("hb_pickTopic")), ...TOPICS.map((topic) => chip(topic[lang] || topic.en, () => {
+    addMsg("hb-me", topic[lang] || topic.en);
+    const m = addMsg("hb-bot", h("div", { class: "hb-more" }, ...topic.ids.map((id) => answer(id, lang)).filter(Boolean).map((x) => chip(x.q, () => { addMsg("hb-me", x.q); showAnswer(x); })), topicsChip()));
+    toStart(m);
+  })));
+  addMsg("hb-bot", box);
 }
 
 async function ask(question) {
-  question = String(question || "").trim().slice(0, 500);
-  if (!question || busy) return;
+  question = String(question || "").trim().slice(0, 300);
+  if (!question) return;
   const lang = getLang();
   addMsg("hb-me", question);
   input.value = "";
   chips.hidden = true;
-  const { searchKb } = await loadKb();
-  const matches = searchKb(question, lang, 3);
-  const user = accountsEnabled() ? signedInUser() : null;
-  if (!user) {
-    addMsg("hb-bot", ...kbAnswer(matches), accountsEnabled() ? loginNudge() : null);
-    return;
-  }
-  busy = true; sendBtn.disabled = true;
-  const wait = addMsg("hb-bot hb-pending", h("p", { class: "muted" }, t("hb_thinking")));
-  let lead = t("hb_err_off"), why = "network";
-  try {
-    const sb = await getClient();
-    const { data, error } = await sb.functions.invoke("ask", {
-      body: { q: question, lang, page: pageKey(location.pathname), context: screenText(document), kb: searchKb(question, lang, 4).map(({ q, a }) => ({ q, a })), history: history.slice(-6) },
-    });
-    let payload = data;
-    if (error) why = (error.context && error.context.status) ? "http " + error.context.status : (error.name || "error");
-    if (error && error.context && typeof error.context.json === "function") { try { payload = await error.context.json(); } catch { /* not JSON */ } }
-    if (payload && payload.answer) {
-      wait.remove();
-      const left = payload.limit && payload.used ? Math.max(0, payload.limit - payload.used) : null;
-      addMsg("hb-bot hb-ai", ...richText(payload.answer), h("div", { class: "hb-meta muted" }, h("span", { class: "hb-tag" }, t("hb_aiTag")), left !== null ? " " + t("hb_left", left) : ""));
-      history.push({ role: "user", text: question }, { role: "model", text: payload.answer });
-      return;
-    }
-    const code = payload && payload.error;
-    if (code) why = String(code) + (payload.status ? " " + payload.status : "") + (payload.reason ? " " + payload.reason : "");
-    if (code === "limit") lead = t("hb_err_limit", payload.limit || 15);
-    else if (code === "busy") lead = t("hb_err_busy");
-    else if (code === "blocked") { wait.remove(); addMsg("hb-bot", h("p", {}, t("hb_err_blocked"))); return; }
-  } catch { /* network or function missing: fall back to the help text */ } finally { busy = false; sendBtn.disabled = false; }
-  wait.remove();
-  if (lead === t("hb_err_off")) lead += " [" + why + "]";
-  addMsg("hb-bot", ...kbAnswer(matches, matches.length ? lead : null));
+  let kb;
+  try { kb = await loadKb(); } catch { addMsg("hb-bot", h("p", {}, t("hb_err_load"))); return; }
+  const talk = kb.smallTalk(question);
+  if (talk) { addMsg("hb-bot", h("p", {}, t("hb_" + talk)), h("div", { class: "hb-more" }, topicsChip())); return; }
+  const found = kb.search(question, lang, 4, pageKey(location.pathname));
+  if (!found.length) { addMsg("hb-bot", h("p", {}, t("hb_noMatch")), h("div", { class: "hb-more" }, topicsChip())); return; }
+  const [best, ...rest] = found;
+  if (best.score >= kb.SURE) showAnswer(best, rest);
+  else addMsg("hb-bot", h("p", {}, t("hb_unsure")), h("div", { class: "hb-more" }, ...found.map((x) => chip(x.q, () => { addMsg("hb-me", x.q); showAnswer(x); })), topicsChip()));
 }
 
 async function renderChips() {
   const { starters } = await loadKb();
-  chips.replaceChildren(h("span", { class: "muted" }, t("hb_try")), ...starters(pageKey(location.pathname), getLang()).map((q) => {
-    const b = h("button", { type: "button", class: "hb-chip" }, q);
-    b.addEventListener("click", () => ask(q));
-    return b;
-  }));
+  chips.replaceChildren(h("span", { class: "muted" }, t("hb_try")), ...starters(pageKey(location.pathname), getLang()).map((x) => chip(x.q, () => { chips.hidden = true; addMsg("hb-me", x.q); showAnswer(x); })), topicsChip());
 }
 
 function build() {
   const fab = h("button", { type: "button", class: "hb-fab", "aria-haspopup": "dialog", "aria-expanded": "false", title: t("hb_open"), "aria-label": t("hb_open") }, h("span", { "aria-hidden": "true" }, "?"));
   log = h("div", { class: "hb-log", role: "log", "aria-live": "polite" });
-  input = h("input", { type: "text", class: "hb-in", maxlength: "500", autocomplete: "off", placeholder: t("hb_ph"), "aria-label": t("hb_ph") });
-  sendBtn = h("button", { type: "submit", class: "primary hb-send", "aria-label": t("hb_send") }, "↑");
+  input = h("input", { type: "text", class: "hb-in", maxlength: "300", autocomplete: "off", placeholder: t("hb_ph"), "aria-label": t("hb_ph") });
+  const sendBtn = h("button", { type: "submit", class: "primary hb-send", "aria-label": t("hb_send") }, "↑");
   chips = h("div", { class: "hb-chips" });
   const form = h("form", { class: "hb-form" }, input, sendBtn);
   form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
@@ -159,7 +134,7 @@ function build() {
     log, chips, form, h("p", { class: "hb-note muted" }, t("hb_note")));
   const toggle = (open) => {
     panel.hidden = !open; fab.setAttribute("aria-expanded", String(open)); fab.classList.toggle("on", open);
-    if (open) { if (!log.childElementCount) { addMsg("hb-bot", h("p", {}, t("hb_hello"))); renderChips(); } input.focus(); }
+    if (open) { if (!log.childElementCount) { addMsg("hb-bot", h("p", {}, t("hb_hello"))); renderChips().catch(() => { chips.hidden = true; }); } input.focus(); }
   };
   fab.addEventListener("click", () => toggle(panel.hidden));
   x.addEventListener("click", () => { toggle(false); fab.focus(); });
@@ -168,7 +143,7 @@ function build() {
   // labels follow the language toggle
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setTimeout(() => {
     fab.title = fab.ariaLabel = t("hb_open"); input.placeholder = t("hb_ph"); panel.querySelector(".hb-head b").textContent = t("hb_title");
-    panel.querySelector(".hb-note").textContent = t("hb_note"); if (!chips.hidden) renderChips();
+    panel.querySelector(".hb-note").textContent = t("hb_note"); if (!chips.hidden) renderChips().catch(() => {});
   })));
 }
 

@@ -21,7 +21,7 @@
 | ![Factor breakdown](docs/media/crypto-factors.png) **Every factor explained**: sub-score, weight and the raw numbers | ![Score backtest](docs/media/score-backtest.png) **Did high scores pay off?** The score tested on the past year |
 | ![A stock scored for a defensive investor](docs/media/stocks.png) **Stocks & ETFs**: SEC filings and prices | ![Portfolio analyst](docs/media/portfolio.png) **Portfolio**: what works, what doesn't, what to fix |
 | ![Portfolio history against the S&P 500](docs/media/portfolio-history.png) **How the mix did** against the S&P 500 | ![Monthly investing calculator](docs/media/invest.png) **How to invest**: calculator and backtest |
-| ![Help assistant](docs/media/help-assistant.png) **Help assistant**: the app's own help, plus AI answers when signed in | ![Greek, dark theme](docs/media/dark-greek.png) **Greek and dark mode** |
+| ![Help assistant](docs/media/help-assistant.png) **Help assistant**: ready answers to visitors' questions | ![Greek, dark theme](docs/media/dark-greek.png) **Greek and dark mode** |
 
 <p align="center"><img src="docs/media/phone.png" width="300" alt="Zygos on a phone"></p>
 
@@ -37,7 +37,7 @@ How it was built, in one page: [the problem, the decisions and the limits](https
 - **Portfolio analyst.** Rule-based and unit-tested. It looks through funds into their holdings, measures volatility from the covariance of weekly returns, flags concentration, overlap and fees, and charts today's mix against the S&P 500 over 1, 3 or 5 years.
 - **Monte Carlo risk.** 5,000 simulated futures for the portfolio, with correlated, fat-tailed shocks: bad, middle and good scenario, VaR and CVaR, and every assumption open to change.
 - **Learn to invest.** Strategies in plain words, a monthly-investing calculator, and a backtest of monthly investing on real fund prices.
-- **Help assistant.** A "?" on every page answers from the app's own bilingual help text. Signed-in users get AI answers through a Supabase Edge Function that keeps the key server-side, grounds answers in the help text and the page on screen, refuses buy or sell advice, and limits each user to a set number of questions a day.
+- **Help assistant.** A "?" on every page answers from about 120 ready texts and the 98 terms of the Library, in English and Greek. The search runs in the browser and copes with Greek endings, Greek typed in Latin letters and small typing mistakes. No AI, and no question leaves the page.
 - **Accounts.** Optional email sign-in (Supabase, row-level security) syncs the portfolio, watchlists and plans across devices.
 - **Fair value for stocks.** A two-stage discounted cash flow model on each company's SEC filings gives a cautious, base and optimistic value per share; type the price and see where it sits. Banks use earnings, heavy-investment years meet halfway between earnings and cash flow, and every assumption is shown.
 - **Contract safety for tokens.** Tokens on Ethereum, BNB Chain, Base, Arbitrum, Polygon and other EVM chains are checked live with GoPlus Security for honeypots, trading taxes, unpublished code and owner powers. Serious findings become red flags and cap the score.
@@ -56,7 +56,7 @@ Longer pieces in Greek live in [`articles/`](articles/) as Markdown files, each 
 flowchart LR
   subgraph Browser["Browser: static site, plain ES modules"]
     UI["Pages<br/>crypto · stocks · portfolio · invest"] --> ENG["Pure engines<br/>engine.js · markets-engine.js<br/>analyst.js · backtest.js · dca.js"]
-    UI --> HB["Help assistant<br/>helpbot.js + help-kb.js"]
+    UI --> HB["Help assistant<br/>helpbot.js + help-search.js"]
   end
   subgraph Build["GitHub Actions: deploy every push and every 3 hours"]
     SEC["fetch-markets.mjs<br/>SEC EDGAR filings"] --> MJ[(markets.json)]
@@ -68,10 +68,9 @@ flowchart LR
   UI -- "live, keyless" --> CG["CoinGecko · GitHub · alternative.me · GoPlus"]
   UI -- "visitor's own key" --> AV["Alpha Vantage prices"]
   UI -- "sign-in, sync" --> SB["Supabase<br/>Auth + Postgres (RLS)"]
-  HB -- "signed in" --> FN["Edge Function ask<br/>daily limit"] --> AI["Cloudflare Workers AI"]
 ```
 
-The scoring engines are pure functions with no DOM or network access, so every rule is unit-tested in Node. The pages only render what the engines return. Secrets never reach the browser: the SEC contact and the CryptoPanic key live in repository secrets used by the build, and the AI key lives in the Edge Function's secrets.
+The scoring engines are pure functions with no DOM or network access, so every rule is unit-tested in Node. The pages only render what the engines return. Secrets never reach the browser: the SEC contact and the CryptoPanic key live in repository secrets used by the build.
 
 ## Data sources and their limits
 
@@ -86,14 +85,13 @@ The scoring engines are pure functions with no DOM or network access, so every r
 | DefiLlama | Deposits (TVL), fees and revenue of DeFi protocols and chains | Free, no key; built into `defi.json` by the deploy job | Its full lists are megabytes, so the build boils them down to one small record per coin; if DefiLlama is down, the last published file is kept |
 | GoPlus Security | Token contract safety checks | Free public API, from the browser | A few calls a minute without a key: answers are cached for 6 hours; when it doesn't answer, the panel says so and the score is unchanged |
 | RSS feeds, CryptoPanic | Headlines | Built into `news.json` | CryptoPanic blocks GitHub's servers, so the RSS feeds carry the hosted demo |
-| Supabase | Accounts, sync, AI question counts | Free tier | Row-level security; the AI key stays in an Edge Function secret |
-| Cloudflare Workers AI | AI answers in the help assistant | Free plan, server-side only | 10,000 "neurons" a day, roughly 150 to 200 questions, then requests fail instead of being charged; daily limit per user; the app falls back to its own help text |
+| Supabase | Accounts, sync | Free tier | Row-level security |
 
 ## Tech stack
 
 - **Front end:** HTML, CSS and plain JavaScript ES modules. No framework, no bundler, no chart library: the radar chart, line charts and score dial are hand-built SVG.
 - **Build and hosting:** GitHub Actions builds the site and the data snapshots; Vercel serves it.
-- **Back end:** Supabase (Auth, Postgres with row-level security, an Edge Function in TypeScript).
+- **Back end:** Supabase (Auth, Postgres with row-level security).
 - **Quality:** 81 unit tests with Node's built-in test runner. Browser checks with Playwright, and Lighthouse reports from the media workflow ([latest results](docs/media/lighthouse.md)).
 - **Accessibility:** Lighthouse accessibility 100 on every page:
   - contrast checked for both themes;
@@ -121,7 +119,7 @@ The crypto section and the investing guide work straight away. Two sections need
 - **The ranking and score history** need `ranking.json` and `history/`. Check out the `data` branch next to the project and run `node scripts/build-scores.mjs <that folder> .`
 - **The score backtest** needs `backtest.json`. Build it with `node scripts/fetch-backtest.mjs backtest.json`, which takes a few minutes.
 
-Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assistant](#help-assistant).
+Accounts are optional; see [Accounts](#accounts).
 
 # In detail
 
@@ -328,18 +326,12 @@ Log in and sign up use [Supabase](https://supabase.com) (free tier): email and p
 
 A "?" button on every page opens a small chat for questions about the app and its terms ("what is FDV?", "why is this score 5.2?", "is it better to invest all at once?").
 
-- **Always works:** the app carries its own help text (`src/help-kb.js`, about 30 checked explanations in English and Greek). Without AI, the best matches are shown as the answer, with related questions to tap.
-- **With AI (signed-in users):** the question goes to a Supabase Edge Function (`supabase/functions/ask/index.ts`) together with what is on screen and the matching help entries, so answers are about Zygos and the numbers the user is looking at. The function checks the user's session, counts questions in the database (15 a day each by default) and calls Cloudflare Workers AI (free plan, the open model Gemma 4 26B). The AI key is a function secret and never reaches the browser.
-- **Guard rails:** the model is told to answer briefly in the user's language, to stay on the app and investing terms, and never to tell anyone to buy, sell or hold. Answers are rendered as text (bold, lists) without HTML.
+- **Ready answers only.** `src/help-kb.js` explains the app's figures and terms, `src/help-faq.js` covers visitors' other questions (how to use each page, first steps, safety, crypto tax, account), and the Library's glossary fills in the rest. Every answer exists in English and Greek and can be browsed by topic.
+- **Search.** `src/help-search.js` scores each answer by how rare the matching words are and where they match (title, keywords, text), and by whole phrases people use. It folds accents and Greek endings, matches Greek typed in Latin letters by sound ("foros" finds «φόρος»), and forgives one wrong letter in longer words. When the best match is weak, the assistant offers it as a guess instead of an answer.
+- **Private.** Nothing is sent anywhere; the search runs in the browser.
+- **No advice.** The texts describe fit and never tell anyone to buy, sell or hold. Tests check the wording, both languages and about 150 real questions.
 
-### Switching the AI on
-
-1. Create a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and stay on the free plan. Open [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai) → **Use REST API**, create a Workers AI API token and copy the token and the Account ID.
-2. Run [`docs/supabase.sql`](docs/supabase.sql) again in the SQL Editor. It adds the `ai_usage` table and the `bump_ai_usage()` function that counts questions.
-3. In Supabase, **Edge Functions → Deploy a new function → Via Editor**, name it `ask`, replace the template with [`supabase/functions/ask/index.ts`](supabase/functions/ask/index.ts) and click **Deploy function**.
-4. **Edge Functions → Secrets:** add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Optional: `ASK_DAILY_LIMIT` (default 15), `AI_MODEL` (default `@cf/google/gemma-4-26b-a4b-it`), `ALLOWED_ORIGINS` (default the Vercel site, the old GitHub Pages address and localhost).
-
-Why Cloudflare: Google's Gemini API terms allow only its paid plan for apps offered to users in the EEA. Cloudflare's terms, read in December 2026, have no such rule for its free plan, and its [data usage page](https://developers.cloudflare.com/workers-ai/platform/privacy/) says prompts and answers are not retained or used for training. The chat still tells users not to type personal data.
+Until December 2026 signed-in users also got AI answers. They were switched off: the free AI plan's terms didn't allow visitors in the EEA, and the project stays free of charges.
 
 ## Code layout
 
@@ -362,8 +354,8 @@ src/score-backtest-app.js, src/linechart.js, src/i18n-backtest.js   the backtest
 src/dca.js          monthly plan, goal, required return and backtest maths: pure functions
 src/account.js, src/config.js   accounts: Supabase sign-in, sync of saved data, settings filled at deploy
 src/i18n-site.js    English and Greek text for the home page, guide, accounts and help assistant
-src/helpbot.js, src/help-kb.js   help assistant: chat window, the app's help text and its search
-supabase/functions/ask/index.ts   Edge Function behind the AI answers (Cloudflare Workers AI, per-user daily limit)
+src/helpbot.js   help assistant: the chat window
+src/help-kb.js, src/help-faq.js, src/help-search.js   its ready answers and their search
 fonts/              self-hosted variable fonts (Literata, Commissioner, JetBrains Mono, all with Greek; SIL Open Font License)
 styles.css          design tokens (light and dark themes) and layout
 src/engine.js       crypto scoring engine: pure functions, no DOM or network
