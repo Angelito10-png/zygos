@@ -68,7 +68,7 @@ flowchart LR
   UI -- "live, keyless" --> CG["CoinGecko · GitHub · alternative.me · GoPlus"]
   UI -- "visitor's own key" --> AV["Alpha Vantage prices"]
   UI -- "sign-in, sync" --> SB["Supabase<br/>Auth + Postgres (RLS)"]
-  HB -- "signed in" --> FN["Edge Function ask<br/>daily limit"] --> GM["Google Gemini"]
+  HB -- "signed in" --> FN["Edge Function ask<br/>daily limit"] --> AI["Cloudflare Workers AI"]
 ```
 
 The scoring engines are pure functions with no DOM or network access, so every rule is unit-tested in Node. The pages only render what the engines return. Secrets never reach the browser: the SEC contact and the CryptoPanic key live in repository secrets used by the build, and the AI key lives in the Edge Function's secrets.
@@ -87,7 +87,7 @@ The scoring engines are pure functions with no DOM or network access, so every r
 | GoPlus Security | Token contract safety checks | Free public API, from the browser | A few calls a minute without a key: answers are cached for 6 hours; when it doesn't answer, the panel says so and the score is unchanged |
 | RSS feeds, CryptoPanic | Headlines | Built into `news.json` | CryptoPanic blocks GitHub's servers, so the RSS feeds carry the hosted demo |
 | Supabase | Accounts, sync, AI question counts | Free tier | Row-level security; the AI key stays in an Edge Function secret |
-| Google Gemini | AI answers in the help assistant | Free tier, server-side only | Daily limit per user; the app falls back to its own help text |
+| Cloudflare Workers AI | AI answers in the help assistant | Free plan, server-side only | 10,000 "neurons" a day, roughly 150 to 200 questions, then requests fail instead of being charged; daily limit per user; the app falls back to its own help text |
 
 ## Tech stack
 
@@ -329,17 +329,17 @@ Log in and sign up use [Supabase](https://supabase.com) (free tier): email and p
 A "?" button on every page opens a small chat for questions about the app and its terms ("what is FDV?", "why is this score 5.2?", "is it better to invest all at once?").
 
 - **Always works:** the app carries its own help text (`src/help-kb.js`, about 30 checked explanations in English and Greek). Without AI, the best matches are shown as the answer, with related questions to tap.
-- **With AI (signed-in users):** the question goes to a Supabase Edge Function (`supabase/functions/ask/index.ts`) together with what is on screen and the matching help entries, so answers are about Zygos and the numbers the user is looking at. The function checks the user's session, counts questions in the database (15 a day each by default) and calls Google Gemini (free tier, Flash-Lite). The AI key is a function secret and never reaches the browser.
+- **With AI (signed-in users):** the question goes to a Supabase Edge Function (`supabase/functions/ask/index.ts`) together with what is on screen and the matching help entries, so answers are about Zygos and the numbers the user is looking at. The function checks the user's session, counts questions in the database (15 a day each by default) and calls Cloudflare Workers AI (free plan, the open model Gemma 4 26B). The AI key is a function secret and never reaches the browser.
 - **Guard rails:** the model is told to answer briefly in the user's language, to stay on the app and investing terms, and never to tell anyone to buy, sell or hold. Answers are rendered as text (bold, lists) without HTML.
 
 ### Switching the AI on
 
-1. Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey) (no card needed).
+1. Create a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and stay on the free plan. Open [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai) → **Use REST API**, create a Workers AI API token and copy the token and the Account ID.
 2. Run [`docs/supabase.sql`](docs/supabase.sql) again in the SQL Editor. It adds the `ai_usage` table and the `bump_ai_usage()` function that counts questions.
 3. In Supabase, **Edge Functions → Deploy a new function → Via Editor**, name it `ask`, replace the template with [`supabase/functions/ask/index.ts`](supabase/functions/ask/index.ts) and click **Deploy function**.
-4. **Edge Functions → Secrets:** add `GEMINI_API_KEY` with the key. Optional: `ASK_DAILY_LIMIT` (default 15), `GEMINI_MODEL` (default `gemini-flash-lite-latest`), `ALLOWED_ORIGINS` (default the Vercel site, the old GitHub Pages address and localhost).
+4. **Edge Functions → Secrets:** add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Optional: `ASK_DAILY_LIMIT` (default 15), `AI_MODEL` (default `@cf/google/gemma-4-26b-a4b-it`), `ALLOWED_ORIGINS` (default the Vercel site, the old GitHub Pages address and localhost).
 
-Note: on Google's free tier, prompts may be used to improve Google's products, so the chat tells users not to type personal data.
+Why Cloudflare: Google's Gemini API terms allow only its paid plan for apps offered to users in the EEA. Cloudflare's terms, read in December 2026, have no such rule for its free plan, and its [data usage page](https://developers.cloudflare.com/workers-ai/platform/privacy/) says prompts and answers are not retained or used for training. The chat still tells users not to type personal data.
 
 ## Code layout
 
@@ -363,7 +363,7 @@ src/dca.js          monthly plan, goal, required return and backtest maths: pure
 src/account.js, src/config.js   accounts: Supabase sign-in, sync of saved data, settings filled at deploy
 src/i18n-site.js    English and Greek text for the home page, guide, accounts and help assistant
 src/helpbot.js, src/help-kb.js   help assistant: chat window, the app's help text and its search
-supabase/functions/ask/index.ts   Edge Function behind the AI answers (Gemini, per-user daily limit)
+supabase/functions/ask/index.ts   Edge Function behind the AI answers (Cloudflare Workers AI, per-user daily limit)
 fonts/              self-hosted variable fonts (Literata, Commissioner, JetBrains Mono, all with Greek; SIL Open Font License)
 styles.css          design tokens (light and dark themes) and layout
 src/engine.js       crypto scoring engine: pure functions, no DOM or network

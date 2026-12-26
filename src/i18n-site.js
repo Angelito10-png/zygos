@@ -177,7 +177,7 @@ const en = {
   hb_err_busy: "The AI is busy right now. Here is what the app's help says:",
   hb_err_off: "The AI assistant isn't available right now. Here is what the app's help says:",
   hb_err_blocked: "I can't answer that one. I can help with the app and investing terms.",
-  hb_note: "AI answers can be wrong and are not financial advice. Questions go to Google Gemini; don't include personal data.",
+  hb_note: "AI answers can be wrong and are not financial advice. Questions go to Cloudflare; don't include personal data.",
   hb_aiTag: "AI", hb_left: (n) => `${n} AI questions left today`,
 };
 
@@ -346,7 +346,7 @@ const el = {
   hb_err_busy: "Το AI είναι απασχολημένο αυτή τη στιγμή. Να τι λέει η βοήθεια της εφαρμογής:",
   hb_err_off: "Ο βοηθός AI δεν είναι διαθέσιμος αυτή τη στιγμή. Να τι λέει η βοήθεια της εφαρμογής:",
   hb_err_blocked: "Σε αυτό δεν μπορώ να απαντήσω. Μπορώ να βοηθήσω με την εφαρμογή και τους επενδυτικούς όρους.",
-  hb_note: "Οι απαντήσεις AI μπορεί να έχουν λάθη και δεν είναι επενδυτική συμβουλή. Οι ερωτήσεις πάνε στο Google Gemini· μη γράφεις προσωπικά στοιχεία.",
+  hb_note: "Οι απαντήσεις AI μπορεί να έχουν λάθη και δεν είναι επενδυτική συμβουλή. Οι ερωτήσεις πάνε στην Cloudflare· μη γράφεις προσωπικά στοιχεία.",
   hb_aiTag: "AI", hb_left: (n) => `Απομένουν ${n} ερωτήσεις AI για σήμερα`,
 };
 

@@ -2,16 +2,17 @@
 //
 // - Only signed-in users can call it (the user's session token is checked with Supabase Auth).
 // - Each user gets ASK_DAILY_LIMIT questions a day (counted by the SQL function bump_ai_usage).
-// - The AI key (GEMINI_API_KEY) lives in the function's secrets, never in the browser.
+// - The AI runs on Cloudflare Workers AI (free plan). Its key lives in the function's secrets, never in the browser.
 // - The page sends the question, the language, what is on screen and the matching entries of
 //   the app's own help text, so answers stay about Zygos and its terms.
 //
 // Deploy: Supabase → Edge Functions → Deploy a new function → Via Editor, name it "ask",
-// paste this file, Deploy. Secrets: Edge Functions → Secrets → GEMINI_API_KEY.
+// paste this file, Deploy. Secrets: Edge Functions → Secrets →
+// CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. Without them the page shows the app's own help text.
 // Written as plain JavaScript (valid TypeScript) in one file so it can be pasted as is.
 
-const VERSION = "v4"; // shown in the logs, to check which code is deployed
-const MODEL_DEFAULT = "gemini-flash-lite-latest"; // Google's alias for the current free Flash-Lite model
+const VERSION = "v5"; // shown in the logs, to check which code is deployed
+const MODEL_DEFAULT = "@cf/google/gemma-4-26b-a4b-it"; // open model run by Cloudflare, included in its free plan
 const LIMITS = { question: 500, context: 2500, kb: 5000, turns: 6, turnChars: 800 };
 
 const SYSTEM = `You are the help assistant inside Zygos, a free educational web app that scores cryptocurrencies, US stocks, ETFs and commodity funds from 1 to 10 for an investor profile (aggressive, defensive, long-term), checks portfolios with a rule-based analyst, and explains investing strategies with a monthly-investing (DCA) calculator.
@@ -39,7 +40,7 @@ function corsFor(req, env) {
   };
 }
 
-/** Build the Gemini request from the page's payload. Pure, unit-tested. */
+/** Build the Workers AI request from the page's payload. Pure, unit-tested. */
 export function buildPrompt(body) {
   const lang = body && body.lang === "el" ? "el" : "en";
   const kb = (Array.isArray(body && body.kb) ? body.kb : []).slice(0, 6).map((e) => `- ${clip(e && e.q, 200)}\n  ${clip(e && e.a, 1200)}`).join("\n");
@@ -47,27 +48,28 @@ export function buildPrompt(body) {
   const page = clip(body && body.page, 40);
   const history = (Array.isArray(body && body.history) ? body.history : []).slice(-LIMITS.turns)
     .filter((t) => t && (t.role === "user" || t.role === "model") && t.text)
-    .map((t) => ({ role: t.role, parts: [{ text: clip(t.text, LIMITS.turnChars) }] }));
+    .map((t) => ({ role: t.role === "model" ? "assistant" : "user", content: clip(t.text, LIMITS.turnChars) }));
   const question = clip(body && body.q, LIMITS.question).trim();
   const user = `lang: ${lang}\npage: ${page}\n\nPAGE CONTEXT (what the user sees, may be empty):\n${context || "(none)"}\n\nAPP HELP (may be empty):\n${clip(kb, LIMITS.kb) || "(none)"}\n\nQUESTION:\n${question}`;
   return {
     question,
     request: {
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [...history, { role: "user", parts: [{ text: user }] }],
-      // Newer Flash models "think" first, and thinking tokens count against maxOutputTokens, so the limit
-      // is roomy (the prompt itself keeps answers short). No thinkingConfig: not every model accepts it.
-      generationConfig: { temperature: 0.3, maxOutputTokens: 4096 },
+      messages: [{ role: "system", content: SYSTEM }, ...history, { role: "user", content: user }],
+      temperature: 0.3,
+      max_completion_tokens: 2048, // a ceiling only: the prompt itself keeps answers short
+      chat_template_kwargs: { enable_thinking: false }, // thinking would use up the free daily allowance
     },
   };
 }
 
-/** Pull the answer text out of a Gemini response. */
+/** Pull the answer text out of a Workers AI response. */
 export function readAnswer(j) {
-  const c = j && Array.isArray(j.candidates) && j.candidates[0];
-  if (!c) return { blocked: !!(j && j.promptFeedback && j.promptFeedback.blockReason) };
-  const text = ((c.content && c.content.parts) || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-  return text ? { text } : { blocked: c.finishReason === "SAFETY" || c.finishReason === "PROHIBITED_CONTENT", reason: c.finishReason || "" };
+  const res = (j && j.result) || {};
+  const c = Array.isArray(res.choices) && res.choices[0];
+  const text = String((c && c.message && c.message.content) || res.response || "").trim();
+  if (text) return { text };
+  const reason = (c && c.finish_reason) || "";
+  return { blocked: reason === "content_filter", reason };
 }
 
 export async function handle(req, env, fetchImpl = fetch) {
@@ -77,7 +79,8 @@ export async function handle(req, env, fetchImpl = fetch) {
   const base = (env.SUPABASE_URL || "").replace(/\/$/, "");
   const apikey = req.headers.get("apikey") || "";
   const auth = req.headers.get("authorization") || "";
-  if (!base || !env.GEMINI_API_KEY) return json(503, { error: "not_configured" }, cors);
+  const account = (env.CLOUDFLARE_ACCOUNT_ID || "").trim(), token = (env.CLOUDFLARE_API_TOKEN || "").trim();
+  if (!base || !account || !token) return json(503, { error: "not_configured" }, cors);
   if (!/^Bearer\s+\S+\.\S+\.\S+$/.test(auth)) return json(401, { error: "login" }, cors);
 
   // 1. who is asking (the session token must belong to a real, signed-in user)
@@ -97,22 +100,22 @@ export async function handle(req, env, fetchImpl = fetch) {
   if (used > limit) return json(429, { error: "limit", limit }, cors);
 
   // 4. ask the model
-  const model = env.GEMINI_MODEL || MODEL_DEFAULT;
-  const call = (reqBody) => fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: JSON.stringify(reqBody),
+  const model = env.AI_MODEL || MODEL_DEFAULT;
+  const call = (reqBody) => fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${model}`, {
+    method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(reqBody),
   });
   let r = await call(request);
-  // If the model rejects the request shape, ask once more in the simplest form Gemini accepts:
-  // one user message (rules + question), no system instruction, history or settings.
+  // If the model rejects the request shape, ask once more in the simplest form:
+  // the rules and the question, no history or settings.
   if (r.status === 400) {
-    console.error(`ask ${VERSION}: Gemini 400, retrying with a minimal request:`, clip(await r.text(), 300));
-    const last = request.contents[request.contents.length - 1].parts[0].text;
-    r = await call({ contents: [{ role: "user", parts: [{ text: `${SYSTEM}\n\n${last}` }] }] });
+    console.error(`ask ${VERSION}: Workers AI 400, retrying with a minimal request:`, clip(await r.text(), 300));
+    r = await call({ messages: [request.messages[0], request.messages[request.messages.length - 1]] });
   }
+  // 429 = out of capacity, or the free daily allowance is used up. The free plan stops there, it never charges.
   if (r.status === 429) return json(429, { error: "busy" }, cors);
   if (!r.ok) {
     const detail = clip(await r.text(), 300);
-    console.error(`ask ${VERSION}: Gemini HTTP`, r.status, model, detail); // shows in Supabase → Edge Functions → ask → Logs
+    console.error(`ask ${VERSION}: Workers AI HTTP`, r.status, model, detail); // shows in Supabase → Edge Functions → ask → Logs
     return json(502, { error: "model", status: r.status }, cors); // the details stay in the logs, not in the browser
   }
   const out = readAnswer(await r.json());
