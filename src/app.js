@@ -7,6 +7,8 @@ import { coinLogo, syncNavLang } from "./ui.js?v=__V__";
 import { typeTitle } from "./effects.js?v=__V__";
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
 import "./i18n-compare.js?v=__V__"; // with the section names for the top navigation
+import "./i18n-scores.js?v=__V__";
+import { historyPanel } from "./history-panel.js?v=__V__";
 import { href } from "./section-cards.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { CATEGORIES, categoryByKey, rankRows, categoryOf } from "./categories.js?v=__V__";
@@ -286,6 +288,7 @@ function render() {
   const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener" }, text);
   $("result").replaceChildren(el("div", { style: "display:grid;gap:20px" },
     el("div", { class: "hero" }, card, right),
+    historyPanel(c, pk, !!customWeights),
     el("div", { class: "viz" }, radarPanel(r), comparePanel(r)),
     securityPanel(),
     newsPanel(),
@@ -471,7 +474,7 @@ async function refreshWatchPrices() {
 /* ---------- categories ---------- */
 let catKey = null, catRows = null, catSort = "mcap", catError = null;
 function renderCatsNav() {
-  $("catsNav").replaceChildren(el("span", { class: "cats-label" }, t("categories")),
+  $("catsNav").replaceChildren(el("a", { class: "chip rk-link", href: href("ranking.html") }, t("rk_open") + " →"), el("span", { class: "cats-label" }, t("categories")),
     ...CATEGORIES.map((c) => {
       const b = el("button", { type: "button", class: "chip", "aria-haspopup": "dialog" }, t("cat_" + c.key));
       b.addEventListener("click", () => openCategory(c.key));

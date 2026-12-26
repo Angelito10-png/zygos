@@ -1,0 +1,69 @@
+name: Measure the scores
+# Scores the 100 largest coins once a day for the ranking page, and keeps one measurement a week for the score history.
+# The results live on their own branch, "data": the "site" branch is rewritten at every deploy, this one only grows, so
+# the git log shows when each measurement was made.
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+  push: # the first measurement is taken as soon as this reaches main
+    branches: [main]
+    paths: [".github/workflows/scores.yml", "scripts/measure-scores.mjs", "src/engine.js"]
+  pull_request: # a short trial that stores nothing
+    paths: [".github/workflows/scores.yml", "scripts/measure-scores.mjs", "scripts/build-scores.mjs", "src/score-history.js"]
+permissions:
+  contents: write # to commit to the "data" branch
+  actions: write # only to keep this schedule switched on (see the last step)
+concurrency:
+  group: scores-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the measurements so far
+        run: |
+          if git ls-remote --exit-code origin refs/heads/data >/dev/null; then
+            git clone -q --branch data "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          else
+            git init -q -b data data
+            git -C data remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            cp vercel.json data/vercel.json # tells Vercel not to deploy this branch
+            echo "Scores measured by .github/workflows/scores.yml. weekly/ holds one file a week, written once; latest.json is the newest measurement. Data: CoinGecko, GitHub, DefiLlama, GoPlus. No prices are stored." > data/README.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: DeFi usage figures
+        run: node scripts/fetch-defi.mjs defi.json || curl -fsS -o defi.json https://zygos-app.vercel.app/defi.json
+      - name: Score the coins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COINS: ${{ github.event_name == 'pull_request' && '12' || '' }}
+        run: node scripts/measure-scores.mjs data defi.json
+      - name: Try the site's files
+        run: mkdir -p out && node scripts/build-scores.mjs data out && head -c 1500 out/ranking.json
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: scores-trial
+          path: data/latest.json
+      - name: Keep the measurement
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          cd data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Scores of $(date -u +%F)"
+          git push -q origin HEAD:data
+      - name: Keep this schedule switched on
+        # GitHub turns off scheduled workflows after 60 days without commits; a gap in the history can't be filled later.
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/scores.yml/enable" || echo "Could not re-enable (not critical)"
