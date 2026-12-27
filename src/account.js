@@ -105,6 +105,9 @@ export function linkErrorKey(hash) {
   return code === "otp_expired" ? "ac_err_link" : "ac_err_linkOther";
 }
 
+/** Whether the last confirmation link this browser asked for (ms, or nothing) has surely expired: links work for an hour. */
+export const linkIsOld = (sentAt, now = Date.now()) => !(Number(sentAt) > 0 && now - Number(sentAt) < 3600e3);
+
 /** Supabase auth error → our message key. */
 export function errorKey(err) {
   const m = String((err && (err.code || err.message)) || "").toLowerCase();
@@ -330,15 +333,24 @@ async function submit(up, email, pw) {
     if (res.error) throw res.error;
     // Supabase answers a sign-up for an existing email with a user that has no identities
     if (up && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) return say("ac_err_exists");
-    if (up && !res.data.session) { done("ac_checkMail", email); view = "login"; renderPanel(); return; }
+    if (up && !res.data.session) { linkSent(); done("ac_checkMail", email); view = "login"; renderPanel(); return; }
     msg = null; // onAuthStateChange takes it from here
   } catch (e) {
-    if (errorKey(e) === "ac_err_confirm") view = "resend"; // the way out sits next to the message, with the email kept
-    fail(e);
+    if (errorKey(e) !== "ac_err_confirm") return fail(e);
+    // the password was right and only the confirmation is missing: if the link has expired, send a new one unasked
+    view = "resend";
+    let old = true;
+    try { old = linkIsOld(localStorage.getItem(LINK_KEY)); } catch { /* blocked */ }
+    if (!old) return fail(e);
+    renderPanel(); // the form with the email in it; the button repeats this if sending fails
+    await resendConfirm(email, "ac_autoResent");
   } finally { busy(false); }
 }
 
-async function resendConfirm(email) {
+const LINK_KEY = "al-link-at"; // when this browser last asked for a confirmation link
+const linkSent = () => { try { localStorage.setItem(LINK_KEY, String(Date.now())); } catch { /* blocked */ } };
+
+async function resendConfirm(email, key = "ac_resent") {
   email = String(email || "").trim();
   if (!validEmail(email)) return say("ac_err_email");
   busy(true);
@@ -346,7 +358,7 @@ async function resendConfirm(email) {
     const sb = await getClient();
     const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + location.pathname } });
     if (error) throw error;
-    done("ac_resent", email); renderPanel();
+    linkSent(); done(key, email); renderPanel();
   } catch (e) { fail(e); } finally { busy(false); }
 }
 
