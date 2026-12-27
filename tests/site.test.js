@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { simulate, requiredMonthly, requiredRate, lumpSum, monthlyRate, monthlyFromWeekly, backtestDca } from "../src/dca.js?v=__V__";
-import { SYNC_KEYS, snapshot, mergeOnLogin, validEmail, validPassword, errorKey } from "../src/account.js?v=__V__";
+import { SYNC_KEYS, snapshot, mergeOnLogin, validEmail, validPassword, errorKey, linkErrorKey } from "../src/account.js?v=__V__";
 import { accountsEnabled } from "../src/config.js?v=__V__";
 import { SITE_KEYS } from "../src/i18n-site.js?v=__V__";
 import { LANGS } from "../src/i18n.js?v=__V__";
@@ -68,6 +68,11 @@ test("accounts: validation, error messages, off without settings", () => {
   assert.equal(errorKey({ message: "Email not confirmed" }), "ac_err_confirm");
   assert.equal(errorKey({ message: "TypeError: Failed to fetch" }), "ac_err_net");
   assert.equal(errorKey({ message: "weird" }), null);
+  assert.equal(errorKey({ code: "over_email_send_rate_limit", message: "email rate limit exceeded" }), "ac_err_mailRate");
+  assert.equal(errorKey({ code: "over_email_send_rate_limit", message: "For security purposes, you can only request this after 37 seconds." }), "ac_err_rate");
+  assert.equal(linkErrorKey("#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired"), "ac_err_link");
+  assert.equal(linkErrorKey("#error=server_error&error_code=unexpected_failure"), "ac_err_linkOther");
+  assert.equal(linkErrorKey("#access_token=x&type=signup"), null); assert.equal(linkErrorKey("#risk"), null); assert.equal(linkErrorKey(""), null);
   assert.equal(accountsEnabled(), false, "placeholders mean no accounts");
 });
 
