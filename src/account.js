@@ -48,9 +48,22 @@ export function mergeOnLogin(local, remote) {
 export const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim());
 export const validPassword = (p) => typeof p === "string" && p.length >= 8;
 
+/**
+ * An email link that didn't work comes back as "#error=access_denied&error_code=otp_expired&…".
+ * → our message key, or null when the address carries no such error.
+ */
+export function linkErrorKey(hash) {
+  const p = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  const code = p.get("error_code");
+  if (!code || !p.get("error")) return null;
+  return code === "otp_expired" ? "ac_err_link" : "ac_err_linkOther";
+}
+
 /** Supabase auth error → our message key. */
 export function errorKey(err) {
   const m = String((err && (err.code || err.message)) || "").toLowerCase();
+  // one code covers two limits: a minute between emails to one person, and a few emails an hour for the whole site
+  if (/over_email_send_rate_limit|email rate limit/.test(m) && !/after \d+ second/i.test(String(err.message || ""))) return "ac_err_mailRate";
   if (/invalid_credentials|invalid login/.test(m)) return "ac_err_creds";
   if (/user_already_exists|already registered|already exists/.test(m)) return "ac_err_exists";
   if (/email_not_confirmed|not confirmed/.test(m)) return "ac_err_confirm";
@@ -141,7 +154,7 @@ function renderPanel() {
   if (!dlg || !dlg.open) return;
   const card = dlg.querySelector(".ac-card");
   const head = (title) => h("div", { class: "quiz-head" }, h("h2", { id: "acTitle" }, title), closeX());
-  const note = msg ? h("p", { class: "ac-msg " + (msg.err ? "err" : "ok"), role: msg.err ? "alert" : "status" }, msg.text) : null;
+  const note = msg ? h("p", { class: "ac-msg " + (msg.err ? "err" : "ok"), role: msg.err ? "alert" : "status" }, t(msg.key, ...msg.args)) : null;
   let body;
   if (!accountsEnabled()) {
     body = [head(t("ac_account")), h("div", { class: "ac-body" }, h("p", {}, t("ac_off")), h("p", { class: "muted" }, t("ac_offLocal")))];
@@ -168,6 +181,12 @@ function renderPanel() {
       h("button", { class: "primary", type: "submit" }, t("ac_sendReset")), switchLink("", t("ac_back"), "login"));
     f.addEventListener("submit", (e) => { e.preventDefault(); sendReset(f.querySelector("#acEmail").value); });
     body = [head(t("ac_forgot")), f];
+  } else if (view === "resend") {
+    const f = h("form", { class: "ac-body", novalidate: true }, note, field("acEmail", t("ac_email"), "email", { autocomplete: "email" }),
+      h("p", { class: "muted ac-hint" }, t("ac_resendHint")),
+      h("button", { class: "primary", type: "submit" }, t("ac_resend")), switchLink("", t("ac_back"), "login"), switchLink("", t("ac_forgot"), "reset"));
+    f.addEventListener("submit", (e) => { e.preventDefault(); resendConfirm(f.querySelector("#acEmail").value); });
+    body = [head(t("ac_titleResend")), f];
   } else {
     const up = view === "signup";
     const f = h("form", { class: "ac-body", novalidate: true },
@@ -177,7 +196,8 @@ function renderPanel() {
       up ? h("p", { class: "muted ac-hint" }, t("ac_pwHint"), " ", h("a", { href: privacyHref() }, t("ac_privacy"))) : null, note,
       h("button", { class: "primary", type: "submit" }, up ? t("ac_signup") : t("ac_login")),
       up ? switchLink(t("ac_haveYes"), t("ac_login"), "login") : switchLink(t("ac_haveNo"), t("ac_signup"), "signup"),
-      up ? null : switchLink("", t("ac_forgot"), "reset"));
+      up ? null : switchLink("", t("ac_forgot"), "reset"),
+      up ? null : switchLink(t("ac_noMail"), t("ac_resend"), "resend"));
     f.addEventListener("submit", (e) => { e.preventDefault(); submit(up, f.querySelector("#acEmail").value, f.querySelector("#acPw").value); });
     body = [head(up ? t("ac_titleUp") : t("ac_titleIn")), f];
   }
@@ -203,7 +223,8 @@ function switchLink(lead, label, to) {
   return h("p", { class: "ac-switch muted" }, lead ? lead + " " : "", b);
 }
 
-const say = (key, ...a) => { msg = { err: true, text: t(key, ...a) }; renderPanel(); };
+const say = (key, ...args) => { msg = { err: true, key, args }; renderPanel(); };
+const done = (key, ...args) => { msg = { err: false, key, args }; };
 const fail = (e) => { const k = errorKey(e); if (k) say(k); else say("ac_err_other", (e && e.message) || "?"); };
 const busy = (on) => dlg && dlg.querySelectorAll("button, input").forEach((x) => { x.disabled = on; });
 
@@ -219,8 +240,23 @@ async function submit(up, email, pw) {
     if (res.error) throw res.error;
     // Supabase answers a sign-up for an existing email with a user that has no identities
     if (up && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) return say("ac_err_exists");
-    if (up && !res.data.session) { msg = { err: false, text: t("ac_checkMail", email) }; view = "login"; renderPanel(); return; }
+    if (up && !res.data.session) { done("ac_checkMail", email); view = "login"; renderPanel(); return; }
     msg = null; // onAuthStateChange takes it from here
+  } catch (e) {
+    if (errorKey(e) === "ac_err_confirm") view = "resend"; // the way out sits next to the message, with the email kept
+    fail(e);
+  } finally { busy(false); }
+}
+
+async function resendConfirm(email) {
+  email = String(email || "").trim();
+  if (!validEmail(email)) return say("ac_err_email");
+  busy(true);
+  try {
+    const sb = await getClient();
+    const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) throw error;
+    done("ac_resent", email); renderPanel();
   } catch (e) { fail(e); } finally { busy(false); }
 }
 
@@ -232,7 +268,7 @@ async function sendReset(email) {
     const sb = await getClient();
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     if (error) throw error;
-    msg = { err: false, text: t("ac_resetSent", email) }; renderPanel();
+    done("ac_resetSent", email); renderPanel();
   } catch (e) { fail(e); } finally { busy(false); }
 }
 
@@ -243,7 +279,7 @@ async function savePassword(pw) {
     const sb = await getClient();
     const { error } = await sb.auth.updateUser({ password: pw });
     if (error) throw error;
-    recovering = false; msg = { err: false, text: t("ac_pwSaved") }; renderPanel();
+    recovering = false; done("ac_pwSaved"); renderPanel();
   } catch (e) { fail(e); } finally { busy(false); }
 }
 
@@ -261,7 +297,7 @@ async function wipeData() {
     const sb = await getClient();
     const { error } = await sb.from(TABLE).delete().eq("user_id", user.id);
     if (error) throw error;
-    lastSync = null; syncState = "idle"; msg = { err: false, text: t("ac_wiped") };
+    lastSync = null; syncState = "idle"; done("ac_wiped");
   } catch (e) { fail(e); } finally { busy(false); renderPanel(); }
 }
 
@@ -308,10 +344,17 @@ export function mountAccount() {
   renderButton();
   if (!accountsEnabled()) return;
   hookStorage();
+  // back from an email link that no longer works: say so and offer a new one
+  const badLink = linkErrorKey(location.hash);
+  if (badLink) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+    view = "resend"; dlg.showModal(); say(badLink);
+  }
   getClient().then((sb) => {
     sb.auth.onAuthStateChange((event, session) => {
       const was = user;
       user = session ? session.user : null;
+      if (user && badLink && msg && msg.key === badLink) msg = null; // already signed in: the old link doesn't matter
       if (event === "PASSWORD_RECOVERY") { recovering = true; if (!dlg.open) dlg.showModal(); }
       renderPanel();
       window.dispatchEvent(new CustomEvent("al-auth", { detail: { user } }));
