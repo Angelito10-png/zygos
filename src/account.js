@@ -3,8 +3,9 @@
  * saved data (portfolio, watchlists, profile, plan, language, theme) in one row per user.
  *
  * Everything keeps working from localStorage; an account only mirrors those keys.
- * On log in, what the account holds wins and anything missing is filled from this browser;
- * afterwards every change to a synced key is pushed (debounced).
+ * Every sync reads the account first and merges three versions: this browser, the account, and what
+ * this browser held at its last sync ("al-base"). That way a change that never reached the account
+ * (page closed too soon, no network) and a change made on another device both survive.
  * Without SUPABASE_URL / SUPABASE_ANON_KEY (see config.js) the button explains that data
  * stays in the browser.
  */
@@ -29,20 +30,65 @@ export function snapshot(storage) {
   return out;
 }
 
-/**
- * Merge on log in. The account wins for keys it has; keys only this browser has are kept.
- * → { data, writeLocal: {k: v} (keys to change in this browser), push: boolean (account is missing something) }
- */
-export function mergeOnLogin(local, remote) {
-  const r = remote && typeof remote === "object" ? remote : {};
-  const data = {}, writeLocal = {};
-  let push = false;
-  for (const k of SYNC_KEYS) {
-    const has = typeof r[k] === "string";
-    if (has) { data[k] = r[k]; if (local[k] !== r[k]) writeLocal[k] = r[k]; }
-    else if (typeof local[k] === "string") { data[k] = local[k]; push = true; }
+const LIST_KEYS = ["pf-holdings", "cs-watchlist", "ms-watchlist"]; // merged entry by entry; the other keys are one value
+const entryId = (x) => (typeof x === "string" ? x : x && typeof x.id === "string" ? (x.kind ? x.kind + ":" : "") + x.id : null);
+
+/** A saved list as Map(entry id → entry), or null when the text isn't such a list. */
+function entries(k, text) {
+  if (!LIST_KEYS.includes(k)) return null;
+  try {
+    const v = JSON.parse(text);
+    return Array.isArray(v) && v.every((x) => entryId(x) !== null) ? new Map(v.map((x) => [entryId(x), x])) : null;
+  } catch { return null; }
+}
+
+/** One value from three versions. A missing value never counts as a deletion: emptying a list saves "[]". */
+function mergeValue(k, mine, theirs, base) {
+  if (theirs === undefined || mine === theirs) return mine;
+  if (mine === undefined || mine === base) return theirs;
+  if (theirs === base) return mine;
+  const L = entries(k, mine), R = entries(k, theirs);
+  if (!L || !R) return base === undefined ? theirs : mine;
+  const B = entries(k, base) || new Map(), out = [];
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  for (const [id, x] of L) {
+    if (R.has(id)) out.push(!B.has(id) || same(x, B.get(id)) ? R.get(id) : x);
+    else if (!B.has(id)) out.push(x); // added here; otherwise it was removed on another device
   }
-  return { data, writeLocal, push };
+  for (const [id, x] of R) if (!L.has(id) && !B.has(id)) out.push(x); // added on another device
+  return JSON.stringify(out);
+}
+
+/** Merge this browser's keys with the account's. base = what this browser held at its last sync with this account. */
+export function mergeSync(local, remote, base) {
+  const r = remote && typeof remote === "object" ? remote : {}, b = base || {}, out = {};
+  for (const k of SYNC_KEYS) {
+    const v = mergeValue(k, local[k], typeof r[k] === "string" ? r[k] : undefined, b[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
+/** This browser last synced with someone else's account: keep only what was added since, so their data stays out of this one. */
+export function withoutOther(local, base) {
+  const out = {};
+  for (const [k, v] of Object.entries(local)) {
+    const L = entries(k, v);
+    if (L) {
+      const B = entries(k, base[k]) || new Map(), left = [...L].filter(([id]) => !B.has(id)).map(([, x]) => x);
+      if (left.length) out[k] = JSON.stringify(left);
+    } else if (v !== base[k] || k === "cs-lang" || k === "cs-theme") out[k] = v;
+  }
+  return out;
+}
+
+/** The keys whose difference a visitor would see. Fresh prices inside the coin watchlist don't count. */
+export function visibleChanges(a, b) {
+  return SYNC_KEYS.filter((k) => {
+    if (a[k] === b[k]) return false;
+    const x = k === "cs-watchlist" && entries(k, a[k]), y = x && entries(k, b[k]);
+    return !(x && y && x.size === y.size && [...x.keys()].every((id) => y.has(id)));
+  });
 }
 
 export const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim());
@@ -75,7 +121,7 @@ export function errorKey(err) {
 
 /* ---------------------------------------------------------------- client */
 
-let client = null, user = null, lastSync = null, syncState = "idle", syncErr = "", pushTimer = null, recovering = false;
+let client = null, user = null, lastSync = null, syncState = "idle", syncErr = "", pushTimer = null, running = null, recovering = false;
 const errText = (e) => String((e && (e.message || e.code)) || e || "").slice(0, 160);
 
 export async function getClient() {
@@ -90,40 +136,84 @@ export const signedInUser = () => user;
 
 function local() { try { return localStorage; } catch { return { getItem: () => null, setItem() {} }; } }
 
-async function pullAndMerge() {
-  const sb = await getClient();
-  const { data: row, error } = await sb.from(TABLE).select("data").eq("user_id", user.id).maybeSingle();
+const BASE_KEY = "al-base"; // { uid, data }: what this browser held when it last synced, and with which account
+function readBase() {
+  try { const v = JSON.parse(local().getItem(BASE_KEY)); return v && v.uid && v.data && typeof v.data === "object" ? v : null; } catch { return null; }
+}
+const writeBase = (uid, data) => rawSet(BASE_KEY, JSON.stringify({ uid, data }));
+
+/**
+ * One round: read the account, merge, save what it lacks.
+ * apply: also bring the account's news into this browser (the page must then reload if the result is true).
+ * Without it the open page keeps what it shows, and the news waits for the next page.
+ */
+async function syncOnce(apply) {
+  const uid = user.id, sb = await getClient();
+  const { data: row, error } = await sb.from(TABLE).select("data").eq("user_id", uid).maybeSingle();
   if (error) throw error;
-  const m = mergeOnLogin(snapshot(local()), row && row.data);
-  const changed = Object.keys(m.writeLocal);
-  for (const k of changed) rawSet(k, m.writeLocal[k]);
-  if (m.push || !row) await push(true);
-  else { lastSync = Date.now(); syncState = "ok"; syncErr = ""; }
-  return changed.length > 0;
+  if (!user || user.id !== uid) return false;
+  const remote = (row && row.data) || {}, saved = readBase(), other = !!saved && saved.uid !== uid;
+  const held = snapshot(local()), base = saved && !other ? saved.data : null;
+  // synced before and the row is gone: "Delete my saved data" was used. Don't put it back until something changes.
+  if (!row && base && !visibleChanges(held, base).length) { syncState = "idle"; lastSync = null; return false; }
+  const data = mergeSync(other ? withoutOther(held, saved.data) : held, remote, base);
+  const write = apply || other;
+  if (write) for (const k of SYNC_KEYS) if (data[k] !== held[k]) rawSet(k, data[k]);
+  if (!row || SYNC_KEYS.some((k) => data[k] !== remote[k])) {
+    const { error: e } = await sb.from(TABLE).upsert({ user_id: uid, data, updated_at: new Date().toISOString() });
+    if (e) throw e;
+  }
+  writeBase(uid, write ? data : held);
+  lastSync = Date.now(); syncState = "ok"; syncErr = "";
+  return write && visibleChanges(held, data).length > 0;
 }
 
-async function push(now) {
-  if (!user) return;
-  if (!now) { clearTimeout(pushTimer); pushTimer = setTimeout(() => push(true), 1500); return; }
-  syncState = "saving"; renderPanel();
-  try {
-    const sb = await getClient();
-    const { error } = await sb.from(TABLE).upsert({ user_id: user.id, data: snapshot(local()), updated_at: new Date().toISOString() });
-    if (error) throw error;
-    lastSync = Date.now(); syncState = "ok"; syncErr = "";
-  } catch (e) { syncState = "error"; syncErr = errText(e); }
-  renderPanel();
+/** Rounds run one after the other. Never rejects: a failure is shown in the panel and tried again later. */
+function sync(apply = false) {
+  clearTimeout(pushTimer); pushTimer = null;
+  const next = (running || Promise.resolve()).then(async () => {
+    if (!user) return false;
+    syncState = "saving"; renderPanel();
+    try { return await syncOnce(apply); } catch (e) { syncState = "error"; syncErr = errText(e); return false; } finally { renderPanel(); }
+  });
+  running = next;
+  return next;
+}
+
+/** A synced key was written: save it shortly after the last of a burst of changes. */
+function changed() {
+  if (!user) return; // not known yet: the first sync of the page picks it up
+  clearTimeout(pushTimer); pushTimer = setTimeout(() => sync(), 800);
+}
+
+/** Leaving or hiding the page: don't wait for the timer. What doesn't make it is saved on the next visit. */
+function watchPage() {
+  document.addEventListener("visibilitychange", () => { if (user && (pushTimer || (!document.hidden && syncState === "error"))) sync(); });
+  addEventListener("pagehide", () => { if (user && pushTimer) sync(); });
+  addEventListener("online", () => { if (user && syncState === "error") sync(); });
+}
+
+const RELOAD_KEY = "al-reloaded";
+/** First sync of a page. The page read its data before the account's arrived, so news means one reload. */
+async function firstSync(loggedInNow) {
+  let last = 0;
+  try { last = Number(sessionStorage.getItem(RELOAD_KEY)) || 0; } catch { /* blocked */ }
+  const again = Date.now() - last < 15000; // never reload in a circle
+  if (await sync(loggedInNow || !again)) {
+    try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* blocked */ }
+    location.reload();
+  }
 }
 
 /* Mirror writes to synced keys. The apps write localStorage directly, so the hook sits on Storage. */
-let rawSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* blocked */ } };
+let rawSet = (k, v) => { try { if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* blocked */ } };
 function hookStorage() {
   const S = window.Storage && window.Storage.prototype;
   if (!S || S.__alHooked) return;
   const set = S.setItem, del = S.removeItem;
-  rawSet = (k, v) => { try { set.call(localStorage, k, v); } catch { /* blocked */ } };
-  S.setItem = function (k, v) { set.call(this, k, v); if (this === window.localStorage && SYNC_KEYS.includes(k)) push(false); };
-  S.removeItem = function (k) { del.call(this, k); if (this === window.localStorage && SYNC_KEYS.includes(k)) push(false); };
+  rawSet = (k, v) => { try { if (v === undefined) del.call(localStorage, k); else set.call(localStorage, k, v); } catch { /* blocked */ } };
+  S.setItem = function (k, v) { set.call(this, k, v); if (this === window.localStorage && SYNC_KEYS.includes(k)) changed(); };
+  S.removeItem = function (k) { del.call(this, k); if (this === window.localStorage && SYNC_KEYS.includes(k)) changed(); };
   S.__alHooked = true;
 }
 
@@ -284,10 +374,16 @@ async function savePassword(pw) {
 }
 
 async function logout() {
-  const sb = await getClient();
-  clearTimeout(pushTimer);
-  await sb.auth.signOut();
-  msg = null; view = "login"; renderPanel();
+  busy(true);
+  try {
+    const sb = await getClient();
+    // the last change first, but a slow network mustn't hold up the log out
+    if (pushTimer || running) await Promise.race([pushTimer ? sync() : running, new Promise((ok) => setTimeout(ok, 4000))]);
+    // "local": only this browser. The default would log the person out of their other devices too.
+    const { error } = await sb.auth.signOut({ scope: "local" });
+    if (error) throw error;
+    msg = null; view = "login";
+  } catch (e) { fail(e); } finally { busy(false); renderPanel(); }
 }
 
 async function wipeData() {
@@ -297,6 +393,7 @@ async function wipeData() {
     const sb = await getClient();
     const { error } = await sb.from(TABLE).delete().eq("user_id", user.id);
     if (error) throw error;
+    writeBase(user.id, snapshot(local())); // so that the next page doesn't save it all again
     lastSync = null; syncState = "idle"; done("ac_wiped");
   } catch (e) { fail(e); } finally { busy(false); renderPanel(); }
 }
@@ -309,7 +406,7 @@ export function openAccount(which = "login") {
   dlg.showModal();
   renderPanel();
   // a save that failed earlier (offline, database not ready yet) is retried when the panel opens
-  if (user && syncState === "error") pullAndMerge().then(() => renderPanel()).catch((e) => { syncState = "error"; syncErr = errText(e); renderPanel(); });
+  if (user && syncState === "error") sync();
 }
 
 /** Add the brand and the account button around the section links, and restore a saved session. */
@@ -344,6 +441,7 @@ export function mountAccount() {
   renderButton();
   if (!accountsEnabled()) return;
   hookStorage();
+  watchPage();
   // back from an email link that no longer works: say so and offer a new one
   const badLink = linkErrorKey(location.hash);
   if (badLink) {
@@ -360,14 +458,9 @@ export function mountAccount() {
       window.dispatchEvent(new CustomEvent("al-auth", { detail: { user } }));
       if (user && (!was || was.id !== user.id)) {
         // defer: Supabase asks not to await other calls inside this callback
-        setTimeout(() => pullAndMerge().then((changed) => {
-          // the page read its data before the account's arrived: reload once to show it
-          if (changed && !sessionStorage.getItem("al-synced-" + user.id)) { sessionStorage.setItem("al-synced-" + user.id, "1"); location.reload(); }
-          else { sessionStorage.setItem("al-synced-" + user.id, "1"); renderPanel(); }
-        }).catch((e) => { syncState = "error"; syncErr = errText(e); renderPanel(); }), 0);
+        setTimeout(() => firstSync(event === "SIGNED_IN"), 0);
         if (dlg.open && !recovering && event === "SIGNED_IN") setTimeout(() => dlg.close(), 600);
       }
-      if (!user && was) { sessionStorage.removeItem("al-synced-" + was.id); }
     });
   }).catch(() => { /* SDK unreachable: the site keeps working from this browser */ });
 }

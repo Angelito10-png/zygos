@@ -34,18 +34,35 @@ const profile = () => document.querySelector('input[name="profile"]:checked').va
 const blurb = () => M.KINDS.stock.profiles[profile()].blurb;
 
 /* ---------- holdings list ---------- */
-function save() { store.set(STORE, JSON.stringify(holdings)); writeUrl(); }
+/* preview: showing a link or an example while a different portfolio is saved. Nothing is saved until the visitor says so. */
+let preview = false;
+const readSaved = () => { try { const v = JSON.parse(store.get(STORE) || "[]"); return Array.isArray(v) ? decodeHoldings(encodeHoldings(v.filter((h) => h && h.kind && h.id && h.value > 0))) : []; } catch { return []; } };
+const differs = (list) => { const s = readSaved(); return s.length > 0 && encodeHoldings(s) !== encodeHoldings(list); };
+function save() { if (!preview) store.set(STORE, JSON.stringify(holdings)); writeUrl(); }
 function load() {
-  const p = new URLSearchParams(location.search);
-  if (p.get("h")) return decodeHoldings(p.get("h"));
-  try { const v = JSON.parse(store.get(STORE) || "[]"); return Array.isArray(v) ? decodeHoldings(encodeHoldings(v.filter((h) => h && h.kind && h.id && h.value > 0))) : []; } catch { return []; }
+  const linked = decodeHoldings(new URLSearchParams(location.search).get("h"));
+  // the page writes its own address too: after a reload what is saved is newer than that address
+  const own = history.state && history.state.pf === "own" && store.get(STORE) !== null;
+  if (!linked.length || own) return readSaved();
+  preview = differs(linked);
+  return linked;
 }
+function renderPreview() {
+  const box = $("pfPreview");
+  box.hidden = !preview;
+  if (!preview) { box.replaceChildren(); return; }
+  const open = el("button", { type: "button", class: "ghost" }, t("p_prevMine")), keep = el("button", { type: "button", class: "linkbtn" }, t("p_prevKeep"));
+  open.addEventListener("click", () => { preview = false; showHoldings(readSaved()); });
+  keep.addEventListener("click", () => { preview = false; save(); renderPreview(); });
+  box.replaceChildren(el("p", { style: "margin:0 0 10px" }, t("p_prev")), el("div", { class: "ac-row" }, open, keep));
+}
+function showHoldings(list) { holdings = list; writeUrl(); renderPreview(); renderTable(); renderKey(); lastResult = null; if (holdings.length) run(); else renderResult(); }
 function writeUrl() {
   const p = new URLSearchParams();
   if (holdings.length) p.set("h", encodeHoldings(holdings));
   p.set("profile", profile());
   if (getLang() !== "en") p.set("lang", getLang());
-  history.replaceState(null, "", `${location.pathname}?${p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":")}`);
+  history.replaceState({ pf: preview ? "view" : "own" }, "", `${location.pathname}?${p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":")}`);
 }
 const label = (h) => (h.kind === "crypto" ? (coins.find((c) => c.id === h.id) || {}).name || h.id : h.kind === "stock" ? `${h.id} · ${stockByTicker(h.id)[1]}` : `${h.id} · ${etfByTicker(h.id).name}`);
 const symbol = (h) => (h.kind === "crypto" ? ((coins.find((c) => c.id === h.id) || {}).symbol || h.id).toUpperCase() : h.id);
@@ -298,11 +315,11 @@ function renderMethod() {
 }
 
 /* ---------- boot ---------- */
-function relabel() { applyStatic(); renderMarket(); $("profNote").textContent = blurb(); renderExamples(); renderTable(); renderResult(); renderKey(); renderMethod(); writeUrl(); }
+function relabel() { applyStatic(); renderMarket(); $("profNote").textContent = blurb(); renderExamples(); renderPreview(); renderTable(); renderResult(); renderKey(); renderMethod(); writeUrl(); }
 function renderExamples() {
   $("pfExamples").replaceChildren(el("span", { class: "muted", style: "font-size:.82rem" }, t("p_examples")), ...Object.keys(EXAMPLES).map((k) => {
     const b = el("button", { type: "button" }, t("p_ex_" + k));
-    b.addEventListener("click", () => { holdings = EXAMPLES[k].map(([kind, id, value]) => ({ kind, id, value })); save(); renderTable(); renderKey(); run(); });
+    b.addEventListener("click", () => { const list = EXAMPLES[k].map(([kind, id, value]) => ({ kind, id, value })); preview = differs(list); showHoldings(list); });
     return b;
   }));
 }
@@ -322,9 +339,11 @@ async function init() {
   $("pfAddBtn").addEventListener("click", addHolding);
   ["pfAsset", "pfValue"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { if (id === "pfAsset" && !$("pfValue").value) $("pfValue").focus(); else addHolding(); } }));
   $("go").addEventListener("click", run);
+  // changed in another tab: show it, or the next edit here would undo it
+  addEventListener("storage", (e) => { if (e.key === STORE && !preview) showHoldings(readSaved()); });
   const opts = () => [...STOCKS.map(([tk, n]) => `${tk} · ${n}`), ...ETFS.map((e) => `${e.t} · ${e.name}`), ...coins.slice(0, 150).map((c) => `${c.name} (${c.symbol})`)];
   $("pfList").replaceChildren(...opts().map((v) => el("option", { value: v })));
-  renderExamples(); renderTable(); renderMethod(); renderKey(); writeUrl();
+  renderExamples(); renderPreview(); renderTable(); renderMethod(); renderKey(); writeUrl();
   try { coins = (await topCoins()).map((r) => ({ id: r.id, name: r.name, symbol: (r.symbol || "").toUpperCase() })); $("pfList").replaceChildren(...opts().map((v) => el("option", { value: v }))); renderTable(); } catch { /* crypto names fall back to ids */ }
   if (holdings.length) await run(); else refreshFunds();
   openKey();
