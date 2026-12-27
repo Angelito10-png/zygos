@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { simulate, requiredMonthly, requiredRate, lumpSum, monthlyRate, monthlyFromWeekly, backtestDca } from "../src/dca.js?v=__V__";
-import { SYNC_KEYS, snapshot, mergeOnLogin, validEmail, validPassword, errorKey, linkErrorKey } from "../src/account.js?v=__V__";
+import { SYNC_KEYS, snapshot, mergeSync, withoutOther, visibleChanges, validEmail, validPassword, errorKey, linkErrorKey } from "../src/account.js?v=__V__";
 import { accountsEnabled } from "../src/config.js?v=__V__";
 import { SITE_KEYS } from "../src/i18n-site.js?v=__V__";
 import { LANGS } from "../src/i18n.js?v=__V__";
@@ -52,12 +52,38 @@ test("accounts: snapshot and merge keep the account's data and fill gaps from th
   const snap = snapshot({ getItem: (k) => (k in ls ? ls[k] : null) });
   assert.deepEqual(Object.keys(snap).sort(), ["cs-theme", "pf-holdings"]);
   assert.ok(!SYNC_KEYS.includes("ms-av-key"), "the price key never leaves the browser");
-  const first = mergeOnLogin(snap, null);
-  assert.equal(first.push, true); assert.deepEqual(first.writeLocal, {}); assert.deepEqual(first.data, snap);
-  const m = mergeOnLogin(snap, { "pf-holdings": "[2]", "cs-watchlist": "[\"bitcoin\"]" });
-  assert.deepEqual(m.writeLocal, { "pf-holdings": "[2]", "cs-watchlist": "[\"bitcoin\"]" });
-  assert.equal(m.data["cs-theme"], "dark"); assert.equal(m.push, true);
-  assert.equal(mergeOnLogin({ a: 1 }, { "cs-theme": "dark" }).push, false);
+  assert.deepEqual(mergeSync(snap, null, null), snap);
+  assert.deepEqual(mergeSync(snap, { "pf-holdings": "[2]", "cs-theme": "light" }, null), { "pf-holdings": "[2]", "cs-theme": "light" });
+});
+
+test("accounts: nothing is lost between two devices or when a save didn't get through", () => {
+  const H = (...xs) => JSON.stringify(xs.map(([id, value]) => ({ kind: "crypto", id, value })));
+  const pf = (mine, theirs, base) => mergeSync({ "pf-holdings": mine }, { "pf-holdings": theirs }, base && { "pf-holdings": base })["pf-holdings"];
+  const a = ["bitcoin", 100], b = ["solana", 50], c = ["dogecoin", 5];
+  assert.equal(pf(H(a, b), H(a), H(a)), H(a, b), "added here, page closed before it was saved");
+  assert.equal(pf(H(a), H(a, b), H(a)), H(a, b), "added on another device");
+  assert.equal(pf(H(a, b), H(a, c), H(a)), H(a, b, c), "added on both");
+  assert.equal(pf(H(a), H(a, b, c), H(a, b)), H(a, c), "removed here, added there");
+  assert.equal(pf(H(a, b, c), H(a), H(a, b)), H(a, c), "removed there, added here");
+  assert.equal(pf(H(), H(a, b), H(a)), H(b), "emptied here, the new one from there stays");
+  assert.equal(pf(H(["bitcoin", 200]), H(a, b), H(a)), H(["bitcoin", 200], b), "amount changed here");
+  assert.equal(pf(H(["bitcoin", 7], b), H(a), null), H(a, b), "first log in: the account's amounts, plus what only this browser has");
+  assert.equal(mergeSync({ "ms-watchlist": '["VOO"]' }, { "ms-watchlist": '["AAPL"]' }, null)["ms-watchlist"], '["VOO","AAPL"]');
+  assert.equal(mergeSync({ "cs-profile": "defensive" }, { "cs-profile": "longterm" }, { "cs-profile": "longterm" })["cs-profile"], "defensive");
+  assert.equal(mergeSync({}, { "cs-profile": "longterm" }, { "cs-profile": "longterm" })["cs-profile"], "longterm", "a cleared browser deletes nothing");
+});
+
+test("accounts: another person's data on the same browser stays out of this account", () => {
+  const theirs = { "ms-watchlist": '["AAPL"]', "dca-plan": '{"monthly":1}', "cs-lang": "el" };
+  assert.deepEqual(withoutOther(theirs, theirs), { "cs-lang": "el" });
+  assert.deepEqual(withoutOther({ ...theirs, "ms-watchlist": '["AAPL","VOO"]' }, theirs), { "ms-watchlist": '["VOO"]', "cs-lang": "el" });
+});
+
+test("accounts: fresh prices alone are not a change worth a reload", () => {
+  const w = (price, ...ids) => ({ "cs-watchlist": JSON.stringify(ids.map((id) => ({ id, coin: { price } }))) });
+  assert.deepEqual(visibleChanges(w(1, "a", "b"), w(2, "b", "a")), []);
+  assert.deepEqual(visibleChanges(w(1, "a"), w(1, "a", "b")), ["cs-watchlist"]);
+  assert.deepEqual(visibleChanges({ "cs-theme": "dark" }, {}), ["cs-theme"]);
 });
 
 test("accounts: validation, error messages, off without settings", () => {
