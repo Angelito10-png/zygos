@@ -25,6 +25,40 @@ async function settle(page, sel, timeout = 45000) {
   if (sel) { try { await page.waitForSelector(sel, { timeout }); } catch { log("timed out waiting for", sel, "on", page.url()); } }
   await sleep(1200);
 }
+/**
+ * CoinGecko's free API allows a few calls a minute, and this run opens many pages in a row. Each answer is asked for once,
+ * with patience when the API says no, and then shared by every page of the run. So all pictures show the same live figures.
+ */
+const answers = new Map();
+async function askCoinGecko(url) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, { headers: { Accept: "application/json" } }).catch(() => null);
+    if (res && res.ok) return { status: 200, body: await res.text() };
+    if (res && res.status === 404) return { status: 404, body: "{}" };
+    if (attempt === 8) throw new Error("CoinGecko did not answer: " + url);
+    log("CoinGecko busy, waiting", res ? res.status : "no answer");
+    await sleep(20000);
+  }
+}
+async function open(browser, options) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", ...options }); // a service worker would hide requests from route()
+  await ctx.route("https://api.coingecko.com/**", async (route) => {
+    const url = route.request().url();
+    if (!answers.has(url)) answers.set(url, askCoinGecko(url));
+    try {
+      const a = await answers.get(url);
+      await route.fulfill({ ...a, contentType: "application/json", headers: { "access-control-allow-origin": "*" } });
+    } catch (e) { answers.delete(url); log(e.message); await route.abort().catch(() => {}); }
+  });
+  return ctx;
+}
+/** The crypto page with its score on screen. Without a score the run stops, so a picture of an error is never published. */
+async function openCoin(page, query) {
+  await page.goto(BASE + "/crypto.html?" + query);
+  await page.waitForSelector("#result .scorecard", { timeout: 200000 });
+  await settle(page);
+}
+
 async function seed(page) {
   await page.goto(BASE + "/index.html");
   await page.evaluate((key) => { localStorage.setItem("cs-theme", "light"); if (key) localStorage.setItem("ms-av-key", key); }, KEY);
@@ -39,14 +73,14 @@ const scrollTo = async (page, sel, offset = 80) => { await page.evaluate(([s, o]
 
 /* ---------------------------------------------------------------- screenshots */
 async function screenshots(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
+  const ctx = await open(browser, { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
   const p = await ctx.newPage();
   await seed(p);
 
   await p.goto(BASE + "/index.html"); await settle(p, "#homeCards .card, #homeCards > *");
   await shot(p, "home.png");
 
-  await p.goto(BASE + "/crypto.html?coin=bitcoin&profile=longterm"); await settle(p, "#result .scorecard");
+  await openCoin(p, "coin=bitcoin&profile=longterm");
   await scrollTo(p, "#result"); await shot(p, "crypto.png");
   await scrollTo(p, "#result .ledger", 120); await shot(p, "crypto-factors.png");
   await scrollTo(p, "#sbt"); await settle(p, "#sbt .k-answer", 20000); await shot(p, "score-backtest.png", "#sbt");
@@ -62,22 +96,22 @@ async function screenshots(browser) {
   await p.goto(BASE + "/invest.html"); await settle(p, "#calcBody > *");
   await shot(p, "invest.png", "#calc");
 
-  await p.goto(BASE + "/crypto.html?coin=ethereum&profile=aggressive"); await settle(p, "#result .scorecard");
+  await openCoin(p, "coin=ethereum&profile=aggressive");
   await p.click(".hb-fab"); await sleep(400);
   await p.fill(".hb-in", "What does FDV mean?"); await p.press(".hb-in", "Enter"); await sleep(1500);
   await shot(p, "help-assistant.png");
   const state = await ctx.storageState(); // keeps the downloaded prices, so the video doesn't spend the free key's calls again
   await ctx.close();
 
-  const dark = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, colorScheme: "dark" });
+  const dark = await open(browser, { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, colorScheme: "dark" });
   const d = await dark.newPage();
-  await d.goto(BASE + "/crypto.html?coin=solana&profile=defensive&lang=el"); await settle(d, "#result .scorecard");
+  await openCoin(d, "coin=solana&profile=defensive&lang=el");
   await scrollTo(d, "#result"); await shot(d, "dark-greek.png");
   await dark.close();
 
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const phone = await open(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const m = await phone.newPage();
-  await m.goto(BASE + "/crypto.html?coin=bitcoin&profile=longterm"); await settle(m, "#result .scorecard");
+  await openCoin(m, "coin=bitcoin&profile=longterm");
   await scrollTo(m, "#result", 16); await shot(m, "phone.png");
   await phone.close();
   return state;
@@ -100,19 +134,28 @@ const glide = async (page, px, steps = 12) => { for (let i = 0; i < steps; i++) 
 async function video(browser, storageState) {
   const dir = join(OUT, "_video");
   rmSync(dir, { recursive: true, force: true });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } }, storageState });
-  const p = await ctx.newPage();
+  // Load every page that needs CoinGecko once before recording, so the video never waits for it.
+  const warm = await open(browser, { viewport: { width: 1280, height: 720 }, storageState });
+  const w = await warm.newPage();
+  await w.goto(BASE + "/index.html"); await settle(w, ".ex-score .dial", 200000);
+  await openCoin(w, "coin=bitcoin&profile=longterm");
+  await w.goto(BASE + "/portfolio.html?" + PORTFOLIO + "&profile=longterm"); await settle(w, "#phPanel", 90000);
+  await warm.close();
+
+  const ctx = await open(browser, { viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } }, storageState });
+  const p = await ctx.newPage(), started = Date.now();
   if (!storageState) await seed(p);
   await p.goto(BASE + "/index.html"); await settle(p, "#homeCards > *");
   await caption(p, "Zygos scores crypto, stocks, ETFs and commodities from 1 to 10 for your investor profile");
   await sleep(3500); await glide(p, 500); await sleep(1500);
 
-  await p.goto(BASE + "/crypto.html?coin=bitcoin&profile=longterm"); await settle(p, "#result .scorecard");
+  await openCoin(p, "coin=bitcoin&profile=longterm");
+  const coinAt = (Date.now() - started) / 1000;
   await caption(p, "Pick a coin: live CoinGecko and GitHub data become a score with its reasons");
   await scrollTo(p, "#result"); await sleep(3000);
   await caption(p, "Switch profile and the same coin is judged differently");
-  await p.click('label:has(#p-aggressive)'); await sleep(2500);
-  await p.click('label:has(#p-defensive)'); await sleep(2500);
+  await p.click('label:has(#p-aggressive)'); await scrollTo(p, "#result"); await sleep(2500);
+  await p.click('label:has(#p-defensive)'); await scrollTo(p, "#result"); await sleep(2500);
   await caption(p, "Every factor shows the numbers behind it");
   await scrollTo(p, "#result .ledger", 100); await sleep(3500);
   await caption(p, "Backtest: did high-scoring coins actually do better afterwards?");
@@ -151,7 +194,7 @@ async function video(browser, storageState) {
   const ff = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
   ff(["-i", webm, "-c:v", "libx264", "-preset", "slow", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", join(OUT, "demo.mp4")]);
   // README GIF: the crypto part, smaller and slower-moving
-  ff(["-ss", "6", "-t", "24", "-i", webm, "-vf", "fps=8,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[pal];[b][pal]paletteuse=dither=bayer:bayer_scale=4", join(OUT, "demo.gif")]);
+  ff(["-ss", coinAt.toFixed(1), "-t", "24", "-i", webm, "-vf", "fps=8,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[pal];[b][pal]paletteuse=dither=bayer:bayer_scale=4", join(OUT, "demo.gif")]);
   renameSync(webm, join(OUT, "_last.webm"));
   rmSync(dir, { recursive: true, force: true });
   rmSync(join(OUT, "_last.webm"), { force: true });
