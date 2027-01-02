@@ -15,6 +15,7 @@ test("help: every answer has English and Greek text, a unique id and a page that
     assert.ok(!ids.has(e.id), e.id); ids.add(e.id);
     for (const l of ["en", "el"]) { assert.equal(e[l].length, 2, e.id + l); assert.ok(e[l][0].length > 5 && e[l][1].length > 40, e.id + l); }
     assert.match(e.el[1], /[α-ω]/, e.id);
+    if (e.site) assert.match(e.site[0], /^https:\/\//, e.id);
     if (e.to) {
       const [file, term] = e.to.split("#");
       assert.ok(existsSync(new URL("../" + file, import.meta.url)), e.to);
@@ -78,7 +79,7 @@ test("helpbot: questions stay in the browser", () => {
 test("helpbot: page names and the safe answer format", () => {
   assert.equal(pageKey("/zygos/"), "home");
   assert.equal(pageKey("/zygos/markets.html"), "markets");
-  assert.equal(pageKey("/tax.html"), "tax");
+  assert.equal(pageKey("/invest.html"), "invest");
   assert.equal(pageKey("/x/unknown.html"), "home");
   const b = parseAnswer("**P/E** is price ÷ earnings.\nIt compares value.\n\n- one **two**\n- three\n1. a\n2. b\n<script>x</script>");
   assert.equal(b[0].type, "p"); assert.deepEqual(b[0].items[0][0], { b: true, text: "P/E" });

@@ -40,9 +40,6 @@ const en = {
   st_d5: "Future growth is an assumption you can change",
   st_d5Txt: "The portfolio page simulates 5,000 possible futures. It doesn't carry last year's return forward, because then whatever had just gone up would look like the best choice. Growth starts from J.P. Morgan's published long-term figures, and you can change every one of them.",
   st_d5Cost: "crypto has no accepted figure. The 15% a year that Zygos starts from is its own pick.",
-  st_d6: "The tax calculator doesn't guess",
-  st_d6Txt: "It reads files from five crypto exchanges and works out the Greek tax that applies from 2027. A line it can't read stays on screen as a warning beside the tax. Your transactions stay in your browser.",
-  st_d6Cost: "you may have to complete some lines by hand. The file readers follow publicly documented formats and haven't been tried on a real account's file yet.",
 
   st_btTitle: "Did high scores pay off?",
   st_bt1: "Zygos tests its own crypto score. About 40 large coins were scored on eight past dates, using only what was known on each date, and then followed for 90 days.",
@@ -105,9 +102,6 @@ const el = {
   st_d5: "Η μελλοντική ανάπτυξη είναι υπόθεση που μπορείς να αλλάξεις",
   st_d5Txt: "Η σελίδα του χαρτοφυλακίου προσομοιώνει 5.000 πιθανά μέλλοντα. Δεν προεκτείνει την περσινή απόδοση, γιατί τότε ό,τι μόλις ανέβηκε θα έμοιαζε με την καλύτερη επιλογή. Ξεκινά από τις δημοσιευμένες μακροπρόθεσμες εκτιμήσεις της J.P. Morgan και μπορείς να αλλάξεις την καθεμία.",
   st_d5Cost: "για τα κρυπτονομίσματα δεν υπάρχει αποδεκτός αριθμός. Το 15% τον χρόνο από όπου ξεκινά το Zygos είναι δική του επιλογή.",
-  st_d6: "Ο υπολογιστής φόρου δεν μαντεύει",
-  st_d6Txt: "Διαβάζει αρχεία από πέντε ανταλλακτήρια και υπολογίζει τον ελληνικό φόρο που ισχύει από το 2027. Όποια γραμμή δεν μπορεί να διαβάσει μένει στην οθόνη ως προειδοποίηση δίπλα στον φόρο. Οι συναλλαγές σου μένουν στον browser σου.",
-  st_d6Cost: "κάποιες γραμμές ίσως χρειαστεί να τις συμπληρώσεις με το χέρι. Η ανάγνωση ακολουθεί τις μορφές που περιγράφονται δημόσια και δεν έχει δοκιμαστεί ακόμη με αρχείο πραγματικού λογαριασμού.",
 
   st_btTitle: "Απέδωσαν τα υψηλά σκορ;",
   st_bt1: "Το Zygos ελέγχει το δικό του σκορ στα κρυπτονομίσματα. Περίπου 40 μεγάλα νομίσματα βαθμολογήθηκαν σε οκτώ παλιές ημερομηνίες, μόνο με όσα ήταν γνωστά τότε, και μετά παρακολουθήθηκαν για 90 ημέρες.",

@@ -14,7 +14,7 @@ const loadKb = () => (kbMod ||= import("./help-search.js?v=__V__").catch((e) => 
 /** Which section the visitor is on. */
 export function pageKey(path) {
   const f = String(path || "").split("/").pop() || "index.html";
-  return { "": "home", "index.html": "home", "crypto.html": "crypto", "markets.html": "markets", "portfolio.html": "portfolio", "invest.html": "invest", "tax.html": "tax", "ranking.html": "crypto", "compare.html": "crypto" }[f] || "home";
+  return { "": "home", "index.html": "home", "crypto.html": "crypto", "markets.html": "markets", "portfolio.html": "portfolio", "invest.html": "invest", "ranking.html": "crypto", "compare.html": "crypto" }[f] || "home";
 }
 
 /**
@@ -73,6 +73,7 @@ function showAnswer(best, rest = []) {
     h("p", {}, h("b", {}, best.q)), ...richText(best.a),
     best.example ? h("p", { class: "hb-lead" }, h("b", {}, t("lib_example") + ": "), best.example) : null,
     best.to && !isHere(best.to) ? h("p", {}, h("a", { href: root + best.to }, best.kind === "term" ? t("hb_inLibrary") : t("hb_openPage", pageName(best.to)))) : null,
+    best.site ? h("p", {}, h("a", { href: best.site[0], target: "_blank", rel: "noopener" }, best.site[1])) : null,
     h("div", { class: "hb-more" }, rest.length ? h("span", { class: "muted" }, t("hb_more")) : null, ...rest.map((x) => chip(x.q, () => { addMsg("hb-me", x.q); showAnswer(x); })), topicsChip()));
   toStart(m);
 }
@@ -82,7 +83,7 @@ function toStart(m) { log.scrollTop = m.offsetTop - log.offsetTop - 12; }
 
 // Pages in subfolders (articles, comparisons) load this file from the site's root, so links start there too.
 const root = typeof document === "undefined" ? "" : new URL("../", import.meta.url).href;
-const PAGE_NAMES = { "index.html": "hb_p_home", "crypto.html": "nav_crypto", "markets.html": "hb_p_markets", "portfolio.html": "hb_p_portfolio", "invest.html": "nav_invest", "tax.html": "nav_tax", "learn.html": "nav_learn", "library.html": "nav_library", "news.html": "nav_news", "compare.html": "hb_p_compare", "ranking.html": "hb_p_ranking", "privacy.html": "privacy", "how-it-was-built.html": "howBuilt" };
+const PAGE_NAMES = { "index.html": "hb_p_home", "crypto.html": "nav_crypto", "markets.html": "hb_p_markets", "portfolio.html": "hb_p_portfolio", "invest.html": "nav_invest", "learn.html": "nav_learn", "library.html": "nav_library", "news.html": "nav_news", "compare.html": "hb_p_compare", "ranking.html": "hb_p_ranking", "privacy.html": "privacy", "how-it-was-built.html": "howBuilt" };
 const pageName = (to) => t(PAGE_NAMES[to.split("#")[0]] || "hb_p_home");
 const isHere = (to) => !to.includes("#") && new URL(to, root).pathname === location.pathname;
 

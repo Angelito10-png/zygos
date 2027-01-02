@@ -76,7 +76,7 @@ test("ready-made comparisons: known assets, unique addresses, complete pages in 
 });
 
 test("sitemap: every page once, the home page as the bare address", () => {
-  const xml = sitemap(["tax.html", "index.html", "compare/el/a-vs-b.html"], "https://x.app/");
+  const xml = sitemap(["crypto.html", "index.html", "compare/el/a-vs-b.html"], "https://x.app/");
   assert.ok(xml.includes("<loc>https://x.app/</loc>") && xml.includes("<loc>https://x.app/compare/el/a-vs-b.html</loc>"));
   assert.equal(xml.match(/<url>/g).length, 3);
 });

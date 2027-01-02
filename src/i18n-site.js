@@ -5,8 +5,7 @@
 import { LANGS } from "./i18n.js?v=__V__";
 
 const en = {
-  nav_tax: "Crypto tax", h_c_tax: "Crypto tax in Greece", h_c_taxTxt: "Work out your gain, the 10% tax from 2027 and whether the 500 € limit covers you.",
-  nav_learn: "Learn", nav_marketsS: "Stocks", nav_taxS: "Tax", prefs_aria: "Settings, EN",
+  nav_learn: "Learn", nav_marketsS: "Stocks", prefs_aria: "Settings, EN",
   ln_title: "Zygos · Learn", ln_eyebrow: "Guides, words and news", ln_h1: "Learn",
   ln_lede: "What to know before you invest: ways to do it, what the words mean, longer reads and the latest headlines.",
   nav_invest: "How to invest", skip: "Skip to content",
@@ -187,8 +186,7 @@ const en = {
 };
 
 const el = {
-  nav_tax: "Φόρος crypto", h_c_tax: "Φόρος crypto", h_c_taxTxt: "Υπολόγισε το κέρδος σου, τον φόρο 10% από το 2027 και αν σε καλύπτει το όριο των 500 €.",
-  nav_learn: "Μάθε", nav_marketsS: "Μετοχές", nav_taxS: "Φόρος", prefs_aria: "Ρυθμίσεις, ΕΛ",
+  nav_learn: "Μάθε", nav_marketsS: "Μετοχές", prefs_aria: "Ρυθμίσεις, ΕΛ",
   ln_title: "Zygos · Μάθε", ln_eyebrow: "Οδηγοί, όροι και ειδήσεις", ln_h1: "Μάθε",
   ln_lede: "Όσα χρειάζεται να ξέρεις πριν επενδύσεις: τρόποι να το κάνεις, τι σημαίνουν οι λέξεις, μεγαλύτερα κείμενα και οι τελευταίες ειδήσεις.",
   nav_invest: "Πώς να επενδύσεις", skip: "Μετάβαση στο περιεχόμενο",

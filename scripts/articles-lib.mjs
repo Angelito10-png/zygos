@@ -188,7 +188,7 @@ export function sortArticles(list) {
 
 /* ---------------------------------------------------------------- page templates */
 
-const NAV = [["crypto.html", "nav_crypto", "Crypto"], ["markets.html", "nav_markets", "Stocks &amp; ETFs", "nav_marketsS", "Stocks"], ["portfolio.html", "nav_portfolio", "Portfolio"], ["tax.html", "nav_tax", "Crypto tax", "nav_taxS", "Tax"], ["learn.html", "nav_learn", "Learn"]];
+const NAV = [["crypto.html", "nav_crypto", "Crypto"], ["markets.html", "nav_markets", "Stocks &amp; ETFs", "nav_marketsS", "Stocks"], ["portfolio.html", "nav_portfolio", "Portfolio"], ["learn.html", "nav_learn", "Learn"]];
 const LEARN = [["invest.html", "nav_invest", "How to invest"], ["library.html", "nav_library", "Library"], ["articles.html", "nav_articles", "Articles"], ["news.html", "nav_news", "News"]];
 /** One menu link. A second, shorter label (phones) is optional. */
 const navLink = (root, [p, k, label, kShort, short], current = "") => `    <a data-nav="${root}${p}" href="${root}${p}"${current ? ` aria-current="${current}"` : ""}${kShort ? `><span class="nav-l" data-i18n="${k}">${label}</span><span class="nav-s" data-i18n="${kShort}">${short}</span></a>` : ` data-i18n="${k}">${label}</a>`}`;

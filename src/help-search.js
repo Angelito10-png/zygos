@@ -83,7 +83,7 @@ function alike(a, b) {
 let index = null;
 function build() {
   const docs = [
-    ...ANSWERS.map((e) => ({ id: e.id, kind: "answer", to: e.to || null, en: e.en, el: e.el, title: `${e.en[0]} ${e.el[0]}`, keys: e.k, phrases: [e.en[0], e.el[0], ...(e.ask || [])].map(phrase), body: `${e.en[1]} ${e.el[1]}` })),
+    ...ANSWERS.map((e) => ({ id: e.id, kind: "answer", to: e.to || null, site: e.site || null, en: e.en, el: e.el, title: `${e.en[0]} ${e.el[0]}`, keys: e.k, phrases: [e.en[0], e.el[0], ...(e.ask || [])].map(phrase), body: `${e.en[1]} ${e.el[1]}` })),
     ...TERMS.map((e) => ({ id: "lib:" + e.id, kind: "term", to: "library.html#" + e.id, en: e.en, el: e.el, title: `${e.en[0]} ${e.el[0]} ${e.id.replace(/-/g, " ")}`, keys: "", phrases: [], body: `${e.en[1]} ${e.el[1]}` })),
   ];
   const tokens = new Map(); // word -> token
@@ -129,7 +129,7 @@ export function search(question, lang = "en", n = 4, page = "") {
     total += weightOfWord;
     for (const [d, v] of best) { got[d] += v * weightOfWord; if (v >= 0.5) titleHits[d]++; }
   }
-  const topic = TOPICS.find((x) => x.id === { crypto: "crypto", markets: "stocks", portfolio: "portfolio", invest: "invest", tax: "tax" }[page]);
+  const topic = TOPICS.find((x) => x.id === { crypto: "crypto", markets: "stocks", portfolio: "portfolio", invest: "invest" }[page]);
   return docs.map((d, i) => {
     let score = total ? got[i] / total : 0;
     const same = Math.max(0, ...d.phrases.map((p) => alike(asked, p)));
@@ -141,7 +141,7 @@ export function search(question, lang = "en", n = 4, page = "") {
       if (d.kind === "answer") score += 0.02;
     }
     const [q, a, example] = d[lang] || d.en;
-    return { id: d.id, kind: d.kind, q, a, example: example || null, to: d.to, score };
+    return { id: d.id, kind: d.kind, q, a, example: example || null, to: d.to, site: d.site || null, score };
   }).filter((x) => x.score >= 0.3).sort((a, b) => b.score - a.score).slice(0, n);
 }
 
@@ -154,7 +154,7 @@ export function answer(id, lang) {
   const e = byId.get(id);
   if (!e) return null;
   const [q, a] = e[lang] || e.en;
-  return { id, kind: "answer", q, a, example: null, to: e.to || null, score: 1 };
+  return { id, kind: "answer", q, a, example: null, to: e.to || null, site: e.site || null, score: 1 };
 }
 
 /** A hello or a thank-you gets a short reply instead of a search. */
@@ -173,6 +173,5 @@ export const STARTERS = {
   markets: ["whichstocks", "fairvalue", "avhow"],
   portfolio: ["pfadd", "pflimits", "montecarlo"],
   invest: ["beginner", "howmuch", "when"],
-  tax: ["taxgr", "tax500", "taxcsv"],
 };
 export const starters = (page, lang) => (STARTERS[page] || STARTERS.home).map((id) => answer(id, lang)).filter(Boolean);

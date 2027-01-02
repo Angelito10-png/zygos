@@ -34,8 +34,6 @@ If your net gain for the year is up to €500, you pay no tax. If it is higher, 
 | €501 | €50.10 |
 | €2,000 | €200 |
 
-Want your own figure? Put your numbers in the [Zygos crypto tax calculator](https://zygos-app.vercel.app/tax.html?lang=en).
-
 The threshold applies to the total. All your exchanges and wallets count together.
 
 ## Staking, lending and liquidity pools: 15%
@@ -51,6 +49,8 @@ If a year ends with a net loss above €500, you can carry it forward for up to 
 To work out the gain, what counts is what you actually paid, including fees. If you bought in several goes, the average is used.
 
 If you cannot prove the purchase price, it is treated as zero. If you sell for €6,000 something that cost you €4,000 but you have no proof, you will pay €600 in tax instead of €200.
+
+To see whether a purchase is missing from your history, try [CryptApodeixi](https://cryptapodeixi.pages.dev/), a free site in Greek by the maker of Zygos.
 
 ## Proof of funds: every purchase counts
 
