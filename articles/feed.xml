@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Zygos · Άρθρα</title>
+  <link>https://zygos-app.vercel.app/articles.html</link>
+  <description>Crypto και επενδύσεις με απλά λόγια.</description>
+  <language>el</language>
+  <item>
+    <title>Γιατί αγοράζουμε ψηλά και πουλάμε χαμηλά: η ψυχολογία των κύκλων στα crypto</title>
+    <link>https://zygos-app.vercel.app/articles/psychologia-kyklon-fear-greed.html</link>
+    <guid isPermaLink="true">https://zygos-app.vercel.app/articles/psychologia-kyklon-fear-greed.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Γιατί οι ίδιοι αριθμοί κάνουν άλλους να αγοράζουν και άλλους να πουλάνε: τα στάδια των κύκλων, ο Fear &amp; Greed Index, το FOMO και τι κάνεις σε φάση φόβου.</description>
+  </item>
+  <item>
+    <title>Ο νέος φόρος στα crypto: τι αλλάζει από 1/1/2027</title>
+    <link>https://zygos-app.vercel.app/articles/forologia-crypto-2027.html</link>
+    <guid isPermaLink="true">https://zygos-app.vercel.app/articles/forologia-crypto-2027.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Από το 2027 τα κέρδη από crypto στην Ελλάδα φορολογούνται με 10%, και τα exchanges ήδη στέλνουν στοιχεία στην εφορία. Τι πρέπει να ξέρεις και τι να κάνεις τώρα.</description>
+  </item>
+  <item>
+    <title>DeFi: μια τράπεζα χωρίς τράπεζα</title>
+    <link>https://zygos-app.vercel.app/articles/defi-trapeza-xoris-trapeza.html</link>
+    <guid isPermaLink="true">https://zygos-app.vercel.app/articles/defi-trapeza-xoris-trapeza.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Τι είναι το DeFi, ποιες εφαρμογές ξεχωρίζουν, τρεις τρόποι να επενδύσεις, τι κερδίζεις σε σχέση με την τράπεζα και ποιους κινδύνους παίρνεις.</description>
+  </item>
+  <item>
+    <title>Το Bitcoin δεν είναι (ακόμα) ψηφιακός χρυσός</title>
+    <link>https://zygos-app.vercel.app/articles/bitcoin-nasdaq-2026.html</link>
+    <guid isPermaLink="true">https://zygos-app.vercel.app/articles/bitcoin-nasdaq-2026.html</guid>
+    <pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Το Bitcoin έπεσε 48% σε έναν χρόνο, ενώ ο Nasdaq ανέβηκε 9%. Γιατί κινείται σαν μετοχή τεχνολογίας και όχι σαν καταφύγιο.</description>
+  </item>
+  <item>
+    <title>Bitcoin, AI και quantum: πάρτε τα δεδομένα και αποφασίστε μόνοι σας</title>
+    <link>https://zygos-app.vercel.app/articles/bitcoin-ai-quantum.html</link>
+    <guid isPermaLink="true">https://zygos-app.vercel.app/articles/bitcoin-ai-quantum.html</guid>
+    <pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Το btc στα 44k, κάτω από το realized price. Τι ισχύει για το quantum, τι έγινε με NSA, OpenAI και Anthropic, και γιατί τα AI agents χρειάζονται crypto.</description>
+  </item>
+</channel>
+</rss>
