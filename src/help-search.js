@@ -129,7 +129,7 @@ export function search(question, lang = "en", n = 4, page = "") {
     total += weightOfWord;
     for (const [d, v] of best) { got[d] += v * weightOfWord; if (v >= 0.5) titleHits[d]++; }
   }
-  const topic = TOPICS.find((x) => x.id === { crypto: "crypto", markets: "stocks", portfolio: "portfolio", invest: "invest", tax: "tax" }[page]);
+  const topic = TOPICS.find((x) => x.id === { crypto: "crypto", markets: "stocks", portfolio: "portfolio", invest: "invest" }[page]);
   return docs.map((d, i) => {
     let score = total ? got[i] / total : 0;
     const same = Math.max(0, ...d.phrases.map((p) => alike(asked, p)));
@@ -173,6 +173,5 @@ export const STARTERS = {
   markets: ["whichstocks", "fairvalue", "avhow"],
   portfolio: ["pfadd", "pflimits", "montecarlo"],
   invest: ["beginner", "howmuch", "when"],
-  tax: ["taxgr", "tax500", "taxcsv"],
 };
 export const starters = (page, lang) => (STARTERS[page] || STARTERS.home).map((id) => answer(id, lang)).filter(Boolean);

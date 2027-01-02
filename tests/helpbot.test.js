@@ -78,7 +78,7 @@ test("helpbot: questions stay in the browser", () => {
 test("helpbot: page names and the safe answer format", () => {
   assert.equal(pageKey("/zygos/"), "home");
   assert.equal(pageKey("/zygos/markets.html"), "markets");
-  assert.equal(pageKey("/tax.html"), "tax");
+  assert.equal(pageKey("/invest.html"), "invest");
   assert.equal(pageKey("/x/unknown.html"), "home");
   const b = parseAnswer("**P/E** is price ÷ earnings.\nIt compares value.\n\n- one **two**\n- three\n1. a\n2. b\n<script>x</script>");
   assert.equal(b[0].type, "p"); assert.deepEqual(b[0].items[0][0], { b: true, text: "P/E" });

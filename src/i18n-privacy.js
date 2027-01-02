@@ -15,7 +15,7 @@ const en = {
   pv_browserTitle: "What stays in your browser",
   pv_browser: "Zygos saves these on your own device so that the page works the way you left it. They are not cookies. Clearing the site's data in your browser removes them.",
   pv_b1: "Your choices:", pv_b1Txt: "language, theme and investor profile.",
-  pv_b2: "What you enter:", pv_b2Txt: "portfolio, watchlists, investing plan and the tax calculator. Tax amounts and exchange files never leave your browser.",
+  pv_b2: "What you enter:", pv_b2Txt: "portfolio, watchlists and investing plan.",
   pv_b3: "Your log in", pv_b3Txt: "and your Alpha Vantage key, if you use them. The key is sent only to Alpha Vantage.",
   pv_b4: "Copies of prices and pages,", pv_b4Txt: "so that the site opens faster and works offline.",
 
@@ -61,7 +61,7 @@ const el = {
   pv_browserTitle: "Τι μένει στον browser σου",
   pv_browser: "Το Zygos τα αποθηκεύει στη δική σου συσκευή, για να βρίσκεις τη σελίδα όπως την άφησες. Δεν είναι cookies. Σβήνονται αν καθαρίσεις τα δεδομένα του site από τον browser.",
   pv_b1: "Οι επιλογές σου:", pv_b1Txt: "γλώσσα, θέμα και προφίλ επενδυτή.",
-  pv_b2: "Όσα συμπληρώνεις:", pv_b2Txt: "χαρτοφυλάκιο, λίστες παρακολούθησης, επενδυτικό πλάνο και ο υπολογιστής φόρου. Τα ποσά του φόρου και τα αρχεία των ανταλλακτηρίων δεν φεύγουν ποτέ από τον browser σου.",
+  pv_b2: "Όσα συμπληρώνεις:", pv_b2Txt: "χαρτοφυλάκιο, λίστες παρακολούθησης και επενδυτικό πλάνο.",
   pv_b3: "Η σύνδεσή σου", pv_b3Txt: "και το κλειδί σου για το Alpha Vantage, αν τα χρησιμοποιείς. Το κλειδί στέλνεται μόνο στο Alpha Vantage.",
   pv_b4: "Αντίγραφα τιμών και σελίδων,", pv_b4Txt: "για να ανοίγει πιο γρήγορα το site και να λειτουργεί χωρίς σύνδεση.",
 

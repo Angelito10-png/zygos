@@ -1,5 +1,6 @@
 {
   "git": { "deploymentEnabled": true },
+  "redirects": [{ "source": "/tax.html", "destination": "/articles/forologia-crypto-2027.html", "permanent": false }],
   "rewrites": [{ "source": "/s/:lang(en|el)/:card", "destination": "/s/go.html" }],
   "headers": [
     { "source": "/(.*)", "headers": [

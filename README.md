@@ -37,7 +37,7 @@ How it was built, in one page: [the problem, the decisions and the limits](https
 - **Portfolio analyst.** Rule-based and unit-tested. It looks through funds into their holdings, measures volatility from the covariance of weekly returns, flags concentration, overlap and fees, and charts today's mix against the S&P 500 over 1, 3 or 5 years.
 - **Monte Carlo risk.** 5,000 simulated futures for the portfolio, with correlated, fat-tailed shocks: bad, middle and good scenario, VaR and CVaR, and every assumption open to change.
 - **Learn to invest.** Strategies in plain words, a monthly-investing calculator, and a backtest of monthly investing on real fund prices.
-- **Help assistant.** A "?" on every page answers from about 120 ready texts and the 98 terms of the Library, in English and Greek. The search runs in the browser and copes with Greek endings, Greek typed in Latin letters and small typing mistakes. No AI, and no question leaves the page.
+- **Help assistant.** A "?" on every page answers from about 110 ready texts and the 98 terms of the Library, in English and Greek. The search runs in the browser and copes with Greek endings, Greek typed in Latin letters and small typing mistakes. No AI, and no question leaves the page.
 - **Accounts.** Optional email sign-in (Supabase, row-level security) syncs the portfolio, watchlists and plans across devices.
 - **Fair value for stocks.** A two-stage discounted cash flow model on each company's SEC filings gives a cautious, base and optimistic value per share; type the price and see where it sits. Banks use earnings, heavy-investment years meet halfway between earnings and cash flow, and every assumption is shown.
 - **Contract safety for tokens.** Tokens on Ethereum, BNB Chain, Base, Arbitrum, Polygon and other EVM chains are checked live with GoPlus Security for honeypots, trading taxes, unpublished code and owner powers. Serious findings become red flags and cap the score.
@@ -81,7 +81,6 @@ The scoring engines are pure functions with no DOM or network access, so every r
 | SEC EDGAR | Company financial statements | Free, built into `markets.json` by the deploy job | No browser access (no CORS), so it is snapshotted at build time; a few companies file under unusual tags |
 | Alpha Vantage | Weekly stock and ETF prices | Visitor's own free key (25 calls a day) | Free prices can't be republished, so each visitor uses their own key; prices are cached for 20 hours |
 | alternative.me | Crypto Fear & Greed index | Free | None in practice |
-| European Central Bank | Daily euro reference rates for USD, GBP and CHF | Free, no key; built into `fx.json` by the deploy job | Turns exchange files with foreign amounts into euros in the browser; without it the page asks for the euro amount |
 | DefiLlama | Deposits (TVL), fees and revenue of DeFi protocols and chains | Free, no key; built into `defi.json` by the deploy job | Its full lists are megabytes, so the build boils them down to one small record per coin; if DefiLlama is down, the last published file is kept |
 | GoPlus Security | Token contract safety checks | Free public API, from the browser | A few calls a minute without a key: answers are cached for 6 hours; when it doesn't answer, the panel says so and the score is unchanged |
 | RSS feeds, CryptoPanic | Headlines | Built into `news.json` | CryptoPanic blocks GitHub's servers, so the RSS feeds carry the hosted demo |
@@ -286,12 +285,6 @@ Other rules: a 3 to 15% gold position counts as a strength for defensive and lon
 
 Holdings stay in the browser (and in your account when you log in) and in the URL (`?h=s:AAPL:5000,e:VOO:10000,c:bitcoin:2000`), so a portfolio can be shared as a link.
 
-## Greek crypto tax calculator
-
-`tax.html` estimates the Greek tax on crypto gains for sales from 1 January 2027 (Law 5354/2026): 10% on the year's net gain, nothing when it is 500 € or less, and the whole gain taxed above that. There are two ways in: yearly totals, or a list of transactions from which it works out the average purchase price, swaps, losses carried for 5 years and rewards taxed at 15%. The rules are pure functions in `src/tax.js`, tested against a published worked example. The page lists its sources and the points the law leaves open. Transactions stay in the browser and are not synced to accounts. It is an estimate, not tax advice.
-
-The list can be filled from exchange exports (`src/tax-import.js`): Binance Transaction History, Coinbase transaction statement, Kraken Ledgers, OKX Trading and Funding history, Bybit transaction log (Unified Trading and Funding accounts). Files are read in the browser and never uploaded. Times become Greek time, foreign amounts use the ECB rate of the day, and fees paid in a third coin leave at that coin's own cost. Nothing is guessed: entries that aren't understood are listed with their line and keep a warning on the result, and futures and margin are reported as not covered. Reading the same or an overlapping file again adds nothing twice.
-
 ## Library
 
 A glossary of about 100 investing terms for stocks, funds and bonds, crypto, risk and trading, each in English and Greek with a plain definition, often an example, related terms and the page of Zygos where the term shows up. Search works in either language and ignores Greek accents; every term has its own link, such as `library.html#fdv`.
@@ -339,7 +332,7 @@ No framework, no chart library, no build step, and no server of its own (account
 
 ```
 index.html          home page
-crypto.html, markets.html, portfolio.html, invest.html, tax.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
+crypto.html, markets.html, portfolio.html, invest.html   the main sections (old ?coin= links on / are forwarded to crypto.html)
 learn.html, src/learn.js   the Learn page: the way in to invest.html, library.html, articles.html and news.html (each also shows a small menu for the four)
 how-it-was-built.html, src/story-app.js, src/story-data.js, src/i18n-story.js   the case study page: text and its two dated examples (update both by hand)
 privacy.html, src/privacy-app.js, src/i18n-privacy.js   the privacy page (update it whenever the app starts to keep or send something new)
@@ -347,7 +340,6 @@ src/visits.js       visitor statistics: Vercel Web Analytics, without cookies, w
 src/home.js, src/search.js, src/section-cards.js   the home page: one search over coins, stocks and ETFs, a live example score, the section cards
 src/coin-data.js    loads everything the crypto score needs for one coin (crypto page and home example)
 src/invest-app.js   the investing guide, calculator and backtest
-src/tax.js, src/tax-import.js, src/tax-app.js, src/tax-files.js, src/i18n-tax.js   the Greek crypto tax calculator: rules, page, texts
 src/glossary.js, src/library-app.js   the Library: about 95 investing terms in English and Greek, with search, categories and A–Z
 src/backtest.js     score backtest (point-in-time crypto scores, thirds, rank correlation) and portfolio history: pure functions
 src/score-backtest-app.js, src/linechart.js, src/i18n-backtest.js   the backtest section, the shared line chart, their English and Greek text

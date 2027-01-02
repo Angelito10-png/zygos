@@ -134,7 +134,7 @@ function render() {
   document.title = t("h_title");
   $("findQuick").replaceChildren(el("span", { class: "muted" }, t("h_findTry")), ...QUICK.map((x) => el("a", { href: pageFor(x) }, x.key ? t(x.key) : x.name)));
   drawExample(); drawList();
-  $("homeCards").replaceChildren(...sectionCards(["crypto", "markets", "portfolio", "tax", "learn"]));
+  $("homeCards").replaceChildren(...sectionCards(["crypto", "markets", "portfolio", "learn"]));
   $("homeSteps").replaceChildren(...[1, 2, 3, 4, 5].map((n) => el("li", {}, el("b", {}, t("h_step" + n)), el("span", { class: "muted" }, t("h_step" + n + "Txt")))));
   $("homeTrust").replaceChildren(...[1, 2, 3].map((n) => el("div", { class: "card panel flat" }, el("h3", {}, t("h_trust" + n)), el("p", { class: "muted" }, t("h_trust" + n + "Txt")))));
 }
