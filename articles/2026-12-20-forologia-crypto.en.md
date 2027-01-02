@@ -50,6 +50,8 @@ To work out the gain, what counts is what you actually paid, including fees. If 
 
 If you cannot prove the purchase price, it is treated as zero. If you sell for €6,000 something that cost you €4,000 but you have no proof, you will pay €600 in tax instead of €200.
 
+To see whether a purchase is missing from your history, try [CryptApodeixi](https://cryptapodeixi.pages.dev/), a free site in Greek by the maker of Zygos.
+
 ## Proof of funds: every purchase counts
 
 From 1/1/2027, every crypto purchase is treated as buying an asset. You must be able to show where the money came from, just as when you buy a car.

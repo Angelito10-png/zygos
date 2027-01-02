@@ -73,6 +73,7 @@ function showAnswer(best, rest = []) {
     h("p", {}, h("b", {}, best.q)), ...richText(best.a),
     best.example ? h("p", { class: "hb-lead" }, h("b", {}, t("lib_example") + ": "), best.example) : null,
     best.to && !isHere(best.to) ? h("p", {}, h("a", { href: root + best.to }, best.kind === "term" ? t("hb_inLibrary") : t("hb_openPage", pageName(best.to)))) : null,
+    best.site ? h("p", {}, h("a", { href: best.site[0], target: "_blank", rel: "noopener" }, best.site[1])) : null,
     h("div", { class: "hb-more" }, rest.length ? h("span", { class: "muted" }, t("hb_more")) : null, ...rest.map((x) => chip(x.q, () => { addMsg("hb-me", x.q); showAnswer(x); })), topicsChip()));
   toStart(m);
 }
